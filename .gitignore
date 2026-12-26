@@ -1,0 +1,9 @@
+# Local generated RAG SQLite index (rebuild anytime with `python rag.py index`)
+.rag_index/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
