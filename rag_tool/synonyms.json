@@ -117,6 +117,12 @@
     ["交流电网", "旋转惯量", "rotational inertia", "构网型逆变器", "grid-forming", "无功功率", "电压崩溃", "ufls", "黑启动", "black start"],
     ["merit order", "边际出清", "lmp", "节点边际电价", "负电价", "并网队列", "电力墙", "脉冲负荷"],
     ["clob", "限价订单簿", "逆向选择", "adverse selection", "毒流", "vpin", "avellaneda-stoikov", "平方根冲击", "almgren-chriss", "暗池"],
-    ["amm", "uniswap", "集中流动性", "无常损失", "impermanent loss", "lvr", "再平衡损失"]
+    ["amm", "uniswap", "集中流动性", "无常损失", "impermanent loss", "lvr", "再平衡损失"],
+    ["nf4", "双重量化", "quarot", "spinquant", "hadamard旋转", "bitnet", "1.58-bit", "qat", "直通估计器", "mxfp8", "nvfp4"],
+    ["知识蒸馏", "模型蒸馏", "knowledge distillation", "暗知识", "dark knowledge", "forward kl", "reverse kl", "on-policy蒸馏", "推理链蒸馏", "model collapse", "模型坍塌"],
+    ["混合专家", "mixture of experts", "路由坍塌", "routing collapse", "无辅助损失", "共享专家", "shared experts", "token dropping"],
+    ["2:4稀疏", "半结构化稀疏", "shortgpt", "模型合并", "model merging", "task arithmetic", "ties-merging", "upcycling", "minitron", "mixture-of-depths"],
+    ["区块链", "blockchain", "utxo", "mpt", "verkle树", "verkle tree", "状态爆炸", "evm", "storage slot", "重入漏洞", "reentrancy", "eip-1559"],
+    ["rollup", "optimistic rollup", "防欺诈证明", "zk-rollup", "zk-snark", "zk-stark", "零知识证明", "kzg", "fri", "数据可用性", "eip-4844", "erc-4337"]
   ]
 }
