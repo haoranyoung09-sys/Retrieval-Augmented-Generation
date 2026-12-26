@@ -79,8 +79,8 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
         md_files = sorted(DEFAULT_KNOWLEDGE_DIR.rglob("*.md"))
         self.assertGreaterEqual(
             len(md_files),
-            35,
-            "Expected atlas + template + all 7 stages docs",
+            39,
+            "Expected atlas + template + all 8 stages docs",
         )
 
         parsed_docs = [parse_markdown_file(p, DEFAULT_KNOWLEDGE_DIR) for p in md_files]
@@ -139,9 +139,9 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             store = SQLiteIndexStore(cfg)
             stats = store.index_directory(full=True)
 
-            self.assertEqual(stats.total_docs, 34)
+            self.assertEqual(stats.total_docs, 38)
             self.assertEqual(stats.skipped_non_index, 1)
-            self.assertGreaterEqual(stats.total_chunks, 405)
+            self.assertGreaterEqual(stats.total_chunks, 450)
 
             # Verify zero garbage/HR/orphan-heading chunks and accurate file line numbers
             with store.connect() as conn:
@@ -415,6 +415,18 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("CLOB 限价订单簿 做市商 逆向选择 毒流 VPIN Avellaneda-Stoikov", "found-03-market-microstructure-amm"),
                 ("平方根市场冲击定律 Almgren-Chriss TWAP VWAP 暗池", "found-03-market-microstructure-amm"),
                 ("Uniswap 集中流动性 无常损失 LVR 再平衡损失", "found-03-market-microstructure-amm"),
+                # Stage 8 (Quantization, Deep Distillation/MoE/Compression Frontiers, Blockchain/ZK/Rollups)
+                ("NF4 双重量化 QuaRot SpinQuant Hadamard 旋转消除离群通道", "cw3-01-llm-quantization"),
+                ("BitNet 1.58-bit QAT 直通估计器 STE MXFP8 NVFP4", "cw3-01-llm-quantization"),
+                ("为什么 W4A16 单并发很快但大并发 Prefill 反倒变慢", "cw3-01-llm-quantization"),
+                ("模型蒸馏 暗知识 Forward KL Reverse KL 区别", "cw3-02-distillation-moe-frontiers"),
+                ("DeepSeek-R1 推理链蒸馏 On-Policy 蒸馏 Model Collapse 模型坍塌", "cw3-02-distillation-moe-frontiers"),
+                ("MoE 细粒度 共享专家 路由坍塌 无辅助损失动态偏置", "cw3-02-distillation-moe-frontiers"),
+                ("2:4 半结构化稀疏 Task Arithmetic TIES DARE 模型合并 Upcycling Minitron", "cw3-02-distillation-moe-frontiers"),
+                ("UTXO Account 状态模型 MPT 状态爆炸 Verkle 树", "cw3-03-blockchain-zk-rollups"),
+                ("EVM Storage Slot 重入漏洞 Reentrancy delegatecall EIP-1559", "cw3-03-blockchain-zk-rollups"),
+                ("Optimistic Rollup 二分防欺诈 ZK-SNARK KZG ZK-STARK FRI 零知识证明", "cw3-03-blockchain-zk-rollups"),
+                ("数据可用性 DA 扣留 2D 纠删码 DAS EIP-4844 Blobs ERC-4337 跨链桥", "cw3-03-blockchain-zk-rollups"),
             ]
             for query, expected_doc_id in cases:
                 hits = retriever.search(query, top_k=3)
@@ -812,7 +824,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 )
             )
 
-            # Full 7-stage symmetric clique across all 7 topic index docs + atlas radar & roadmap coverage
+            # Full 8-stage symmetric clique across all 8 topic index docs + atlas radar & roadmap coverage
             all_topic_indices = (
                 "ai-00-index",
                 "net-00-index",
@@ -821,6 +833,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 "soc-00-index",
                 "web-00-index",
                 "found-00-index",
+                "cw3-00-index",
             )
             radar_rel = {item["doc_id"] for item in retriever.get_logic_chain("atlas-00-radar")["related"]}
             self.assertTrue(set(all_topic_indices).issubset(radar_rel))
@@ -839,6 +852,10 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                     "found-01-compilers-llvm-memory-models",
                     "found-02-power-grids-electricity-markets",
                     "found-03-market-microstructure-amm",
+                    "cw3-00-index",
+                    "cw3-01-llm-quantization",
+                    "cw3-02-distillation-moe-frontiers",
+                    "cw3-03-blockchain-zk-rollups",
                 }.issubset(roadmap_rel)
             )
             for idx_id in all_topic_indices:
