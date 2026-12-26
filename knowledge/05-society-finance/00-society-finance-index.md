@@ -7,7 +7,7 @@ status: complete
 difficulty: advanced
 tags: [society-finance, monetary-system, consensus, tech-power, index, logic-chain]
 prerequisites: [atlas-00-radar, atlas-01-roadmap]
-related: [soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, soc-03-tech-standards-and-chip-supply-chain, ai-00-index, ai-04-training-inference, net-00-index, net-02-bgp-dns-nat-traversal, net-04-postgres-supabase-internals, sec-00-index, sec-02-applied-crypto-pki-tls, sec-04-system-vulns-and-defense, sys-00-index, sys-03-gpu-architecture-and-memory-wall, web-00-index, found-00-index]
+related: [soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, soc-03-tech-standards-and-chip-supply-chain, ai-00-index, ai-04-training-inference, net-00-index, net-02-bgp-dns-nat-traversal, net-04-postgres-supabase-internals, sec-00-index, sec-02-applied-crypto-pki-tls, sec-04-system-vulns-and-defense, sys-00-index, sys-03-gpu-architecture-and-memory-wall, web-00-index, found-00-index, cw3-00-index]
 summary: 串联现代金融清算、分布式共识与机制博弈、以及全球科技权力结构与芯片产业链的三层隐性运转法则：涵盖商业银行信用创造与全球跨境清算体系、分布式容错与博弈论机制设计、以及技术标准、开源契约、平台锁定与算力制造上游格局，为五阶段全栈知识体系完成宏观制度与产业闭环。
 ---
 

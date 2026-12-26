@@ -7,7 +7,7 @@ status: complete
 difficulty: advanced
 tags: [security, trust-boundary, zero-trust, cryptography, pki, tls, oauth, oidc, jwt, passkeys, ssrf, idor, prompt-injection, supply-chain, index, logic-chain]
 prerequisites: [atlas-00-radar, atlas-01-roadmap]
-related: [sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, ai-00-index, ai-05-modern-rag, net-00-index, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, net-04-postgres-supabase-internals, sys-00-index, soc-00-index, web-00-index, found-00-index]
+related: [sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, ai-00-index, ai-05-modern-rag, net-00-index, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, net-04-postgres-supabase-internals, sys-00-index, soc-00-index, web-00-index, found-00-index, cw3-00-index]
 summary: 串联现代网络安全与系统防御的完整四层因果链：从信任边界、STRIDE 威胁建模与零信任体系，到应用密码学工程与 PKI/TLS 信任链、OAuth/OIDC/JWT/Passkeys 与现代权限模型，直至系统级漏洞统一机理（注入与 AI 间接提示词注入、云 SSRF/IMDSv2、IDOR/BOLA、浏览器 SOP/CORS/CSRF/XSS-CSP、软件供应链与防篡改审计）。
 ---
 

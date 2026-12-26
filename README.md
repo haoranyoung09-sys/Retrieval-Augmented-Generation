@@ -29,6 +29,7 @@ flowchart LR
 | **阶段 5** | `knowledge/05-society-finance/` | **已交付** | 现代货币派生（贷款创造存款/Basel III/双层货币与利率走廊/SVB 挤兑）与全球清算（SWIFT/代理行 Nostro-Vostro/RTGS/CLS PvP/证券 CCP）、分布式共识与拜占庭博弈（FLP/CAP-PACELC/Raft-Fencing Token/BFT $3f+1$/PoW-PoS Slashing/MEV-PBS 对比 HFT）、科技生态权力结构与全球半导体供应链（SEP-FRAND/开源协议云博弈/Egress Fee 与 CUDA 锁定/EDA→EUV→代工→CoWoS-HBM） |
 | **阶段 6** | `knowledge/06-web-data-and-anti-abuse/`<br/>`scripts/polite_crawler_template.py` | **已交付** | 合规 Web 采集与 RAG 语料清洗入库链（API/RSS/Sitemap/RFC 9309 `robots.txt`/URL Frontier/`ETag` 304/SimHash-MinHash/DOM 去噪）、纯防御与原理视角的现代 Web Bot 防护与密码学证明架构（JA3-JA4/HTTP2 指纹/PoW 阻尼/Privacy Pass 盲签名/Web Bot Auth）、配套零依赖合规采集模板，以及阶段 3 补充的检测工程与应急响应体系（`sec-05`） |
 | **阶段 7** | `knowledge/07-deep-foundations/`<br/>`rag_tool/embeddings.py` | **已交付** | 现代文明三大极隐秘深层底座（**编译器/LLVM-MLIR/JIT/内存模型**、**交流电网同步惯量/LMP 电力市场/AI 电力墙**、**金融微观结构 CLOB/逆向选择/冲击成本/AMM LVR**），以及**可选本地 Ollama / 云端 OpenAI-Gemini 稠密向量三路 RRF 融合升级** |
+| **阶段 8** | `knowledge/08-compression-and-web3/` | **已交付** | **大模型极致压缩工程**（AWQ/GPTQ/SmoothQuant/QuaRot Hadamard 旋转/BitNet 1.58-bit 量化；暗知识、正反向 KL、On-Policy 与 R1 推理链蒸馏；MoE 细粒度+共享专家与无辅助损失路由；2:4 稀疏、TIES/DARE 模型合并、Upcycling/Minitron/MoD）与**现代区块链全栈底层**（UTXO vs Account、MPT/Verkle、EVM 存储与重入、Optimistic vs ZK-SNARK/STARK、2D 纠删码 DAS/EIP-4844 Blobs、ERC-4337 与跨链桥） |
 
 ### 阶段 1 已交付知识直达导航
 
@@ -93,6 +94,14 @@ flowchart LR
   - [01｜编译器底层、LLVM/MLIR、JIT 优化与硬件内存模型](knowledge/07-deep-foundations/01-compilers-llvm-jit-and-memory-models.md)（SSA/Phi、别名分析与 SIMD、UB 优化陷阱、MLIR AI 编译方言、V8/JVM 内联缓存去优化、Store Buffer / Acquire-Release 与 False Sharing）
   - [02｜现代交流电网物理、同步惯量、节点电力市场与 AI 算力电力墙](knowledge/07-deep-foundations/02-power-grids-inertia-and-electricity-markets.md)（50Hz/60Hz 同步惯量、构网型逆变器、无功电压崩溃、UFLS 与黑启动、Merit Order/LMP/负电价、AI 集群并网队列与百兆瓦脉冲负荷）
   - [03｜金融市场微观结构：限价订单簿、做市商逆向选择、冲击成本与 AMM LVR](knowledge/07-deep-foundations/03-financial-market-microstructure-and-amm.md)（CLOB 价差三分解、逆向选择与毒流 VPIN、Avellaneda-Stoikov 库存偏斜、平方根冲击定律与 Almgren-Chriss/暗池、Uniswap 集中流动性与 LVR 再平衡损失）
+
+### 阶段 8 已交付扩展导航（大模型极致压缩与现代区块链底层全栈）
+
+- **专题八：大模型极致压缩工程（量化/蒸馏/MoE）与现代区块链底层全栈**
+  - [00｜专题八总导图：模型压缩工程与现代区块链底层全栈](knowledge/08-compression-and-web3/00-compression-and-web3-index.md)
+  - [01｜大模型低比特量化底层物理：离群通道、AWQ/GPTQ/SmoothQuant、旋转消除与 1.58-bit](knowledge/08-compression-and-web3/01-llm-quantization-and-extreme-bit-compression.md)（NF4 双重量化、6.7B+ 激活离群通道、SmoothQuant/GPTQ/AWQ、QuaRot/SpinQuant Hadamard 旋转消除、QAT/STE、MXFP8/NVFP4/BitNet 1.58-bit 与反量化 Roofline）
+  - [02｜模型蒸馏深层机理、MoE 稀疏专家架构与前沿模型压缩全景](knowledge/08-compression-and-web3/02-model-distillation-moe-and-compression-frontiers.md)（暗知识软标签、Forward vs Reverse KL、On-Policy 与 R1 推理链蒸馏、模型坍塌；MoE 细粒度+共享专家、路由坍塌与无辅助损失动态偏置、显存悖论；2:4 硬件稀疏、ShortGPT、Task Arithmetic/TIES/DARE 零训练模型合并、Sparse Upcycling、Minitron 与 MoD）
+  - [03｜现代区块链底层全栈：状态树、EVM 物理、零知识证明与模块化 Rollup 架构](knowledge/08-compression-and-web3/03-blockchain-internals-zk-and-modular-rollups.md)（UTXO vs Account、MPT 状态爆炸与 Verkle 树、EVM Storage Slot/Gas/重入/`delegatecall`、Optimistic 二分防欺诈 vs ZK-Rollup、ZK-SNARK/KZG vs ZK-STARK/FRI 第一性直觉、DA 扣留与 2D 纠删码 DAS/EIP-4844 Blobs、ERC-4337 账户抽象与跨链桥安全模型）
 
 ---
 
@@ -177,7 +186,8 @@ python rag.py interactive --dense --embed-provider gemini --embed-model text-emb
 │   ├── 04-systems-hardware/   # 阶段 4：现代计算机系统与算力硬件栈
 │   ├── 05-society-finance/    # 阶段 5：现代社会与金融/科技运转的隐性机制
 │   ├── 06-web-data-and-anti-abuse/ # 阶段 6：合规 Web 采集、Bot 防护架构与 RAG 入库链
-│   └── 07-deep-foundations/   # 阶段 7：编译器/LLVM、能源电网与金融微观结构
+│   ├── 07-deep-foundations/   # 阶段 7：编译器/LLVM、能源电网与金融微观结构
+│   └── 08-compression-and-web3/ # 阶段 8：大模型极致压缩（量化/蒸馏/MoE）与区块链底层全栈
 ├── scripts/                   # 零依赖配套工程脚本
 │   └── polite_crawler_template.py # 合规网页采集与 RAG Markdown 草稿导出模板
 ├── rag_tool/                  # 纯 Python 标准库混合检索引擎

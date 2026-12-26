@@ -7,7 +7,7 @@ status: complete
 difficulty: advanced
 tags: [deep-foundations, compiler, llvm, mlir, power-grid, electricity-market, market-microstructure, clob, amm, index, logic-chain]
 prerequisites: [atlas-00-radar, atlas-01-roadmap]
-related: [found-01-compilers-llvm-memory-models, found-02-power-grids-electricity-markets, found-03-market-microstructure-amm, ai-00-index, ai-04-training-inference, net-00-index, sec-00-index, sys-00-index, sys-01-os-vm-and-high-perf-io, sys-03-gpu-architecture-and-memory-wall, soc-00-index, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, soc-03-tech-standards-and-chip-supply-chain, web-00-index]
+related: [found-01-compilers-llvm-memory-models, found-02-power-grids-electricity-markets, found-03-market-microstructure-amm, ai-00-index, ai-04-training-inference, net-00-index, sec-00-index, sys-00-index, sys-01-os-vm-and-high-perf-io, sys-03-gpu-architecture-and-memory-wall, soc-00-index, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, soc-03-tech-standards-and-chip-supply-chain, web-00-index, cw3-00-index]
 summary: 串联现代科技与人类文明运转背后最隐秘、也最硬核的三大深层引擎：决定所有软件与 AI 算子真实执行形态的编译器/LLVM/MLIR 与内存模型、支撑整个数字社会与百兆瓦 AI 集群实时同步的交流电网惯量与节点电力市场，以及决定全人类资产真实成交价格的金融市场微观结构（限价订单簿、做市商逆向选择与 AMM LVR）。
 ---
 

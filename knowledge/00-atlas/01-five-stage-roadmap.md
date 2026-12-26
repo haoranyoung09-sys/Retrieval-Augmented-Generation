@@ -7,7 +7,7 @@ status: complete
 difficulty: foundational-meta
 tags: [roadmap, curriculum, ai-llm, networking, vps, supabase, security, systems, gpu, finance]
 prerequisites: [atlas-00-radar]
-related: [ai-00-index, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, net-00-index, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, net-04-postgres-supabase-internals, sec-00-index, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, sys-00-index, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, soc-00-index, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, soc-03-tech-standards-and-chip-supply-chain, web-00-index, web-01-compliant-crawling-rag-ingestion, web-02-bot-defense-attestation, found-00-index, found-01-compilers-llvm-memory-models, found-02-power-grids-electricity-markets, found-03-market-microstructure-amm]
+related: [ai-00-index, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, net-00-index, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, net-04-postgres-supabase-internals, sec-00-index, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, sys-00-index, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, soc-00-index, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, soc-03-tech-standards-and-chip-supply-chain, web-00-index, web-01-compliant-crawling-rag-ingestion, web-02-bot-defense-attestation, found-00-index, found-01-compilers-llvm-memory-models, found-02-power-grids-electricity-markets, found-03-market-microstructure-amm, cw3-00-index, cw3-01-llm-quantization, cw3-02-distillation-moe-frontiers, cw3-03-blockchain-zk-rollups]
 summary: 明确本个人 RAG 仓库从阶段 1 到阶段 5 的完整知识演进清单，定义每个阶段“跳过的大众基础”与“重点沉淀的隐藏深层机制”，让后续多阶段持续扩充有清晰骨架。
 ---
 
@@ -125,7 +125,18 @@ flowchart LR
 
 ---
 
-## 阶段 8+ 自定义专题扩充流程（零摩擦增量演进）
+## 阶段 8：大模型极致压缩工程（量化/蒸馏/MoE）与现代区块链底层全栈（已交付扩展）
+
+- **跳过的基础**：FP16/INT8 字节换算、基础问答微调概念、比特币总量 2100 万等入门科普。
+- **已交付深层模块**：
+  1. [大模型极致压缩工程与现代区块链底层全栈总导图](../08-compression-and-web3/00-compression-and-web3-index.md) (`cw3-00-index`)
+  2. [大模型低比特量化底层物理](../08-compression-and-web3/01-llm-quantization-and-extreme-bit-compression.md) (`cw3-01-llm-quantization`) — 分组与分位数量化、离群通道驯服（平滑迁移、逆海森补偿、激活显著权重与正交旋转消除）、微缩放浮点与极低比特三值网络及反量化硬件墙。
+  3. [模型蒸馏深层机理、MoE 稀疏专家架构与前沿模型压缩全景](../08-compression-and-web3/02-model-distillation-moe-and-compression-frontiers.md) (`cw3-02-distillation-moe-frontiers`) — 暗知识软标签、正反向 KL 散度几何、在线与推理链蒸馏及模型坍塌；细粒度/共享专家与无辅助损失均衡路由；2:4 硬件稀疏、零训练模型合并、稀疏升级与动态深度计算。
+  4. [现代区块链底层全栈：状态树、EVM 物理、零知识证明与模块化 Rollup 架构](../08-compression-and-web3/03-blockchain-internals-zk-and-modular-rollups.md) (`cw3-03-blockchain-zk-rollups`) — 状态机并发权衡、状态树与向量承诺无状态证明、虚拟机存储与合约安全机理、模块化四层解耦、防欺诈与零知识算术多项式证明直觉、数据可用性采样与跨链桥信任模型。
+
+---
+
+## 阶段 9+ 自定义专题扩充流程（零摩擦增量演进）
 
 原始五阶段知识蓝图已全部交付闭环。今后每当你希望扩充新的前沿专题（如生物计算、能源电网、量化微观结构、法域合规等），只需按以下三步平滑扩展仓库，无需改动检索引擎代码：
 

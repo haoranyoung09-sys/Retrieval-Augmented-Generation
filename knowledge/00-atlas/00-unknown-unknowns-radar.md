@@ -7,7 +7,7 @@ status: complete
 difficulty: foundational-meta
 tags: [unknown-unknowns, knowledge-atlas, systems-thinking, leaky-abstractions, mental-models, cross-domain]
 prerequisites: []
-related: [atlas-01-roadmap, ai-00-index, net-00-index, sec-00-index, sys-00-index, soc-00-index, web-00-index, found-00-index]
+related: [atlas-01-roadmap, ai-00-index, net-00-index, sec-00-index, sys-00-index, soc-00-index, web-00-index, found-00-index, cw3-00-index]
 summary: 拆解现代社会与科技领域中“知识不平权”的四层结构性滤网，绘制覆盖 AI、网络基础设施、网络安全、底层算力硬件与社会金融运转的跨域依赖总图，并提供“做项目卡壳时的隐藏层诊断矩阵”。
 ---
 
@@ -111,3 +111,4 @@ flowchart TB
 - **立即进入阶段 5 核心专题**：[现代社会与金融/科技运转的隐性机制总导图](../05-society-finance/00-society-finance-index.md) (`soc-00-index`)
 - **立即进入阶段 6 扩展专题**：[现代 Web 数据采集工程、Bot 防护架构与合规 RAG 入库链总导图](../06-web-data-and-anti-abuse/00-web-data-index.md) (`web-00-index`)
 - **立即进入阶段 7 深层底座专题**：[现代文明三大极隐秘深层底座：编译器、能源电网与金融微观结构总导图](../07-deep-foundations/00-deep-foundations-index.md) (`found-00-index`)
+- **立即进入阶段 8 压缩与区块链专题**：[大模型极致压缩工程（量化/蒸馏/MoE）与现代区块链底层全栈总导图](../08-compression-and-web3/00-compression-and-web3-index.md) (`cw3-00-index`)

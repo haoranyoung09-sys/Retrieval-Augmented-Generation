@@ -7,7 +7,7 @@ status: complete
 difficulty: advanced
 tags: [ai, llm, transformer, deep-learning, index, logic-chain, architecture]
 prerequisites: [atlas-00-radar, atlas-01-roadmap]
-related: [ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, net-00-index, sec-00-index, sys-00-index, soc-00-index, web-00-index, found-00-index]
+related: [ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, net-00-index, sec-00-index, sys-00-index, soc-00-index, web-00-index, found-00-index, cw3-00-index]
 summary: 串联大模型从高阶矩阵与张量分解、多层残差流表示几何、注意力与长上下文机制、训练对齐与推理物理瓶颈，到现代生产级 RAG 与幻觉控制的五层完整因果链。
 ---
 

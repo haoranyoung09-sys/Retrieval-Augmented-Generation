@@ -7,7 +7,7 @@ status: complete
 difficulty: advanced
 tags: [systems, hardware, os-kernel, virtual-memory, epoll, io-uring, page-cache, zero-copy, containers, namespaces, cgroups, overlayfs, seccomp, virtualization, microvm, ebpf, gpu, simt, warp, sram, hbm, tensor-core, nvlink, index, logic-chain]
 prerequisites: [atlas-00-radar, atlas-01-roadmap]
-related: [sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, ai-00-index, ai-01-higher-matrices, ai-03-attention-long-context, ai-04-training-inference, net-00-index, net-03-vps-netstack-reverse-proxy, net-04-postgres-supabase-internals, sec-00-index, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-04-system-vulns-and-defense, soc-00-index, web-00-index, found-00-index]
+related: [sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, ai-00-index, ai-01-higher-matrices, ai-03-attention-long-context, ai-04-training-inference, net-00-index, net-03-vps-netstack-reverse-proxy, net-04-postgres-supabase-internals, sec-00-index, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-04-system-vulns-and-defense, soc-00-index, web-00-index, found-00-index, cw3-00-index]
 summary: 串联现代计算机系统与算力硬件从操作系统虚拟内存与高性能 IO、Linux 容器隔离与虚拟化边界及 eBPF 内核可编程革命，到 GPU SIMT 微架构、存储金字塔与算力互连墙的三层完整因果链，并与阶段 1 AI 推理物理墙、阶段 2 网络栈与数据库内核、阶段 3 安全隔离边界全面闭环。
 ---
 

@@ -7,7 +7,7 @@ status: complete
 difficulty: advanced
 tags: [web-crawling, rag-ingestion, politeness, robots-txt, bot-defense, tls-fingerprinting, privacy-pass, web-bot-auth, index, logic-chain]
 prerequisites: [atlas-00-radar, atlas-01-roadmap]
-related: [web-01-compliant-crawling-rag-ingestion, web-02-bot-defense-attestation, ai-00-index, ai-05-modern-rag, net-00-index, net-01-tcp-udp-congestion-quic, net-03-vps-netstack-reverse-proxy, sec-00-index, sec-02-applied-crypto-pki-tls, sec-05-adversary-models-detection-ir, sys-00-index, soc-00-index, found-00-index]
+related: [web-01-compliant-crawling-rag-ingestion, web-02-bot-defense-attestation, ai-00-index, ai-05-modern-rag, net-00-index, net-01-tcp-udp-congestion-quic, net-03-vps-netstack-reverse-proxy, sec-00-index, sec-02-applied-crypto-pki-tls, sec-05-adversary-models-detection-ir, sys-00-index, soc-00-index, found-00-index, cw3-00-index]
 summary: 串联现代互联网公开数据采集与反滥用防护的双向底层逻辑：从搜索引擎级合规爬虫架构（URL Frontier 礼貌调度、HTTP ETag 增量同步、SimHash/MinHash 近重复去重、正文去噪与 RAG 入库模板），到 Web 边缘反爬/Bot 防护与密码学身份证明体系（多层信号识别、JA3/JA4 TLS 指纹、CAPTCHA/PoW 经济阻尼、Privacy Pass 盲签名与 Web Bot Auth 合法认证），严格恪守合规采集与纯防御原理边界。
 ---
 
