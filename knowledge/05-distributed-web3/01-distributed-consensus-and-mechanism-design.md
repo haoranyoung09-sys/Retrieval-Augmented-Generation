@@ -6,7 +6,7 @@ domain: distributed-web3
 status: complete
 difficulty: advanced
 tags: [distributed-consensus, flp-impossibility, cap-theorem, pacelc, smr, raft, paxos, multi-paxos, quorum-intersection, linearizability, readindex, lease-read, fencing-token, split-brain, bft, pbft, hotstuff, sybil-attack, pow, pos, slashing, mechanism-design, incentive-compatibility, vcg, mev, pbs, hft]
-prerequisites: [cw3-00-index, net-02-bgp-dns-nat-traversal, sec-02-applied-crypto-pki-tls]
+prerequisites: [cw3-00-index, net-02-bgp-dns-nat-traversal, sec-02-applied-crypto-pki-tls, dist-00a-distributed-blockchain-foundations]
 related: [soc-01-money-and-global-clearing, soc-03-tech-standards-and-chip-supply-chain, net-04-postgres-supabase-internals, sys-01-os-vm-and-high-perf-io, atlas-00-radar]
 summary: 打破“CAP 是三选二”与“分布式共识就是少数服从多数”的表层直觉，从理论计算机与博弈论第一性原理拆解：FLP 不可能性定理与部分同步破局、CAP 真实边界与 PACELC 延迟权衡、Raft/Multi-Paxos 状态机复制（多数派交集、Figure 8 提交陷阱、线性一致性 ReadIndex/Lease Read 与 Fencing Token 防 GC 停顿脑裂）、异步拜占庭容错 BFT 为何必须 3f+1 的严密鸽巢证明（PBFT 到 HotStuff）、无许可网络的女巫攻击与 PoW/PoS Slashing 经济安全博弈，以及激励相容机制设计与 MEV/PBS 对比传统金融高频交易（HFT）的同构本质。
 ---
