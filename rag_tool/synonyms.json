@@ -138,6 +138,14 @@
     ["复式记账", "double-entry", "t型账户", "资不抵债", "insolvent", "偿付能力"],
     ["资金时间价值", "净现值", "收益率曲线", "yield curve", "债券久期", "bond duration", "买卖价差", "bid-ask spread"],
     ["欧姆定律", "ohm's law", "有效值", "功率三角形", "power triangle", "功率因数", "power factor", "三相交流电", "three-phase", "容量因子", "capacity factor"],
-    ["mosfet", "cmos", "登纳德缩放", "dennard scaling", "摩尔定律", "moore's law", "晶圆制造", "wafer fab", "商业秘密", "trade secret", "转换成本", "switching costs"]
+    ["mosfet", "cmos", "登纳德缩放", "dennard scaling", "摩尔定律", "moore's law", "晶圆制造", "wafer fab", "商业秘密", "trade secret", "转换成本", "switching costs"],
+    ["hydration", "水合", "ssr", "csr", "ssg", "rsc", "core web vitals", "lcp", "inp", "累积布局偏移"],
+    ["next_public", "vite_", "前端环境变量", "dompurify", "富文本净化", "error boundary", "错误边界"],
+    ["mass assignment", "批量赋值", "idempotency key", "幂等键", "toctou", "乐观锁", "悲观锁", "防超卖"],
+    ["webhook验签", "raw body", "死信队列", "dlq", "presigned url", "预签名上传", "expand-contract", "零停机迁移"],
+    ["tenant isolation", "租户隔离", "跨租户", "entitlement", "内购验单", "iap", "keychain", "keystore", "deep link"],
+    ["contextisolation", "nodeintegration", "electron ipc", "tauri", "content script", "activetab", "路径穿越", "path traversal", "zip slip"],
+    ["pii", "个人敏感信息", "数据最小化", "data minimization", "日志脱敏", "log redaction", "gdpr", "pipl", "crypto-shredding", "加密粉碎"],
+    ["zero data retention", "zdr", "费用熔断", "spending cap", "rpo", "rto", "恢复演练", "上线核查"]
   ]
 }
