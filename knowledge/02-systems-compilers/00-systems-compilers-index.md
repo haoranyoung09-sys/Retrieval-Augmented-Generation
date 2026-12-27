@@ -7,8 +7,8 @@ status: complete
 difficulty: intermediate
 tags: [systems, hardware, os, containers, ebpf, gpu, compilers, llvm, mlir, postgres, supabase, index]
 prerequisites: [atlas-00-radar]
-related: [sys-00a-computer-arch-os-foundations, sys-00b-compilers-db-foundations, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, net-04-postgres-supabase-internals, ai-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
-summary: 领域二（计算机系统、硬件、编译与数据库）文档索引：涵盖组成原理/OS 并发与编译/SQL 基础（00a–00b），以及虚拟内存与高性能 IO、容器与 eBPF、GPU 架构、LLVM/MLIR 编译优化与 PostgreSQL/Supabase 存储内核（01–05）。
+related: [sys-00a-computer-arch-os-foundations, sys-00b-compilers-db-foundations, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, net-04-postgres-supabase-internals, sys-06-sqlite-embedded-databases, sys-07-programming-languages-landscape, ai-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
+summary: 领域二（计算机系统、硬件、编译与数据库）文档索引：涵盖组成原理/OS 并发与编译/SQL 基础（00a–00b），以及虚拟内存与高性能 IO、容器与 eBPF、GPU 架构、LLVM/MLIR 编译优化、PostgreSQL 与 SQLite 数据库内核及编程语言谱系（01–07）。
 ---
 
 # 领域二索引：计算机系统、硬件架构、编译与数据库
@@ -26,15 +26,21 @@ flowchart TB
     GPU["03 GPU 物理与算力互连墙<br/>SM / Warp / SRAM / HBM / NVLink"]
     COMP["04 编译器、LLVM/MLIR 与内存模型<br/>SSA / UB / JIT / Acquire-Release"]
     DB["05 PostgreSQL 与 Supabase 内核<br/>B+Tree / MVCC / WAL / RLS / 连接池"]
+    SQLITE["06 SQLite 与嵌入式数据库<br/>WAL 并发 / BEGIN IMMEDIATE / STRICT / DuckDB"]
+    LANG["07 编程语言谱系与选型<br/>类型系统 / 内存与并发模型 / FFI-WASM"]
 
     F1 --> F2
     F1 --> OS
     F1 --> GPU
     OS --> CONT
     OS --> DB
+    OS --> SQLITE
     F2 --> COMP
     F2 --> DB
+    F2 --> SQLITE
+    F2 --> LANG
     COMP --> GPU
+    COMP --> LANG
 ```
 
 ## 2. 文档清单
@@ -48,6 +54,8 @@ flowchart TB
 | 03 | 进阶 | [GPU 硬件物理、SIMT 并行计算与算力互连墙](03-gpu-architecture-and-memory-wall.md) | SM/Warp 分支发散、SRAM Bank Conflict、HBM Memory Coalescing、Tensor Core/Triton、NVLink/GPUDirect RDMA |
 | 04 | 进阶 | [编译器底层、LLVM/MLIR、JIT 优化与硬件内存模型](04-compilers-llvm-jit-and-memory-models.md) | SSA/Phi、别名分析与 SIMD、UB 优化陷阱、MLIR AI 编译方言、V8/JVM 去优化、Store Buffer 与伪共享 |
 | 05 | 进阶 | [现代后端与数据库内核：PostgreSQL 存储引擎、MVCC/WAL 与 Supabase 架构拆解](05-postgres-and-supabase-internals.md) | B+Tree vs LSM-Tree、堆表 HOT、MVCC/写偏斜/Vacuum、WAL/CDC、PostgREST/JWT+RLS、Supavisor 与 `pgvector` |
+| 06 | 进阶 | [SQLite 内核架构、WAL 并发调优与嵌入式数据库选型](06-sqlite-internals-and-embedded-databases.md) | 单文件 B-Tree 页、WAL 并发与 Checkpoint、`BEGIN IMMEDIATE` 解锁升级死锁、`STRICT` 表、FTS5/Litestream 及 DuckDB/RocksDB/LMDB 对比 |
+| 07 | 进阶 | [编程语言谱系：类型系统、内存与并发模型及工程选型指南](07-programming-languages-paradigms-and-selection.md) | 代数数据类型、手动/所有权/GC/引用计数、GIL/事件循环/Goroutines/Actor、主流语言对比与 FFI/WASM 多语言协同 |
 
 ## 3. 关联领域
 
