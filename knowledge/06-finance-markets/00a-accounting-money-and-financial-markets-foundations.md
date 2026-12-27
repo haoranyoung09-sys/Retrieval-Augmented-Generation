@@ -13,9 +13,9 @@ summary: 构建理解现代金融清算与微观交易结构必备的系统化�
 
 # 会计账本、货币金融与市场基础：复式记账、资金时间价值、利率债券与订单撮合骨架
 
-## 0. 知识定位：先读懂会计恒等式与利率报价 → 再拆解全球清算与微观博弈
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | 复式记账法、资产负债表恒等式（T 型账户）、利润表与现金流量表、偿付能力 vs 流动性、M0/M1/M2 与央行角色 | [01｜现代货币创造与全球清算金融基础设施](01-modern-money-and-global-clearing.md)（贷款创造存款、Basel III、利率走廊、SWIFT/RTGS/CLS/CCP） |
 | 资金时间价值（贴现/NPV）、名义与实际利率、收益率曲线、债券价格与利率反向关系及久期直觉 | [01｜现代货币与全球清算](01-modern-money-and-global-clearing.md)（银行久期错配挤兑与 Repo 回购） |
@@ -123,10 +123,10 @@ $$PV = \sum_{t=1}^{N} \frac{CF_t}{(1 + r)^t}$$
 
 ---
 
-## 5. 上下游逻辑链与衔接路径
+## 5. 上下游逻辑链
 
-- **所属总导图**：[领域六总导图：现代金融与市场微观结构](00-finance-markets-index.md) (`soc-00-index`)
-- **进阶深潜入口**：
+- **所属领域索引**：[领域六索引：金融清算与市场微观结构](00-finance-markets-index.md) (`soc-00-index`)
+- **关联进阶专题**：
   - [01｜现代货币创造与全球清算金融基础设施](01-modern-money-and-global-clearing.md) (`soc-01-money-and-global-clearing`)（从复式记账与 M0/M2 跃迁至“贷款创造存款”、Basel III、利率走廊、SWIFT/代理行与 CLS/CCP）
   - [02｜金融市场微观结构：限价订单簿、做市商逆向选择、冲击成本与 AMM LVR](02-financial-market-microstructure-and-amm.md) (`found-03-market-microstructure-amm`)（从市价/限价单与 $x \cdot y = k$ 跃迁至毒流 VPIN、库存偏斜、平方根冲击与 LVR）
 - **跨领域衔接**：[领域五基础：分布式系统与区块链基础](../05-distributed-web3/00a-distributed-systems-and-blockchain-foundations.md) (`dist-00a-distributed-blockchain-foundations`)

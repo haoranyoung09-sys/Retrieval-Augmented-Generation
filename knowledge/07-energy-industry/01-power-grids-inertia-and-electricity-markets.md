@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [power-grid, ac-frequency, rotational-inertia, grid-forming, reactive-power, voltage-collapse, ufls, black-start, electricity-market, lmp, merit-order, negative-prices, interconnection-queue, ai-power-wall]
 prerequisites: [found-00-index, soc-03-tech-standards-and-chip-supply-chain, eng-00a-electricity-power-foundations]
 related: [ai-04-training-inference, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, found-03-market-microstructure-amm]
-summary: 打破“电像自来水一样存在管子里随时取用”与“有钱买到 GPU 就能扩建 AI 数据中心”的错觉，深入揭示现代文明最精密的实时物理机器——交流电网与电力市场：50Hz/60Hz 全网瞬时产销平衡与同步旋转惯量、新能源低惯量危机与构网型逆变器（Grid-Forming）、有功/无功功率与电压崩溃、低频减载 UFLS 与全网黑启动灾难、边际出清顺序（Merit Order）与节点边际电价（LMP）/负电价真相，以及 AI 集群 5-7 年并网队列与百兆瓦脉冲负荷冲击如何构成终极算力电力墙。
+summary: 解析现代交流电网物理约束与电力市场定价机制：50Hz/60Hz 全网瞬时产销平衡与同步旋转惯量、高比例新能源低惯量挑战与构网型逆变器（Grid-Forming）、有功/无功功率与电压崩溃、低频减载 UFLS 与全网黑启动、边际出清顺序（Merit Order）与节点边际电价（LMP）/负电价成因，以及 AI 集群 5-7 年并网队列与百兆瓦脉冲负荷冲击。
 ---
 
 # 现代交流电网物理、同步惯量、节点电力市场与 AI 算力电力墙
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定现代文明能源安全与 AI 算力上限的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | 串联并联电路、电压电流欧姆定律、度电概念 | **50Hz / 60Hz 交流同步电网的瞬时生死平衡**：全网几乎没有天然储电库存，每一毫秒发电必须严格等于用电，靠百吨汽轮机 **旋转惯量（Rotational Inertia）** 扛住故障后的最初黄金几秒 |
 | “风电光伏成本便宜，装得越多电网越好” | **低惯量电网脆弱性与无功功率电压崩溃**：传统跟网型（Grid-Following）逆变器没有机械飞轮惯量，为何高比例新能源并网必须引入 **构网型逆变器（Grid-Forming）** 与无功支撑；以及 **UFLS 低频减载** 失守后的**全网黑启动（Black Start）** 噩梦 |
@@ -117,9 +117,9 @@ $$\text{LMP}_i = \underbrace{\text{全网系统能量边际价}}_{\text{System E
 
 ---
 
-## 5. 真实能源与基础设施认知卡壳诊断矩阵
+## 5. 常见工程问题与排查对照
 
-| 现实世界/科技新闻诡异现象 | 大众常见误判 | 真正的电网物理与电力市场隐藏根因 | 破局视角与关键指标 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 某地光伏风电装机占比已超 40%，但居民和工商业峰段电价不降反升 | “电网公司在中间暴利垄断乱涨价” | 批发电价由 **Merit Order 边际机组（通常是晚高峰顶峰的昂贵燃气机）** 统一出清决定，外加高比例波动新能源所需的 **跨区输电扩容、调峰备用容量与构网型储能系统成本** | 分析电价不能只看风光平准化度电成本（LCOE），必须看含储能与备用的**全系统平准化成本（ValCOE / Full System Cost）**及区域 **LMP 阻塞价差** |
 | 晴天正午某省电力现货市场出现“负电价”，同时几百公里外工业大省却在限电 | “电网调度人员算错账了” | 跨区高压输电断面满载引发 **输电阻塞（Transmission Congestion）**，产区无法送出且火/核电受启停热成本约束无法秒级关停 | 关注 **LMP 阻塞分量、特高压输电走廊容量与电网级储能（BESS）削峰填谷套利空间** |
@@ -129,9 +129,9 @@ $$\text{LMP}_i = \underbrace{\text{全网系统能量边际价}}_{\text{System E
 
 ## 6. 上下游逻辑链
 
-- **所属专题总图**：[专题七总导图：现代文明三大极隐秘深层底座](00-energy-industry-index.md) (`found-00-index`)
-- **前置与跨阶段闭环**：
-  - **阶段 5（上游半导体与算力瓶颈）**：[现代科技生态隐性权力结构与全球半导体算力供应链](02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`) —— 从光刻与 CoWoS/HBM 芯片供给墙，彻底延伸至更底层的 **能源与电网物理墙**；
-  - **阶段 4（GPU 物理功耗与通信脉冲源头）**：[GPU 硬件物理、SIMT 并行计算与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)；
-  - **阶段 1（大模型训练同步周期）**：[训练动力学、对齐链条与推理系统物理瓶颈](../01-ai-llm/04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`)。
+- **所属领域索引**：[领域七索引：能源电力与算力硬件产业](00-energy-industry-index.md) (`found-00-index`)
+- **跨领域关联**：
+  - **上游半导体与算力瓶颈**：[现代科技生态隐性权力结构与全球半导体算力供应链](02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`) —— 从光刻与 CoWoS/HBM 芯片供给墙，彻底延伸至更底层的 **能源与电网物理墙**；
+  - **GPU 物理功耗与通信脉冲源头**：[GPU 硬件物理、SIMT 并行计算与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)；
+  - **大模型训练同步周期**：[训练动力学、对齐链条与推理系统物理瓶颈](../01-ai-llm/04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`)。
 - **同专题联动**：[03-financial-market-microstructure-and-amm.md](../06-finance-markets/02-financial-market-microstructure-and-amm.md) (`found-03-market-microstructure-amm`) —— 对比电力市场的物理潮流约束离散节点出清（LMP）与金融证券市场的连续双向限价订单簿（CLOB）定价机制。

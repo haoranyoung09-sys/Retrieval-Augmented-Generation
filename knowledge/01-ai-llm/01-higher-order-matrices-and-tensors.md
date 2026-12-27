@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [linear-algebra, tensor, einsum, svd, lora, low-rank, swiglu, bilinear, spectral-norm, hessian, optimization]
 prerequisites: [ai-00-index, ai-00a-ml-math-optimization-foundations]
 related: [ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, sys-03-gpu-architecture-and-memory-wall]
-summary: 跳过基础矩阵乘法定义，直击大模型真正依赖的高阶矩阵与张量机制：张量步长与 Einsum 几何、SVD 有效秩与 LoRA 本征维度、SwiGLU 门控双线性、谱范数/条件数与高维损失地形的鞍点结构。
+summary: 系统解析大模型依赖的高阶矩阵与张量机制：张量步长与 Einsum 几何、SVD 有效秩与 LoRA 本征维度、SwiGLU 门控双线性、谱范数/条件数与高维损失地形的鞍点结构。
 ---
 
 # 高阶矩阵、张量变换与低秩分解机制
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定模型成败的高阶机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | 矩阵加减、点积、矩阵乘法行列法则 | 矩阵作为**高维子空间读写投影器**、张量缩并与内存步长（Stride） |
 | 线性回归、求逆矩阵、特征值课本习题 | **SVD 奇异值谱衰减、有效秩与本征维度** → 为什么 LoRA 改 0.1% 参数就能微调大模型 |
@@ -154,13 +154,13 @@ $$\kappa(W) = \frac{\sigma_{\max}(W)}{\sigma_{\min}(W)}$$
 
 ---
 
-## 7. 工程卡壳现场与上下游逻辑链
+## 7. 常见工程问题与上下游逻辑链
 
 ### 常见卡壳对照
 - **微调后模型答非所问或复读机**：检查是否把 LoRA rank 开太大 / 学习率过高破坏了主奇异子空间，或忘记只对特定模块（`q_proj/k_proj/v_proj/o_proj/gate_proj/up_proj/down_proj`）合理设置 $\alpha / r$ 缩放比例。
 - **训练中途 Loss 突刺（Loss Spike）甚至 `NaN`**：往往是某些层的注意力权重或权重谱范数失控导致激活值飙升；引入 **QK-Norm**、梯度裁剪（Gradient Clipping）或从 FP16 切到 **BF16** 往往立竿见影。
 
 ### 上下游逻辑链
-- **前置总览**：[专题一总导图](00-ai-llm-index.md) (`ai-00-index`)
+- **前置总览**：[领域一索引：AI 与大模型](00-ai-llm-index.md) (`ai-00-index`)
 - **紧接下一章（多层矩阵叠加到底发生了什么？）**：[02-multilayer-matrices-and-representation-geometry.md](02-multilayer-matrices-and-representation-geometry.md) (`ai-02-multilayer-geometry`)
 - **横向关联**：低秩压缩在推理中的极致应用见 [03-attention-geometry-and-long-context.md](03-attention-geometry-and-long-context.md)（MLA）；AdamW 显存与 BF16 精度账本见 [04-training-alignment-and-inference-systems.md](04-training-alignment-and-inference-systems.md)；张量步长（Stride）如何在 GPU HBM 上引发非合并访存暴跌，见阶段 4 [GPU 硬件物理、SIMT 并行计算与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)。

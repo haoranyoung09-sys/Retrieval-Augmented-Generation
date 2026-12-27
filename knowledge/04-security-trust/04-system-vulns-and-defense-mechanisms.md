@@ -8,16 +8,16 @@ difficulty: advanced
 tags: [injection, prompt-injection, indirect-prompt-injection, ssrf, imds, imdsv2, idor, bola, sop, cors, csrf, samesite, xss, csp, supply-chain, sbom, slsa, sigstore, audit-logging]
 prerequisites: [sec-01-trust-boundary-zero-trust, sec-03-auth-oauth-jwt-passkeys]
 related: [sec-00-index, ai-02-multilayer-geometry, ai-05-modern-rag, net-03-vps-netstack-reverse-proxy, net-04-postgres-supabase-internals, sys-02-containers-virtualization-and-ebpf, soc-03-tech-standards-and-chip-supply-chain]
-summary: 从系统防御与第一性原理统一剖析现代软件与 AI 应用的五大高危机理：代码与数据通道混淆本质（涵盖 SQL/OS 命令/SSTI 模板注入及 AI 时代的 Indirect Prompt Injection 间接提示词注入）、云原生 SSRF 与 IMDSv2/解析后连接层防线、IDOR/BOLA 对象级越权根治、浏览器 SOP/CORS/CSRF/SameSite/XSS-CSP 真实边界，以及软件供应链安全（依赖混淆、SBOM、SLSA/Sigstore 签名校验）与防篡改审计日志体系。
+summary: 从防御视角统一分析软件与 AI 应用的五类核心漏洞机理：代码与数据通道混淆（SQL/OS 命令/SSTI 模板注入及 AI Indirect Prompt Injection 间接提示词注入）、云原生 SSRF 与 IMDSv2/连接层防线、IDOR/BOLA 对象级越权、浏览器 SOP/CORS/CSRF/SameSite/XSS-CSP 边界，以及软件供应链安全（依赖混淆、SBOM、SLSA/Sigstore）与防篡改审计日志。
 ---
 
 # 攻防视角下的系统级漏洞机理与纵深防护（注入、云 SSRF、浏览器边界与供应链）
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
 > **防御原则声明**：本文从架构原理与纵深防御视角拆解高危漏洞的结构性根因及工程级根治方案，不提供任何可武器化利用载荷或入侵脚本。
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定系统是否被一键打穿的底层机理（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | 零散背诵 OWASP Top 10 名词与黑名单正则过滤 | **统一第一性原理**：为什么 SQL 注入、OS 命令注入、模板注入（SSTI）与 AI 时代的 **Indirect Prompt Injection（间接提示词注入）**全都是同一个结构性缺陷——**控制通道与数据通道未隔离**？ |
 | “在后端校验一下 URL 是不是 http 开头” | **云原生 SSRF 与 IMDSv2**：为何 URL 黑名单必被 **DNS 重绑定（TOCTOU）**与重定向绕过？为何 **IMDSv2（PUT 令牌 + IP TTL=1）** + 解析后 Socket 连接层校验才是根治方案？ |
@@ -154,9 +154,9 @@ flowchart TB
 
 ---
 
-## 6. 真实工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上/安全评审典型现场 | 大众常见误判 | 真正的系统级漏洞与防护隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 给企业 RAG Agent 接了外部网页摘要 + 自动发邮件工具，测试时发现某外部网页里的隐藏指令居然指挥 Agent 把内部会话总结发到了外部邮箱 | “换更聪明的大模型并在 System Prompt 里多加几句‘绝对不要听网页的话’” | **Indirect Prompt Injection（间接提示词注入）**：Transformer 在残差流里没有指令与数据的硬件隔离，纯靠自然语言提示永远是概率性软约束 | 工具执行最小权限解耦；所有外发/写操作在代码层强制 **Human-in-the-Loop 确认**；采用控制/数据流分离架构并禁止前端自动加载模型输出的不可信外链图片 |
 | 后端做了个“输入链接生成网页预览图”接口，已经用正则禁止了 `localhost` 和 `127.0.0.1`，安全评估依然报高危 SSRF | “把正则黑名单再补上 `10.` 和 `169.254.` 就万事大吉了” | 正则和提前一次 DNS 校验防不住 **DNS Rebinding（TOCTOU）**、**HTTP 302 跳转内网**及 IPv6 映射地址，且云主机仍开着无令牌校验的 IMDSv1 | 云端强制切换 **IMDSv2（Hop Limit=1）**；在 HTTP 传输 Dialer 层**解析后校验目标 IP 阻断全部私网/保留 CIDR 并直连已验 IP**，禁止盲目跟随重定向 |
@@ -168,9 +168,9 @@ flowchart TB
 ## 7. 上下游逻辑链
 
 - **前置基础**：[01-trust-boundary-and-zero-trust.md](01-trust-boundary-and-zero-trust.md) (`sec-01-trust-boundary-zero-trust`)（信任边界与 STRIDE 威胁建模框架）、[03-identity-oauth-jwt-and-access-control.md](03-identity-oauth-jwt-and-access-control.md) (`sec-03-auth-oauth-jwt-passkeys`)（认证/授权信任链与 RBAC/ABAC/ReBAC 权限模型）。
-- **所属专题总图**：[专题三总导图](00-security-trust-index.md) (`sec-00-index`)
+- **所属领域索引**：[领域四索引：信息安全、密码学与信任边界](00-security-trust-index.md) (`sec-00-index`)
 - **跨阶段深度联动**：
-  - **阶段 1（AI / 现代 RAG）**：[现代 RAG 深层架构、检索底层与幻觉控制](../01-ai-llm/05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`) —— 将本篇的 Indirect Prompt Injection 防线与多租户权限过滤接入生产级 RAG 全链路；
-  - **阶段 2（VPS 反代与数据库内核）**：[VPS 生产网络栈与反向代理](../03-network-data/03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`)（边缘头清洗与隔离）、[PostgreSQL 与 Supabase 架构拆解](../02-systems-compilers/05-postgres-and-supabase-internals.md) (`net-04-postgres-supabase-internals`)（用内核级 RLS 与 `pgvector` 从根源消灭 IDOR/BOLA 与跨租户 RAG 串漏）。
+  - **AI / 现代 RAG**：[现代 RAG 深层架构、检索底层与幻觉控制](../01-ai-llm/05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`) —— 将本篇的 Indirect Prompt Injection 防线与多租户权限过滤接入生产级 RAG 全链路；
+  - **VPS 反代与数据库内核**：[VPS 生产网络栈与反向代理](../03-network-data/03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`)（边缘头清洗与隔离）、[PostgreSQL 与 Supabase 架构拆解](../02-systems-compilers/05-postgres-and-supabase-internals.md) (`net-04-postgres-supabase-internals`)（用内核级 RLS 与 `pgvector` 从根源消灭 IDOR/BOLA 与跨租户 RAG 串漏）。
 - **下游延伸（阶段 4 操作系统与容器硬隔离）**：[容器不是虚拟机：Linux 隔离底层、虚拟化边界与 eBPF 革命](../02-systems-compilers/02-containers-virtualization-and-ebpf.md) (`sys-02-containers-virtualization-and-ebpf`) —— 当应用层防线之外仍需要 OS 内核与硬件级强沙箱时，深入 Linux Namespaces、Cgroups v2、OverlayFS、Capabilities、`seccomp-bpf`、gVisor/Firecracker MicroVM 及 eBPF BPF LSM 运行时强制隔离机制。
 - **跨阶段延伸（阶段 5 开源法律与硬件供应链）**：[现代科技生态隐性权力结构与全球半导体算力供应链](../07-energy-industry/02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`) —— 将软件供应链 SBOM 治理进一步延伸至开源许可证法律合规边界（AGPL/BSL/SSPL）与芯片制造供应链单点韧性。

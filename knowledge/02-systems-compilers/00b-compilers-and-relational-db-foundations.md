@@ -13,9 +13,9 @@ summary: 补齐高级软件到机器指令与持久化数据之间的两大基�
 
 # 编译原理与关系型数据库基础：代码翻译流水线、垃圾回收、SQL 引擎与 ACID 事务
 
-## 0. 知识定位：补齐编译与数据库主干 → 直抵内核优化与存储深水区
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | 词法/语法分析（Token/CFG/AST）、语义与类型系统、目标代码生成与静态/动态链接、解释执行 vs AOT vs 自动垃圾回收 GC | [04｜编译器底层、LLVM/MLIR、JIT 优化与硬件内存模型](04-compilers-llvm-jit-and-memory-models.md)（SSA/Phi、UB 陷阱、MLIR、V8 去优化、内存模型） |
 | 关系模型与范式、SQL 解析→规划→执行管线、B-Tree 索引与最左前缀原则、ACID 与四种标准隔离级别、OLTP vs OLAP | [05｜PostgreSQL 存储引擎、MVCC/WAL 与 Supabase 架构](05-postgres-and-supabase-internals.md)（堆表 HOT、MVCC 写偏斜、Vacuum、WAL/CDC、RLS） |
@@ -96,9 +96,9 @@ flowchart LR
 
 ---
 
-## 4. 上下游逻辑链与衔接路径
+## 4. 上下游逻辑链
 
-- **前置基础**：[00a｜计算机组成原理与操作系统基础](00a-computer-arch-and-os-foundations.md) (`sys-00a-computer-arch-os-foundations`) · [领域二总导图](00-systems-compilers-index.md) (`sys-00-index`)
-- **进阶深潜入口**：
+- **前置基础**：[00a｜计算机组成原理与操作系统基础](00a-computer-arch-and-os-foundations.md) (`sys-00a-computer-arch-os-foundations`) · [领域二索引：计算机系统、硬件架构、编译与数据库](00-systems-compilers-index.md) (`sys-00-index`)
+- **关联进阶专题**：
   - [04｜编译器底层、LLVM/MLIR、JIT 优化与硬件内存模型](04-compilers-llvm-jit-and-memory-models.md) (`found-01-compilers-llvm-memory-models`)（深入 SSA、未定义行为优化、MLIR AI 编译与 V8 内联缓存）
   - [05｜PostgreSQL 存储引擎、MVCC/WAL 与 Supabase 架构拆解](05-postgres-and-supabase-internals.md) (`net-04-postgres-supabase-internals`)（深入 B+Tree vs LSM、堆表 HOT、MVCC 写偏斜、Vacuum 与 WAL 复制）

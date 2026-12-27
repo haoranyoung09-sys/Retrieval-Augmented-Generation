@@ -13,9 +13,9 @@ summary: 补齐理解全球芯片供应链与科技生态权力的两大入门�
 
 # 半导体物理与科技产业经济学基础：晶体管、芯片制造流程、知识产权与平台经济
 
-## 0. 知识定位：先弄清晶体管物理与成本结构 → 再拆解 EUV 垄断与科技权力拓扑
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | 半导体 P/N 掺杂、MOSFET 晶体管开关、CMOS 逻辑门、摩尔定律与登纳德缩放失效（$P \propto C V^2 f$） | [02｜科技生态权力结构与全球半导体供应链](02-tech-standards-and-chip-supply-chain.md)（FinFET/GAA、EUV 光刻与 CoWoS/HBM） |
 | 芯片设计→硅锭切片→晶圆光刻/刻蚀/沉积/离子注入→测试封装全工序、晶圆面积与良率（Yield）成本曲线 | [02｜全球半导体供应链](02-tech-standards-and-chip-supply-chain.md)、[领域二：GPU 硬件物理](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) |
@@ -98,11 +98,11 @@ $$P_{\text{dynamic}} = \alpha \, C \, V^2 \, f$$
 
 ---
 
-## 4. 上下游逻辑链与衔接路径
+## 4. 上下游逻辑链
 
-- **所属总导图**：[领域七总导图：能源电网、技术标准与全球算力硬件产业](00-energy-industry-index.md) (`found-00-index`)
+- **所属领域索引**：[领域七索引：能源电力与算力硬件产业](00-energy-industry-index.md) (`found-00-index`)
 - **同层基础兄弟篇**：[00a｜电学与现代电力系统基础](00a-electricity-and-power-systems-foundations.md) (`eng-00a-electricity-power-foundations`)
-- **进阶深潜入口**：
+- **关联进阶专题**：
   - [02｜现代科技生态隐性权力结构与全球半导体算力供应链](02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`)（从 MOSFET/良率与专利/平台经济跃迁至 SEP/FRAND、开源协议云博弈、EUV 光刻、CoWoS 封装与 CUDA 锁定）
 - **跨领域衔接**：
   - [领域二基础：计算机组成原理与操作系统基础](../02-systems-compilers/00a-computer-arch-and-os-foundations.md) (`sys-00a-computer-arch-os-foundations`)

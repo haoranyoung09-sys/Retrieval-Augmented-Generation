@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [residual-stream, mechanistic-interpretability, superposition, polysemanticity, sae, induction-heads, logit-lens, rmsnorm, mlp-memory, representation-geometry]
 prerequisites: [ai-01-higher-matrices, ai-00b-neural-transformer-foundations]
 related: [ai-00-index, ai-03-attention-long-context, ai-04-training-inference]
-summary: 打破“多层神经网络=黑盒串行流水线”的误解，从残差流共享总线、Logit Lens、高维叠加假说（Superposition）与稀疏自编码器（SAE）、跨层归纳头回路、MLP 键值记忆及 RMSNorm 超球面几何，彻底讲透几十层矩阵叠在一起到底发生了什么。
+summary: 从残差流共享总线、Logit Lens、高维叠加假说（Superposition）与稀疏自编码器（SAE）、跨层归纳头回路、MLP 键值记忆及 RMSNorm 超球面几何，解析多层 Transformer 的内部表示机理。
 ---
 
 # 多层矩阵堆叠、残差流与表示几何
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但看穿黑盒的多层深层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “Transformer 堆叠了 N 层 Attention + FFN” | **残差流（Residual Stream）共享总线模型**：多层矩阵不是串行改写，而是共享一条高维信息总线、交替“读子空间 → 写增量” |
 | “隐藏层提取抽象特征” | **叠加假说（Superposition）与 JL 引理**：4096 维空间为何能装下几十万个概念，以及多义神经元与 **SAE 稀疏自编码器**解耦 |

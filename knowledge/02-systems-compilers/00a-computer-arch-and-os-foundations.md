@@ -13,9 +13,9 @@ summary: 系统补齐计算机底层硬件与操作系统核心基础：补码�
 
 # 计算机组成原理与操作系统基础：数据编码、CPU 流水线、缓存层级与进程并发
 
-## 0. 知识定位：夯实硬件与 OS 底座 → 贯通内核与算力深水区
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | 二进制补码、IEEE 754 浮点布局、字节序、指令集（x86-64/ARM64）与 CPU 取指-译码-执行流水线 | [03｜GPU 硬件物理与算力互连墙](03-gpu-architecture-and-memory-wall.md)、[04｜编译器与硬件内存模型](04-compilers-llvm-jit-and-memory-models.md) |
 | 存储器金字塔（寄存器→L1/L2/L3 缓存行→主存→磁盘）、空间/时间局部性 | [01｜OS 虚拟内存与高性能 IO](01-os-virtual-memory-and-high-perf-io.md)（多级页表/TLB/Page Cache/零拷贝） |
@@ -94,11 +94,11 @@ flowchart TB
 
 ---
 
-## 4. 上下游逻辑链与衔接路径
+## 4. 上下游逻辑链
 
-- **所属总导图**：[领域二总导图：计算机系统、硬件、编译与数据库内核](00-systems-compilers-index.md) (`sys-00-index`)
+- **所属领域索引**：[领域二索引：计算机系统、硬件架构、编译与数据库](00-systems-compilers-index.md) (`sys-00-index`)
 - **同层基础兄弟篇**：[00b｜编译原理与关系型数据库基础](00b-compilers-and-relational-db-foundations.md) (`sys-00b-compilers-db-foundations`)
-- **进阶深潜入口**：
+- **关联进阶专题**：
   - [01｜操作系统内核、虚拟内存与高性能 IO 底层机制](01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)（深入页表/TLB、`epoll`/`io_uring`、Page Cache 与零拷贝）
   - [02｜容器不是虚拟机：Linux 隔离底层、虚拟化边界与 eBPF](02-containers-virtualization-and-ebpf.md) (`sys-02-containers-virtualization-and-ebpf`)（深入进程隔离与内核编程边界）
   - [03｜GPU 硬件物理、SIMT 并行计算与算力互连墙](03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)（对照 CPU 延迟设计深入 GPU 吞吐架构）

@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [scaling-laws, grokking, bf16, adamw, zero-fsdp, tensor-parallelism, moe, rlhf, dpo, grpo, roofline, kv-cache, pagedattention, speculative-decoding, quantization]
 prerequisites: [ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context]
 related: [ai-00-index, ai-05-modern-rag, atlas-00-radar, sys-01-os-vm-and-high-perf-io, sys-03-gpu-architecture-and-memory-wall, soc-03-tech-standards-and-chip-supply-chain]
-summary: 揭开大模型从预训练到生产推理的底层物理与算法真相：Chinchilla 缩放与过度训练范式、Grokking 顿悟、BF16 与 AdamW 16 字节显存账本、多维分布式并行、SFT→RLHF→DPO→GRPO 对齐演化、Roofline 模型下 Prefill 与 Decode 的物理分野，以及 PagedAttention、投机采样与量化离群通道机制。
+summary: 解析大模型从预训练到推理部署的核心机制：Chinchilla 缩放与过度训练范式、Grokking 顿悟、BF16 与 AdamW 16 字节显存账本、多维分布式并行、SFT→RLHF→DPO→GRPO 对齐演化、Roofline 模型下 Prefill 与 Decode 的物理分野，以及 PagedAttention、投机采样与量化离群通道机制。
 ---
 
 # 训练动力学、对齐链条与推理系统物理瓶颈
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定算力账单与系统极限的底层真相（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “训练就是喂数据算 Loss 做反向传播” | **Chinchilla 算力最优线 vs 推理导向过度训练**、**Grokking（顿悟）**与权重衰减逼出泛化回路 |
 | “7B 模型 FP16 占 14GB 显存” | 推理只占 14GB，**AdamW 混合精度训练至少占 16 bytes/param（112GB+ 不含激活值）**，以及 **BF16 指数位**为何终结 FP16 溢出 |
@@ -201,5 +201,5 @@ $$\text{KV Cache 显存} = \underbrace{2}_{\text{K 和 V}} \times L \times n_{kv
 
 - **前置基础**：[01-higher-order-matrices-and-tensors.md](01-higher-order-matrices-and-tensors.md)（Hessian、低秩、谱范数）与 [03-attention-geometry-and-long-context.md](03-attention-geometry-and-long-context.md)（KV Cache、GQA/MLA、FlashAttention）
 - **下一章（当参数记忆撞上时效、容量与幻觉上限 → 现代 RAG 工程体系）**：[05-modern-rag-retrieval-and-hallucination-control.md](05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`)
-- **跨阶段连接（阶段 4 系统与硬件物理闭环）**：PagedAttention 所源自的 OS 虚拟内存多级页表与分页机制见 [操作系统内核、虚拟内存与高性能 IO](../02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)；Roofline 硬件拐点、SRAM/HBM 存储金字塔、Tensor Core 算子融合与 NVLink/RDMA 并行通信墙见 [GPU 硬件物理、SIMT 并行计算与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)。
-- **跨阶段连接（阶段 5 算力供应链与生态闭环）**：理解大模型算力资本开支、CUDA 软件栈锁定与 CoWoS/HBM 产能瓶颈，见 [现代科技生态隐性权力结构与全球半导体算力供应链](../07-energy-industry/02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`)。
+- **跨领域关联**：PagedAttention 所源自的 OS 虚拟内存多级页表与分页机制见 [操作系统内核、虚拟内存与高性能 IO](../02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)；Roofline 硬件拐点、SRAM/HBM 存储金字塔、Tensor Core 算子融合与 NVLink/RDMA 并行通信墙见 [GPU 硬件物理、SIMT 并行计算与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)。
+- **跨领域关联**：理解大模型算力资本开支、CUDA 软件栈锁定与 CoWoS/HBM 产能瓶颈，见 [现代科技生态隐性权力结构与全球半导体算力供应链](../07-energy-industry/02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`)。

@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [os-kernel, virtual-memory, page-table, tlb, hugepages, thp, cow, copy-on-write, page-fault, syscall, context-switch, kpti, meltdown, spectre, cache-side-channel, epoll, io-uring, page-cache, dirty-page, fsync, o-direct, zero-copy, sendfile, dma]
 prerequisites: [sys-00-index, atlas-00-radar, sys-00a-computer-arch-os-foundations]
 related: [sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, ai-04-training-inference, net-03-vps-netstack-reverse-proxy, net-04-postgres-supabase-internals, sec-02-applied-crypto-pki-tls, soc-02-consensus-and-mechanism-design]
-summary: 跳过进程与线程 101 科普，深度剖析 Linux 操作系统内核真正决定高并发与低尾延迟的底层机制：多级页表、TLB 缺失代价、HugePages 与写时复制 CoW 内存暴涨陷阱、用户态内核态切换与 KPTI 代价、从 select/poll 到 epoll（LT/ET）再到 io_uring 共享无锁环形队列异步 IO、Page Cache 脏页回写与 fsync 尾延迟抖动，以及 sendfile/splice/DMA 零拷贝数据路径。
+summary: 解析 Linux 操作系统内核决定高并发与尾延迟的核心机制：多级页表、TLB 缺失代价、HugePages 与写时复制 CoW 内存放大、用户态内核态切换与 KPTI 代价、从 select/poll 到 epoll（LT/ET）再到 io_uring 共享无锁环形队列异步 IO、Page Cache 脏页回写与 fsync 尾延迟抖动，以及 sendfile/splice/DMA 零拷贝数据路径。
 ---
 
 # 操作系统内核、虚拟内存与高性能 IO 底层机制
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定系统吞吐与 P99 尾延迟的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | 进程与线程概念背诵、时间片轮转示意图 | **多级页表与 TLB 覆盖率危机**：为何 64GB 数据库不用 **HugePages（大页内存）** 会把 20% CPU 烧在页表遍历上，以及 **写时复制（CoW）+ THP** 如何让 Redis `bgsave` 瞬间吃光内存 |
 | “内核态权限高、用户态权限低”的表面定义 | **系统调用与上下文切换的隐性杀手**：为何 **KPTI（页表隔离）** 与 CPU **L1/L2 缓存污染**让高频小包 `read/write` 与“一连接一线程”在几千并发时就彻底崩盘 |
@@ -154,9 +154,9 @@ Linux 5.1 由块设备层维护者 Jens Axboe 引入的 **`io_uring`** 是过去
 
 ---
 
-## 6. 真实工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上诡异症状 | 大众常见误判 | 真正的操作系统内核与 IO 隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | Redis 平时只占 28 GB 内存，凌晨触发 `bgsave` 快照时 64 GB 机器瞬间 OOM 崩溃或全线超时 3 秒 | “Redis 有内存泄漏，或磁盘太慢” | `fork()` 依赖 **写时复制（CoW）**，高峰期分散写入 + 开启了 **THP（2 MB 透明大页）** 将单字节修改放大为 2 MB 整页拷贝，内存瞬间翻倍且引发内存紧缩卡顿 | 关闭 THP（`never`）、设 `vm.overcommit_memory=1`、单实例内存严控在物理 RAM 50% 以内，大实例改用从节点持久化 |
 | 服务器 `free -h` 显示可用内存不足，同时服务每 30 秒出现一次持续 1–2 秒的 P99 写延迟尖刺 | “内存漏光了，而且代码里有定时 GC 卡顿” | 大量内存实际是可回收 **Page Cache**；而大内存机器默认的 `vm.dirty_ratio=20%` 攒下数十 GB **Dirty Pages** 后触发同步阻塞回写或 `fsync` 队列雪崩 | 用 `free -h` 看 `available` 而非 `free`；查 `/proc/meminfo` 的 `Dirty/Writeback`；调小 `vm.dirty_background_bytes` 与 `vm.dirty_bytes` 平滑刷盘 |
@@ -168,13 +168,13 @@ Linux 5.1 由块设备层维护者 Jens Axboe 引入的 **`io_uring`** 是过去
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题四总导图：现代计算机系统与算力硬件栈完整因果链](00-systems-compilers-index.md) (`sys-00-index`)
-- **全局定位**：[全局“未知的未知”知识总地图](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`)
+- **所属领域索引**：[领域二索引：计算机系统、硬件架构、编译与数据库](00-systems-compilers-index.md) (`sys-00-index`)
+- **全局定位**：[跨领域知识总览](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`)
 - **同专题下游延伸**：
   - [02-containers-virtualization-and-ebpf.md](02-containers-virtualization-and-ebpf.md) (`sys-02-containers-virtualization-and-ebpf`) —— 看清页表隔离、Cgroups 内存账本（含 Page Cache）与系统调用边界如何决定容器、Firecracker MicroVM 与 eBPF 的架构演进；
   - [03-gpu-architecture-and-memory-wall.md](03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`) —— 对比 CPU 线程上下文切换与 GPU 单周期硬件 Warp 切换，以及零拷贝思想如何延伸至 GPUDirect RDMA。
 - **跨阶段深度闭环**：
-  - **阶段 1（AI 推理内存管理）**：[训练动力学、对齐链条与推理系统物理瓶颈](../01-ai-llm/04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`) —— 理解 PagedAttention 如何直接复刻本文的虚拟内存分页与页表思想解决 KV Cache 碎片；
-  - **阶段 2（VPS 网络栈与 PostgreSQL 内核）**：[VPS 生产网络栈与反向代理](../03-network-data/03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`)（Nginx 事件循环与 `sendfile`）、[PostgreSQL 与 Supabase 架构拆解](05-postgres-and-supabase-internals.md) (`net-04-postgres-supabase-internals`)（`shared_buffers` 与 Page Cache 双缓冲、WAL `fsync` 持久性与 HugePages 调优）；
-  - **阶段 3（侧信道防线）**：[现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`) —— 从软件恒定时间比对延伸至硬件推测执行侧信道与 KPTI 页表隔离；
-  - **阶段 5（分布式锁停顿与共识）**：[分布式系统共识、拜占庭博弈与机制设计](../05-distributed-web3/01-distributed-consensus-and-mechanism-design.md) (`soc-02-consensus-and-mechanism-design`) —— 理解进程缺页停顿与 `fsync` 延迟为何会击穿普通分布式锁，必须引入服务端 Fencing Token 闭环。
+  - **AI 推理内存管理**：[训练动力学、对齐链条与推理系统物理瓶颈](../01-ai-llm/04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`) —— 理解 PagedAttention 如何直接复刻本文的虚拟内存分页与页表思想解决 KV Cache 碎片；
+  - **VPS 网络栈与 PostgreSQL 内核**：[VPS 生产网络栈与反向代理](../03-network-data/03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`)（Nginx 事件循环与 `sendfile`）、[PostgreSQL 与 Supabase 架构拆解](05-postgres-and-supabase-internals.md) (`net-04-postgres-supabase-internals`)（`shared_buffers` 与 Page Cache 双缓冲、WAL `fsync` 持久性与 HugePages 调优）；
+  - **侧信道防线**：[现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`) —— 从软件恒定时间比对延伸至硬件推测执行侧信道与 KPTI 页表隔离；
+  - **分布式锁停顿与共识**：[分布式系统共识、拜占庭博弈与机制设计](../05-distributed-web3/01-distributed-consensus-and-mechanism-design.md) (`soc-02-consensus-and-mechanism-design`) —— 理解进程缺页停顿与 `fsync` 延迟为何会击穿普通分布式锁，必须引入服务端 Fencing Token 闭环。

@@ -13,9 +13,9 @@ summary: 拆解现代 Web 与云原生身份认证及授权信任链的深层机
 
 # 现代身份认证与授权信任链：OAuth/OIDC、JWT 陷阱、Passkeys 与权限模型
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定鉴权体系是否被绕过的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | 登录表单写法、Session/Cookie 基础区别、JWT 有三段 Base64 | **认证（AuthN）与授权（AuthZ）混淆灾难**：为什么纯 OAuth 2.0 Access Token 不能拿来做登录认证（**混淆代理人漏洞**），以及 **OIDC + PKCE** 如何彻底取代危险的隐式流 |
 | “调个 `jwt.verify()` 就安全了” | **JWT 工程三大致命陷阱与无状态悖论**：`alg: none`、**RS256→HS256 密钥混淆**、`kid/jku` 注入，以及如何用 **短期 Access Token + Refresh Token Rotation（含复用检测）+ BFF** 化解不可撤回死结 |
@@ -158,9 +158,9 @@ Google 在 2019 年公开的全球统一授权系统 **Zanzibar**（支撑 Drive
 
 ---
 
-## 6. 真实工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上/安全评审典型现象 | 大众常见误判 | 真正的身份认证与授权信任链根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 员工离职并已在后台点击“禁用账号”，但对方电脑上的页面 2 天后还能继续调接口导出数据 | “禁用接口缓存没刷新” | 系统签发了长达 7 天的**纯无状态 JWT Access Token**，后端仅验签名而不查吊销状态 | 将 Access Token 缩短至 5–15 分钟，切换有状态 **Refresh Token Rotation**，离职/改密时同步吊销 Token Family 并在高敏接口核验撤销时间戳 |
 | 做了 OAuth 第三方登录后，前端把 Access Token 存进 `localStorage` 且用 Implicit Flow 接回调，安全测试直接报高危 | “前端拿不到 Token 怎么调后端接口？” | Implicit Flow 在 URL 中暴露令牌且无发送方约束；`localStorage` 对同源任意 JS（含一次 XSS 或恶意第三方脚本）完全透明 | 升级为 **Authorization Code + PKCE (`S256`)**，Refresh Token 放入 **`HttpOnly; Secure; SameSite`** Cookie，高敏业务改用同源 **BFF** 模式 |
@@ -173,6 +173,6 @@ Google 在 2019 年公开的全球统一授权系统 **Zanzibar**（支撑 Drive
 ## 7. 上下游逻辑链
 
 - **前置基础**：[01-trust-boundary-and-zero-trust.md](01-trust-boundary-and-zero-trust.md) (`sec-01-trust-boundary-zero-trust`)（零信任身份化边界）、[02-applied-crypto-and-pki-tls.md](02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`)（底层签名、TLS 信道、CSPRNG 与恒定时间验签）。
-- **所属专题总图**：[专题三总导图](00-security-trust-index.md) (`sec-00-index`)
+- **所属领域索引**：[领域四索引：信息安全、密码学与信任边界](00-security-trust-index.md) (`sec-00-index`)
 - **跨阶段联动（数据库内核执行面）**：[PostgreSQL 存储引擎、MVCC/WAL 与 Supabase 架构拆解](../02-systems-compilers/05-postgres-and-supabase-internals.md) (`net-04-postgres-supabase-internals`) —— 查看 JWT Claims 如何进入 PostgreSQL 规划器与 RLS Policy，并在 `pgvector` 多租户 RAG 中实现内核级权限裁剪。
 - **下游深潜（攻防视角下的系统级漏洞与纵深防护）**：[04-system-vulns-and-defense-mechanisms.md](04-system-vulns-and-defense-mechanisms.md) (`sec-04-system-vulns-and-defense`) —— 当认证层看似完备时，系统如何仍会在控制/数据混淆（注入与 AI 间接提示词注入）、云原生 SSRF、IDOR/BOLA、浏览器跨源模型与软件供应链处被击穿。

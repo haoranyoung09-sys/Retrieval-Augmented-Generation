@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [blockchain, utxo, account-model, merkle-patricia-trie, verkle-tree, state-bloat, evm, storage-slot, gas, reentrancy, delegatecall, eip-1559, modular-blockchain, optimistic-rollup, fraud-proof, zk-rollup, zk-snark, zk-stark, plonk, kzg, fri, data-availability, das, eip-4844, account-abstraction, erc-4337, cross-chain-bridge]
 prerequisites: [cw3-00-index, sec-02-applied-crypto-pki-tls, soc-02-consensus-and-mechanism-design]
 related: [found-03-market-microstructure-amm, soc-01-money-and-global-clearing, net-02-bgp-dns-nat-traversal]
-summary: 跳过比特币总量 2100 万和“去中心化不可篡改”等 101 科普，彻底剖析现代区块链的硬核计算机科学与密码学全栈：UTXO 与 Account 状态机并发权衡、MPT 状态爆炸与 Verkle 树无状态证明、EVM 256-bit Storage Slot 物理与 Gas/重入/delegatecall 安全机理、模块化四层架构解耦、Optimistic 二分防欺诈 vs ZK-Rollup 深度对比、ZK-SNARK（R1CS/PLONK/KZG）与 ZK-STARK（AIR/FRI）清晰第一性直觉、数据可用性难题与 2D 纠删码 DAS/EIP-4844 Blobs，以及 ERC-4337 账户抽象与跨链桥信任模型。
+summary: 系统解析现代区块链的计算机科学与密码学全栈：UTXO 与 Account 状态机并发权衡、MPT 状态爆炸与 Verkle 树无状态证明、EVM 256-bit Storage Slot 物理与 Gas/重入/delegatecall 安全机理、模块化四层架构解耦、Optimistic 二分防欺诈 vs ZK-Rollup 对比、ZK-SNARK（R1CS/PLONK/KZG）与 ZK-STARK（AIR/FRI）原理、数据可用性难题与 2D 纠删码 DAS/EIP-4844 Blobs，以及 ERC-4337 账户抽象与跨链桥信任模型。
 ---
 
 # 现代区块链底层全栈：状态树、EVM 物理、零知识证明与模块化 Rollup 架构
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定现代区块链性能、安全与扩容天花板的计算机科学底层（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “区块用哈希连成链、去中心化不可篡改、比特币总量 2100 万” | **账本状态机与状态承诺树**：**UTXO 并行验证 vs Account 全局状态锁** 的工程代价；为何 **MPT（Merkle Patricia Trie）** 引发状态爆炸，以及 **Verkle 树（向量承诺）** 如何把无状态证明从几 MB 压到百 KB |
 | “以太坊跑智能合约、每笔交易要交 Gas 费” | **EVM 虚拟机物理与合约致命暗礁**：256-bit 栈机器与 **`SLOAD`/`SSTORE` Storage Slot 紧凑打包**、**Gas 解决停机问题**与 **EIP-1559 拥堵销毁机制**，以及**重入（Reentrancy）与 `delegatecall` 代理存储槽位错位**的结构性根因 |
@@ -160,9 +160,9 @@ flowchart TB
 
 ---
 
-## 6. 真实 Web3 架构与安全评审卡壳诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 架构评审/线上事故典型现场 | 大众常见误判 | 真正的区块链底层与密码学隐藏根因 | 排查与正确架构解法 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 智能合约取款接口逻辑看似完全正确，上线几小时却被一笔交易循环抽干全部资金 | “以太坊虚拟机有并发竞态漏洞” | 违反 **CEI 模式**引发 **Reentrancy（重入）**：在外部转账移交控制流之后才把用户余额清零 | 所有状态变更必须严守 **Checks-Effects-Interactions** 顺序，并在所有涉及外部调用的资金入口加装 `ReentrancyGuard` 非重入锁 |
 | 某 Layer 2 项目宣称“上了零知识证明，所以不用把交易数据发回 L1、手续费几乎为零”，安全审计直接标高危 | “都有 ZK 证明数学保真了，发不发数据无所谓” | 这属于 **Validium** 而非真正的 **ZK-Rollup**：一旦链下数据委员会扣留原始数据（**DA 扣留攻击**），用户永远无法构造默克尔路径自救提款 | 区分 **ZK-Rollup（数据上 L1 Blobs，继承 L1 安全）** 与 **Validium（依赖外部 DAC 信任假设）**；高价值资产必须依托 L1 Blobs 或支持 **DAS 随机采样** 的去中心化 DA 层 |
@@ -172,7 +172,7 @@ flowchart TB
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题八总导图：大模型极致压缩工程与现代区块链底层全栈](00-distributed-web3-index.md) (`cw3-00-index`)
+- **所属领域索引**：[领域五索引：分布式系统与 Web3 全栈](00-distributed-web3-index.md) (`cw3-00-index`)
 - **前置基础（密码学与共识底座）**：
   - [现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`)（哈希承诺、椭圆曲线签名与零知识证明共享的现代密码学根基）；
   - [分布式系统共识、拜占庭博弈与机制设计](01-distributed-consensus-and-mechanism-design.md) (`soc-02-consensus-and-mechanism-design`)（本文直接承接其 BFT/PoW/PoS 共识与 MEV/PBS 博弈，补齐状态机、虚拟机与模块化扩容执行全栈）。

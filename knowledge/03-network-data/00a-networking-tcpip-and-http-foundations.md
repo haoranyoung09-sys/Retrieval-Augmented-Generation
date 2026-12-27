@@ -13,9 +13,9 @@ summary: 构建从物理链路到现代 Web 应用的完整网络基础知识骨
 
 # 计算机网络与 Web 协议基础：分层封装、IP 子网路由、TCP/UDP 与 HTTP 全景
 
-## 0. 知识定位：打牢协议栈主干 → 看透拥塞控制、BGP 与生产网络深坑
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | 分层封装、MAC/ARP/MTU、IPv4 CIDR 子网与最长前缀匹配、TCP 三次握手/可靠传输/滑动窗口与 UDP 对比 | [01｜TCP/UDP 拥塞控制与 QUIC](01-tcp-udp-congestion-and-quic.md)（BDP、Bufferbloat、BBR、HOL、HTTP/3）、[02｜BGP/DNS/NAT 穿透](02-bgp-dns-and-nat-traversal.md) |
 | Socket 五元组、DNS 基础记录（A/AAAA/CNAME/MX/TXT）、HTTP/1.1 请求响应、状态码、Keep-Alive 与头字段 | [03｜VPS 网络栈与反向代理](03-vps-netstack-and-reverse-proxy.md)（Netfilter、conntrack、SNI/ALPN、SSE 缓冲） |
@@ -118,10 +118,10 @@ IP 协议只负责把数据包从一台主机尽力而为（Best-Effort）送到
 
 ---
 
-## 5. 上下游逻辑链与衔接路径
+## 5. 上下游逻辑链
 
-- **所属总导图**：[领域三总导图：现代网络协议与 Web 数据工程](00-network-data-index.md) (`net-00-index`)
-- **进阶深潜入口**：
+- **所属领域索引**：[领域三索引：网络协议与 Web 数据工程](00-network-data-index.md) (`net-00-index`)
+- **关联进阶专题**：
   - [01｜传输层深水区：TCP/UDP 拥塞控制、队头阻塞与 QUIC 演进链](01-tcp-udp-congestion-and-quic.md) (`net-01-tcp-udp-congestion-quic`)（从基础三次握手与滑动窗口迈向 BDP、Bufferbloat、BBR 与 HTTP/3）
   - [02｜公网路由、DNS 权威链与 NAT 穿透组网底层机制](02-bgp-dns-and-nat-traversal.md) (`net-02-bgp-dns-nat-traversal`)（从基础子网与 DNS 记录迈向 BGP、Anycast、DNSSEC 与 NAT 打洞）
   - [03｜VPS 生产网络栈、Netfilter/Conntrack 与反向代理流量治理](03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`)（深入内核队列、防火墙与反向代理流式坑点）

@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [bgp, as, anycast, rpki, dns, doh, dnssec, ecs, cgnat, nat, stun, turn, ice, wireguard, tailscale, derp, overlay-network]
 prerequisites: [net-01-tcp-udp-congestion-quic]
 related: [net-00-index, net-03-vps-netstack-reverse-proxy, atlas-00-radar, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, soc-02-consensus-and-mechanism-design, soc-03-tech-standards-and-chip-supply-chain]
-summary: 打破“互联网按最短路径连通、公网设备天然可直连”的表层幻想，深度拆解自治系统与 BGP 商业策略路由、Anycast 任播与 RPKI 防劫持、DNS 递归权威链与 EDNS Client Subnet/DoH/DNSSEC 分工、CGNAT 与对称型 NAT 下的 STUN/TURN/ICE 打洞原理，以及 WireGuard 加密路由与 Tailscale DERP 覆盖网架构。
+summary: 解析公网路由、域名解析与私网穿透底层机制：自治系统与 BGP 商业策略路由、Anycast 任播与 RPKI 防劫持、DNS 递归权威链与 EDNS Client Subnet/DoH/DNSSEC 分工、CGNAT 与对称型 NAT 下的 STUN/TURN/ICE 打洞原理，以及 WireGuard 加密路由与 Tailscale DERP 覆盖网架构。
 ---
 
 # 公网路由、DNS 权威链与 NAT 穿透组网底层机制
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定公网连通性与延迟生死的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | 什么是域名、IP 地址、`A` / `CNAME` 记录语法 | **DNS 递归权威解析链**、**EDNS Client Subnet（ECS）**为何影响 CDN 就近调度、**DoH/DoT（防窃听篡改）与 DNSSEC（防伪造签名）**的本质分工 |
 | “路由器找最短路径把包发出去” | **AS（自治系统）与 BGP 商业策略路由**（省钱优先于物理距离为何导致跨国绕路）、**BGP Anycast（任播）**与 **RPKI** 防路由劫持 |
@@ -141,9 +141,9 @@ IPv4 总共只有约 43 亿个地址早已耗尽，绝大多数家庭宽带和�
 
 ---
 
-## 6. 真实工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上诡异症状 | 大众常见误判 | 真正的公网/NAT/隧道隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 自建 WireGuard / 隧道后 **`ping` 和 SSH 小包通畅，但打开大网页或拉 Git 仓库立刻卡死** | “VPS 带宽坏了或被防火墙拦了” | **MTU 分片黑洞（PMTU Blackhole）**：外层公网（尤其 PPPoE MTU 1492）加上 WireGuard 60–80B 封装头超过 1500B，大包设了 `DF`（不分片）标志，但中间路由器把本该返回的 `ICMP Fragmentation Needed` 错包给过滤了！ | 将 WireGuard 虚拟网卡 MTU 设为 **1280–1380**（或根据实际路径下调），并在转发网关配置 TCP **MSS Clamping**（`iptables/nftables` 自动修正 SYN 包 MSS） |
 | WebRTC 视频/联机项目在公司局域网一切正常，换两部 5G 手机就黑屏连不上 | “STUN 服务器挂了” | 移动网络普遍位于运营商 **CGNAT 对称型 NAT（EDM）**后，STUN 无法打穿对称对对称，项目未部署或未正确鉴权 **TURN** 中继 | 部署 `coturn` 并开启 TCP 443 / TLS (`turns:`) 端口，前端检查 `chrome://webrtc-internals` 确认 `relay` 候选收集成功 |
@@ -155,7 +155,7 @@ IPv4 总共只有约 43 亿个地址早已耗尽，绝大多数家庭宽带和�
 ## 7. 上下游逻辑链
 
 - **前置基础**：[01-tcp-udp-congestion-and-quic.md](01-tcp-udp-congestion-and-quic.md) (`net-01-tcp-udp-congestion-quic`) —— 理解高 RTT、丢包率与 UDP 承载为何直接决定链路吞吐与连接迁移。
-- **所属专题总图**：[专题二总导图](00-network-data-index.md) (`net-00-index`)
+- **所属领域索引**：[领域三索引：网络协议与 Web 数据工程](00-network-data-index.md) (`net-00-index`)
 - **下游延伸（数据包抵达 VPS 之后发生了什么）**：[03-vps-netstack-and-reverse-proxy.md](03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`) —— 深入 Linux Netfilter/`conntrack`、连接队列与 Nginx/Caddy/Envoy 反向代理治理。
 - **跨阶段安全延伸（阶段 3）**：[现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`)（DNSSEC/CAA 与公网信任链演进）及 [信任边界与零信任纵深防御](../04-security-trust/01-trust-boundary-and-zero-trust.md) (`sec-01-trust-boundary-zero-trust`)（基于公钥身份替代网段边界的零信任范式）。
 - **跨阶段宏观延伸（阶段 5）**：[分布式系统共识、拜占庭博弈与机制设计](../05-distributed-web3/01-distributed-consensus-and-mechanism-design.md) (`soc-02-consensus-and-mechanism-design`)（广域网延迟分区如何划定 CAP/PACELC 边界）与 [现代科技生态隐性权力结构与全球半导体算力供应链](../07-energy-industry/02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`)（对照 BGP 互联批发成本看穿云厂商出网费溢价）。

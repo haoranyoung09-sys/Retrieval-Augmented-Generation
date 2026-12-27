@@ -13,9 +13,9 @@ summary: 建立从经典分布式系统到去中心化区块链的完整入门�
 
 # 分布式系统与区块链基础：部分故障、逻辑时钟、数据复制分片与哈希账本骨架
 
-## 0. 知识定位：先掌握分布式与账本基础部件 → 再攻克共识证明与 Rollup 全栈
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | 部分故障、异步网络超时二义性、物理时钟偏斜 vs Lamport/向量时钟、主从复制、一致性哈希分片、幂等性与 2PC | [01｜分布式系统共识、拜占庭博弈与机制设计](01-distributed-consensus-and-mechanism-design.md)（FLP、CAP/PACELC、Raft、BFT 3f+1、MEV/PBS） |
 | 哈希指针防篡改链、默克尔树（Merkle Tree）、非对称密钥地址与交易签名、内存池、确定性状态机与 L1/L2 概念 | [02｜现代区块链底层全栈：状态树、EVM、ZK 与模块化 Rollup](02-blockchain-internals-zk-and-modular-rollups.md)（UTXO/Account、Verkle、EVM、SNARK/STARK、DAS） |
@@ -90,12 +90,12 @@ flowchart TB
 
 ---
 
-## 4. 上下游逻辑链与衔接路径
+## 4. 上下游逻辑链
 
-- **所属总导图**：[领域五总导图：分布式共识与 Web3 全栈](00-distributed-web3-index.md) (`cw3-00-index`)
+- **所属领域索引**：[领域五总导图：分布式共识与 Web3 全栈](00-distributed-web3-index.md) (`cw3-00-index`)
 - **跨领域前置**：
   - [领域三基础：计算机网络与 Web 协议基础](../03-network-data/00a-networking-tcpip-and-http-foundations.md) (`net-00a-networking-tcpip-http-foundations`)
   - [领域四基础：信息安全与密码学基础](../04-security-trust/00a-security-crypto-and-web-trust-foundations.md) (`sec-00a-security-crypto-web-foundations`)
-- **进阶深潜入口**：
+- **关联进阶专题**：
   - [01｜分布式系统共识、拜占庭博弈与机制设计](01-distributed-consensus-and-mechanism-design.md) (`soc-02-consensus-and-mechanism-design`)（深入 FLP、CAP/PACELC、Raft、BFT 3f+1、Slashing 与 MEV/PBS）
   - [02｜现代区块链底层全栈：状态树、EVM 物理、零知识证明与模块化 Rollup](02-blockchain-internals-zk-and-modular-rollups.md) (`cw3-03-blockchain-zk-rollups`)（深入 UTXO/Account、MPT/Verkle、EVM 存储、ZK-SNARK/STARK 与 2D DAS）

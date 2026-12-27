@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [attention, flashattention, rope, long-context, yarn, kv-cache, gqa, mla, attention-sink, ssm, mamba]
 prerequisites: [ai-01-higher-matrices, ai-02-multilayer-geometry]
 related: [ai-00-index, ai-04-training-inference, ai-05-modern-rag, sys-03-gpu-architecture-and-memory-wall]
-summary: 跳过 QKV 入门公式背诵，深度拆解注意力的双线性核寻址本质、Attention Sink 现象、FlashAttention 如何用 Online Softmax 绕过 HBM 显存墙、RoPE 复平面旋转与长文本外推、MHA→GQA→MLA（矩阵吸收压缩）以及 SSM/Mamba 与注意力的本质记忆权衡。
+summary: 解析注意力的双线性核寻址本质、Attention Sink 现象、FlashAttention 用 Online Softmax 规避 HBM 显存墙、RoPE 复平面旋转与长文本外推、MHA→GQA→MLA（矩阵吸收压缩）以及 SSM/Mamba 与注意力的记忆权衡。
 ---
 
 # 注意力动力学、位置几何与长上下文突破链
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定长上下文成败的隐藏机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | `softmax(QK^T / sqrt(d)) V` 表面公式 | 注意力作为**可微内容寻址内存**与 **Attention Sink（注意力沉没）**的结构性起因 |
 | “注意力复杂度是 $O(N^2)$ 所以慢” | **FlashAttention** 没省一次乘加，真正攻克的是 GPU **SRAM 与 HBM 之间的显存搬运墙** |

@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [monetary-system, loans-create-deposits, double-entry, basel-iii, cet1, rwa, lcr, central-bank-reserves, interest-rate-corridor, repo, duration-mismatch, bank-run, svb, clearing, settlement-finality, swift, iso-20022, correspondent-banking, nostro, vostro, rtgs, herstatt-risk, cls, pvp, ccp, csd, multilateral-netting, dvp, t+0, t+1, t+2]
 prerequisites: [soc-00-index, fin-00a-accounting-money-markets-foundations]
 related: [soc-02-consensus-and-mechanism-design, soc-03-tech-standards-and-chip-supply-chain, atlas-00-radar, net-04-postgres-supabase-internals, sec-02-applied-crypto-pki-tls]
-summary: 打破“银行先吸收储蓄再放贷”与“跨境汇款只是发条消息”的教科书错觉，从复式记账与金融基础设施第一性原理拆解：商业银行“贷款创造存款”真相与 Basel III 资本/流动性约束、央行准备金与广义存款双层货币及利率走廊/Repo/久期错配挤兑、清算 Clearing 与结算 Settlement 最终性分野、SWIFT 报文流与代理行 Nostro/Vostro 头寸结算流分离及 RTGS、Herstatt 跨时区风险与 CLS PvP 同步交收、以及 T+1/T+2 证券 CCP 中央对手方清算与多边净额机制。
+summary: 从复式记账与金融基础设施出发解析现代货币与全球清算体系：商业银行“贷款创造存款”机制与 Basel III 资本/流动性约束、央行准备金与广义存款双层货币及利率走廊/Repo/久期错配挤兑、清算 Clearing 与结算 Settlement 最终性分野、SWIFT 报文流与代理行 Nostro/Vostro 头寸结算流分离及 RTGS、Herstatt 跨时区风险与 CLS PvP 同步交收，以及 T+1/T+2 证券 CCP 中央对手方清算与多边净额机制。
 ---
 
 # 现代货币创造与全球清算金融基础设施
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定现代金融生死与资金流转的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “银行吸收储户存款，留一点准备金，再把剩下的借出去”（教科书货币乘数故事） | **“贷款创造存款（Loans Create Deposits）”复式记账真相**：现代经济体超过 90% 的广义货币由商业银行发放贷款时**资产负债表双边同步扩张凭空记出**，真正锁死银行放贷能力的不是“先有多少储蓄”，而是 **Basel III 资本充足率（CET1/RWA）与流动性比率（LCR/NSFR）** |
 | “央行印钞票就会立刻通货膨胀、银行破产是因为借出去的钱收不回来” | **双层货币体系（央行准备金 vs 商业银行存款）与久期错配挤兑**：为什么 QE 扩表产生的准备金锁在银行间闭环？**利率走廊（IORB / ON RRP / SRF）与隔夜回购（Repo）**如何传导利率？为何满手“零信用违约风险”美国国债的硅谷银行（SVB）仍会在 48 小时内被数字挤兑击穿？ |
@@ -190,9 +190,9 @@ flowchart TB
 
 ---
 
-## 6. 真实世界与金融工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 现实世界/金融科技诡异现象 | 大众常见误判 | 真正的货币与全球清算隐藏根因 | 破局视角与关键指标 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 给海外合作方汇 5 万美元，等了 3 天才到账，对方收到的钱少了 55 美元，问银行也说不清哪一环扣的 | “银行系统代码太落后、跨国网速慢，发个消息怎么要三天” | **SWIFT 仅传加密报文（MT103/ISO 20022），不搬运资金**；真实美元经多家**代理行 Nostro/Vostro 往来头寸**与美联储 **Fedwire/CHIPS** 逐跳结算，每跳扣除中转费并触发 **AML/OFAC 合规筛查**，叠加跨时区营业截点 | 大额走 SWIFT 需启用 **SWIFT gpi** 全程追踪扣费节点并约定 `OUR/SHA/BEN` 费用承担方式；高频小额优先选择多国本地清分账户池（如 Wise 式本地对冲池）或合规稳定币/多边即时清算通道 |
 | 硅谷银行（SVB）手握天量“无违约风险”的美国国债，账面资产大于负债，却在 48 小时内轰然破产 | “银行肯定偷偷放了高利贷收不回来，或者有内部贪污” | **致命久期错配 + HTM 会计浮亏遮羞布 + 88% 无保险活期存款**：激进加息砸穿 10 年期长债市价，未实现浮亏吞光真实权益；手机银行叠加社交媒体引爆单日 420 亿美元光速数字挤兑 | 审视金融机构健康度不能只看坏账率，必须紧盯 **CET1/RWA 资本率、LCR 流动性覆盖率、无保险存款占比**以及 **HTM/AFS 债券组合未实现浮亏对真实权益的侵蚀** |
@@ -203,11 +203,11 @@ flowchart TB
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题五总导图：现代社会与金融/科技运转的隐性机制](00-finance-markets-index.md) (`soc-00-index`)
-- **全局定位与盲区闭环**：[全局“未知的未知”知识总地图](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`) —— 本文彻底闭环了全局雷达诊断矩阵中“为什么跨境汇款要等 2–3 天且层层扣费”的经典盲区。
-- **同专题下游延伸**：
-  - [02-distributed-consensus-and-mechanism-design.md](../05-distributed-web3/01-distributed-consensus-and-mechanism-design.md) (`soc-02-consensus-and-mechanism-design`) —— 当人们试图绕开中心化央行、代理行与 CCP 清算所、在无信任边界的广域网上直接达成不可逆账本最终性时，会撞上怎样的数学定理（FLP/CAP/BFT $3f+1$）与经济博弈机制（PoW/PoS Slashing 与 MEV 对比 HFT）？
-  - [03-tech-standards-and-chip-supply-chain.md](../07-energy-industry/02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`) —— 从金融清算网络的基础设施租金（SWIFT/Visa/DTCC），延伸至科技产业的标准专利池（SEP/FRAND）、云出网税与半导体供应链单点壁垒。
-- **跨阶段底层对照**：
-  - **阶段 2（数据库事务与一致性）**：[PostgreSQL 存储引擎、MVCC/WAL 与 Supabase 架构拆解](../02-systems-compilers/05-postgres-and-supabase-internals.md) (`net-04-postgres-supabase-internals`) —— 对照银行核心复式记账引擎对严格可串行化隔离（防止写偏斜双花）与 WAL `fsync` 持久性的铁律；
-  - **阶段 3（密码学与 PKI 鉴权）**：[现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`) —— SWIFT 加密报文网络与跨行清算网关依赖硬件安全模块（HSM）、PKI 双向认证（mTLS）与不可抵赖数字签名防伪。
+- **所属领域索引**：[领域六索引：金融清算与市场微观结构](00-finance-markets-index.md) (`soc-00-index`)
+- **全局入口**：[跨领域知识总览](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`)
+- **跨领域延伸**：
+  - [分布式系统共识、拜占庭博弈与机制设计](../05-distributed-web3/01-distributed-consensus-and-mechanism-design.md) (`soc-02-consensus-and-mechanism-design`) —— 当系统尝试绕开中心化央行、代理行与 CCP 清算所，在广域网上直接达成不可逆账本最终性时面对的共识定理（FLP/CAP/BFT $3f+1$）与经济博弈机制（PoW/PoS Slashing、MEV 与 HFT 对照）。
+  - [现代科技生态隐性权力结构与全球半导体算力供应链](../07-energy-industry/02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`) —— 从金融清算网络的基础设施租金（SWIFT/Visa/DTCC），对照科技产业的标准专利池（SEP/FRAND）、云出网费与半导体供应链瓶颈。
+- **底层系统对照**：
+  - **数据库事务与一致性**：[PostgreSQL 存储引擎、MVCC/WAL 与 Supabase 架构拆解](../02-systems-compilers/05-postgres-and-supabase-internals.md) (`net-04-postgres-supabase-internals`) —— 对照银行核心复式记账引擎对严格可串行化隔离（防止写偏斜双花）与 WAL `fsync` 持久性的铁律；
+  - **密码学与 PKI 鉴权**：[现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`) —— SWIFT 加密报文网络与跨行清算网关依赖硬件安全模块（HSM）、PKI 双向认证（mTLS）与不可抵赖数字签名防伪。

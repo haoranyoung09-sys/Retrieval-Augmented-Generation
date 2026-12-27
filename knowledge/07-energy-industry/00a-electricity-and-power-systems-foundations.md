@@ -13,9 +13,9 @@ summary: 夯实理解现代交流电网与 AI 能源瓶颈必备的电学与电�
 
 # 电学与现代电力系统基础：欧姆定律、交流三相电、功率因数与发输配电全链路
 
-## 0. 知识定位：补齐电学与发输配主干 → 看懂同步惯量、电力市场与 AI 电力墙
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | 电压 $V$/电流 $I$/电阻 $R$、功率（kW/MW）与能量（kWh/MWh）辨析、交流正弦波、有效值 RMS 与相位差 | [01｜现代交流电网物理、同步惯量、电力市场与 AI 电力墙](01-power-grids-inertia-and-electricity-markets.md)（50Hz/60Hz 同步惯量、UFLS 与黑启动） |
 | 感抗/容抗与复阻抗、功率三角形（有功/无功/视在功率）与功率因数（Power Factor） | [01｜现代交流电网与电力市场](01-power-grids-inertia-and-electricity-markets.md)（无功电压崩溃与构网型逆变器） |
@@ -95,10 +95,10 @@ $$P_{\text{loss}} = I^2 R = \left(\frac{P_{\text{transmit}}}{V}\right)^2 R$$
 
 ---
 
-## 4. 上下游逻辑链与衔接路径
+## 4. 上下游逻辑链
 
-- **所属总导图**：[领域七总导图：能源电网、技术标准与全球算力硬件产业](00-energy-industry-index.md) (`found-00-index`)
+- **所属领域索引**：[领域七索引：能源电力与算力硬件产业](00-energy-industry-index.md) (`found-00-index`)
 - **同层基础兄弟篇**：[00b｜半导体物理与科技产业经济学基础](00b-semiconductor-physics-and-tech-economics-foundations.md) (`eng-00b-semiconductor-tech-econ-foundations`)
-- **进阶深潜入口**：
+- **关联进阶专题**：
   - [01｜现代交流电网物理、同步惯量、节点电力市场与 AI 算力电力墙](01-power-grids-inertia-and-electricity-markets.md) (`found-02-power-grids-electricity-markets`)（从交流电与功率三角形跃迁至 50Hz 旋转惯量、电压崩溃、Merit Order/LMP 与 AI 数据中心电力墙）
 - **跨领域衔接**：[领域二：GPU 硬件物理与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)

@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [rag, bm25, dense-retrieval, hybrid-search, rrf, hnsw, ivf-pq, colbert, reranking, chunking, hallucination, evaluation, graphrag]
 prerequisites: [ai-03-attention-long-context, ai-04-training-inference]
 related: [ai-00-index, atlas-00-radar, atlas-01-roadmap, net-04-postgres-supabase-internals, sec-04-system-vulns-and-defense]
-summary: 剖析为什么“固定切分 + 向量 Top-K”的朴素 RAG 上线必翻车，系统拆解稀疏 BM25 vs 稠密双塔 vs ColBERT vs Cross-Encoder 检索光谱、RRF 排位融合、HNSW 与 IVF-PQ 向量索引底层、父子/上下文分块、幻觉机理与 RAG Triad 评估闭环，并解剖本仓库离线检索引擎的自举设计。
+summary: 分析固定切分加向量 Top-K 朴素 RAG 的失效根因，系统解析稀疏 BM25、稠密双塔、ColBERT 与 Cross-Encoder 检索谱系、RRF 排位融合、HNSW 与 IVF-PQ 向量索引底层、父子/上下文分块、幻觉机理与 RAG Triad 评估闭环，并说明本仓库离线检索引擎架构。
 ---
 
 # 现代 RAG 深层架构、检索底层与幻觉控制链
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定 RAG 上线生死的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “把 PDF 切 500 字 → 调 Embedding API → 存向量库 → 拼 Prompt” | **朴素 RAG 必然失败的五大根因**（语义割裂、词面失配、单向量瓶颈、分数不可比、Lost in the Middle） |
 | “余弦相似度越高越相关” | **检索范式四级光谱**：BM25 词频饱和度 vs 双塔压缩极限 vs **ColBERT Late Interaction** vs **Cross-Encoder 重排** |
@@ -168,5 +168,5 @@ RAG 里的幻觉主要有两类结构性成因：
 ## 9. 上下游逻辑链
 
 - **前置基础**：[03-attention-geometry-and-long-context.md](03-attention-geometry-and-long-context.md)（理解长上下文为何仍会中间迷失）与 [04-training-alignment-and-inference-systems.md](04-training-alignment-and-inference-systems.md)（理解参数记忆与微调的边界）
-- **返回全局地图**：[全局“未知的未知”知识总地图](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`) 与 [五阶段演进清单](../00-atlas/01-five-stage-roadmap.md) (`atlas-01-roadmap`)
+- **返回全局地图**：[跨领域知识总览](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`) 与 [五阶段演进清单](../00-atlas/01-five-stage-roadmap.md) (`atlas-01-roadmap`)
 - **跨阶段连接**：生产级多租户 RAG 的文档权限隔离（如不同用户只能搜到自己有权看的 chunk）直接依赖**阶段 2（[PostgreSQL RLS / pgvector 与 Supabase 内核](../02-systems-compilers/05-postgres-and-supabase-internals.md)）**与**阶段 3（[防间接 Prompt Injection 与权限边界建模](../04-security-trust/04-system-vulns-and-defense-mechanisms.md) `sec-04-system-vulns-and-defense`）**。

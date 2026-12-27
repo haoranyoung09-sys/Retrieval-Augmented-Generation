@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [tcp, udp, congestion-control, bbr, cubic, bdp, bufferbloat, hol-blocking, quic, http3, 0-rtt, connection-migration]
 prerequisites: [net-00-index, atlas-00-radar, net-00a-networking-tcpip-http-foundations]
 related: [net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy]
-summary: 跳过 TCP 三次握手与 UDP 概念背诵，从带宽时延积（BDP）与缓冲膨胀（Bufferbloat）出发，拆解丢包驱动（CUBIC）到模型驱动（BBR）的拥塞控制范式跃迁、HTTP/2 下的传输层队头阻塞，以及 QUIC/HTTP/3 如何基于 UDP 在用户态重构现代互联网传输层。
+summary: 从带宽时延积（BDP）与缓冲膨胀（Bufferbloat）出发，解析丢包驱动（CUBIC）到模型驱动（BBR）的拥塞控制演进、HTTP/2 下的传输层队头阻塞，以及 QUIC/HTTP/3 基于 UDP 在用户态重构现代传输层的机制。
 ---
 
 # 传输层深水区：TCP/UDP 拥塞控制、队头阻塞与 QUIC 演进链
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定传输性能生死的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | TCP 三次握手、四次挥手状态名背诵 | **BDP（带宽时延积）**与双窗口（`rwnd` vs `cwnd`）如何决定跨洋高延迟链路的真实速度上限 |
 | “TCP 可靠但慢，UDP 不可靠但快” | **Bufferbloat（缓冲膨胀）**为何让丢包驱动的 **CUBIC** 在大缓冲/弱网下既高延迟又腰斩吞吐，以及 **BBR** 如何用物理模型破局 |
@@ -127,9 +127,9 @@ QUIC（RFC 9000）绝不是“用不可靠 UDP 凑合发 HTTP”，而是把 **T
 
 ---
 
-## 6. 真实工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上诡异症状 | 大众常见误判 | 真正的传输层隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 跨洋千兆 VPS 单线程下载/拉镜像极慢（<3 MB/s），多线程总和却能跑满 | “运营商针对单连接限速” | **高 RTT × 浅度丢包下 CUBIC 窗口腰斩**，或两端 `tcp_rmem/wmem` 缓冲区小于 1×BDP | 服务端开启 **`bbr` + `fq`**，调大 `net.ipv4.tcp_rmem/wmem` 至 ≥ 2×BDP（如 16–32MB），用 `ss -ti` 检查 `cwnd`、`rtt` 与 `retrans` |
 | 局域网 RPC 或小包写接口莫名出现极其规律的 **40ms 延迟毛刺** | “后端代码 GC 或锁竞争” | **Nagle 算法 + TCP Delayed ACK（Linux 默认 40ms）死锁**：发送端连写两次小包（`write` header + `write` body），第二包等第一包 ACK，接收端 Delayed ACK 又在等第二包或回包！ | 对延迟敏感的 RPC/API/反代上游套接字显式开启 **`TCP_NODELAY`**（禁用 Nagle），或将多次小 `write` 合并为单次 `writev` |
@@ -140,6 +140,6 @@ QUIC（RFC 9000）绝不是“用不可靠 UDP 凑合发 HTTP”，而是把 **T
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题二总导图：现代网络、基础设施与后端底层完整因果链](00-network-data-index.md) (`net-00-index`)
+- **所属领域索引**：[领域三索引：网络协议与 Web 数据工程](00-network-data-index.md) (`net-00-index`)
 - **下游延伸（公网路径为何决定 RTT 与丢包率）**：[02-bgp-dns-and-nat-traversal.md](02-bgp-dns-and-nat-traversal.md) (`net-02-bgp-dns-nat-traversal`) —— 揭开数据包跨国绕路、DNS 调度漂移与 CGNAT/打洞的公网真相。
 - **下游延伸（VPS 内核队列与反向代理落地）**：[03-vps-netstack-and-reverse-proxy.md](03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`) —— 在真实 Linux 生产服务器上落实 BBR+`fq`、全连接队列与 HTTP/2/3 反向代理治理。

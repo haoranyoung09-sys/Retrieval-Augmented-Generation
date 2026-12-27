@@ -8,16 +8,16 @@ difficulty: advanced
 tags: [mitre-attack, cyber-kill-chain, purple-team, detection-engineering, pyramid-of-pain, ioc, sigma, siem, edr, canarytokens, epps, epss, kev, cvss, identity-graph, incident-response, forensics]
 prerequisites: [sec-01-trust-boundary-zero-trust, sec-04-system-vulns-and-defense]
 related: [sec-00-index, sec-03-auth-oauth-jwt-passkeys, sys-02-containers-virtualization-and-ebpf, web-02-bot-defense-attestation]
-summary: 严格从防御架构、威胁分类学与蓝队工程视角沉淀安全对抗领域的底层认知：拆解 Cyber Kill Chain 与 MITRE ATT&CK 如何用于绘制检测盲区热力图、现代内网/云身份权限图谱与横向移动喉道剪枝、CVSS 与 EPSS/CISA KEV 漏洞优先级科学排序、痛点金字塔（Pyramid of Pain）与行为检测工程（Sigma/EDR/金丝雀诱饵），以及 NIST 应急响应与易失内存取证生命周期。
+summary: 从防御架构、威胁分类学与蓝队工程视角解析安全运营体系：Cyber Kill Chain 与 MITRE ATT&CK 检测覆盖分析、内网/云身份权限图谱与横向移动路径剪枝、CVSS 与 EPSS/CISA KEV 漏洞优先级排序、痛点金字塔（Pyramid of Pain）与行为检测工程（Sigma/EDR/金丝雀诱饵），以及 NIST 应急响应与易失内存取证流程。
 ---
 
 # 安全评估框架、检测工程与应急响应底层体系（防御与紫队视角）
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
 > **防御与合规原则声明**：本文严格聚焦安全架构师、防守方（Blue Team）与紫队（Purple Team）用于理解威胁演化、定位监控盲区、修剪权限图谱与高效响应安全事件的底层框架，**不收录任何渗透攻击指令、攻击工具操作手册或漏洞利用载荷**。
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定防守成败的安全运营与对抗认知底层（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “定期做漏洞扫描、出了高危 CVE 赶紧打补丁” | **漏洞修补优先级真相**：为何按 **CVSS 评分**排队会把研发累死却依然被攻破？**EPSS（在野利用概率）+ CISA KEV（已被实际利用清单）+ 暴露面可达性**才是现代收敛公式 |
 | “黑客入侵就是找个漏洞拿权限”、“装个杀毒软件和防火墙” | **威胁分类学与行为检测工程**：为何 **MITRE ATT&CK** 的核心价值不是背招式而是做**遥测覆盖热力图**？为何封禁 IP/文件哈希（**痛点金字塔底层 IOC**）毫无持久效果，必须转向 **TTP 行为检测规则（Sigma）与金丝雀诱饵**？ |
@@ -137,9 +137,9 @@ flowchart TB
 
 ---
 
-## 6. 真实安全运营卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 安全评审/应急典型现场 | 大众常见误判 | 真正的防御架构与检测工程隐藏根因 | 破局与加固手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 依赖扫描器一次报出 300 个高危 CVSS 8.0+ 漏洞，研发修到崩溃却依然被一个 7.5 分旧漏洞打穿 | “按 CVSS 从 10.0 往下挨个修总没错” | CVSS 不反映在野利用与代码可达性；那 300 个里大量属于无暴露路径或无利用代码的噪音，而漏掉的 7.5 分洞早已登上 **CISA KEV** 且 **EPSS > 80%** | 引入 **KEV + EPSS + 代码可达性分析（Reachability）** 三维收敛排期，先清零公网可达且高在野利用概率风险 |
 | 安全团队每天在防火墙封禁上百个恶意 IP、更新大量病毒哈希，异常探测却源源不断 | “黑名单库还不够大，再买更贵的威胁情报源” | 停留在 **痛点金字塔最底层（IP/Hash）**，对手更换成本近乎为零 | 将检测重心上移至 **行为 TTP 层（Sigma 规则 + eBPF/审计日志进程谱系）**，并布设近零误报 **Canarytokens 金丝雀凭证** |
@@ -150,9 +150,9 @@ flowchart TB
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题三总导图：网络安全与攻防底层认知完整因果链](00-security-trust-index.md) (`sec-00-index`)
+- **所属领域索引**：[领域四索引：信息安全、密码学与信任边界](00-security-trust-index.md) (`sec-00-index`)
 - **前置基础**：[信任边界、威胁建模与零信任纵深防御体系](01-trust-boundary-and-zero-trust.md) (`sec-01-trust-boundary-zero-trust`)（明确信任边界与爆炸半径原则）、[系统级漏洞机理与纵深防护](04-system-vulns-and-defense-mechanisms.md) (`sec-04-system-vulns-and-defense`)（理解具体漏洞机理、供应链 SBOM 与防篡改审计管道）。
 - **同专题联动**：[现代身份认证与授权信任链](03-identity-oauth-jwt-and-access-control.md) (`sec-03-auth-oauth-jwt-passkeys`) —— 将认证授权机制上升至全企业/云端的身份权限图谱治理。
 - **跨阶段深度闭环**：
-  - **阶段 4（内核级遥测与运行时阻断）**：[容器不是虚拟机：Linux 隔离底层、虚拟化边界与 eBPF 革命](../02-systems-compilers/02-containers-virtualization-and-ebpf.md) (`sys-02-containers-virtualization-and-ebpf`) —— 借助 eBPF Tracepoint/LSM 把本文的 TTP 行为检测直接落地到宿主机内核；
-  - **阶段 6（Web 自动化流量防护与合规识别）**：[现代 Web Bot 防护、验证挑战与密码学身份证明架构](06-web-bot-defense-and-attestation-architecture.md) (`web-02-bot-defense-attestation`) —— 看懂防守方的风险评分与分层信号思想如何在公网 Web 边缘对抗自动化滥用。
+  - **内核级遥测与运行时阻断**：[容器不是虚拟机：Linux 隔离底层、虚拟化边界与 eBPF 革命](../02-systems-compilers/02-containers-virtualization-and-ebpf.md) (`sys-02-containers-virtualization-and-ebpf`) —— 借助 eBPF Tracepoint/LSM 把本文的 TTP 行为检测直接落地到宿主机内核；
+  - **Web 自动化流量防护与合规识别**：[现代 Web Bot 防护、验证挑战与密码学身份证明架构](06-web-bot-defense-and-attestation-architecture.md) (`web-02-bot-defense-attestation`) —— 看懂防守方的风险评分与分层信号思想如何在公网 Web 边缘对抗自动化滥用。

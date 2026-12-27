@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [cryptography, aead, aes-gcm, chacha20-poly1305, nonce-reuse, ecdh, x25519, pfs, tls, tls13, pki, certificate-transparency, ocsp, crl, mtls, argon2id, hkdf, timing-side-channel]
 prerequisites: [sec-01-trust-boundary-zero-trust, net-03-vps-netstack-reverse-proxy]
 related: [sec-00-index, sec-03-auth-oauth-jwt-passkeys, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design]
-summary: 跳过“对称快非对称慢”的 101 科普，直击现代密码学工程真正翻车的隐蔽机理：AEAD 认证加密与 Nonce 复用致命灾难、ECDH/X25519 前向保密与 TLS 1.3 抗降级握手重构、PKI/CA 信任根薄弱环与 CT/OCSP-CRL 吊销缺陷、mTLS 双向认证，以及 Argon2id 口令哈希、HKDF 密钥分离与恒定时间防时序侧信道防线。
+summary: 解析现代应用密码学工程的核心机制与典型失效模式：AEAD 认证加密与 Nonce 复用风险、ECDH/X25519 前向保密与 TLS 1.3 抗降级握手、PKI/CA 信任根缺陷与 CT/OCSP-CRL 吊销机制、mTLS 双向认证，以及 Argon2id 口令哈希、HKDF 密钥分离与恒定时间防时序侧信道实现。
 ---
 
 # 现代应用密码学工程与 PKI/TLS 信任链深解
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定密码学系统生死的底层工程机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “对称加密快、非对称加密慢”、“HTTPS = HTTP + SSL” | **密码学工程 99% 死在误用而非算法被破**：为何“只加密不认证”的 CBC 模式会遭 Padding Oracle 逐字节破译，为何 **AES-GCM 复用一次 Nonce 就会让认证密钥彻底沦陷** |
 | RSA 公私钥概念、TLS 1.2 握手步骤图背诵 | **前向保密（PFS）与 TLS 1.3 重构**：为什么 TLS 1.3 彻底砍掉静态 RSA 密钥交换？**ECDH/X25519** 如何阻断“先录后解（HNDL）”？**Downgrade Sentinel 降级魔数**如何识破协议降级？ |
@@ -173,9 +173,9 @@ if received_signature == expected_signature:
 
 ---
 
-## 6. 真实工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上/代码审计典型现场 | 大众常见误判 | 真正的应用密码学与 PKI 隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 自研加密封装类里把 AES-GCM 的 `iv/nonce` 写死为全 0 常量，或把固定密钥+随机 96 位 Nonce 用在日均百亿条消息管道 | “用的都是最高级 AES-256，肯定绝对安全” | **AES-GCM Nonce 复用灾难**：复用一次即泄露明文异或并可通过 GHASH 方程反解认证密钥 $H$；随机 96-bit Nonce 在 $2^{32}$ 次后撞上生日界限 | 单连接用严格单调计数器并按阈值轮换密钥；无状态大批量加密改用 **XChaCha20-Poly1305**、**AES-GCM-SIV** 或 KMS 信封加密 |
 | 某微服务在 Nginx 配完证书，浏览器正常，但 Go/Java/Python 后端调它报 `x509: certificate signed by unknown authority` | “证书坏了，把客户端 `InsecureSkipVerify` 关掉校验算了” | Nginx 只配了叶子域名证书而漏配了**中间证书链（`fullchain.pem`）**，或私有内网 mTLS 未把内部根 CA 注入客户端信任库；跳过校验会彻底瘫痪 TLS 防中间人能力！ | **严禁在生产关闭证书校验！** 服务端配置完整 `fullchain` 证书链，内网 mTLS 通过专用 CA Bundle（如 SPIRE/cert-manager）注入信任根 |
@@ -187,7 +187,7 @@ if received_signature == expected_signature:
 ## 7. 上下游逻辑链
 
 - **前置基础**：[01-trust-boundary-and-zero-trust.md](01-trust-boundary-and-zero-trust.md) (`sec-01-trust-boundary-zero-trust`)（明确为何必须用密码学替代网络位置假设）、[VPS 生产网络栈与反向代理](../03-network-data/03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`)（边缘 TLS 终止、SNI/ALPN/ECH 与 ACME 自动化证书）。
-- **所属专题总图**：[专题三总导图](00-security-trust-index.md) (`sec-00-index`)
+- **所属领域索引**：[领域四索引：信息安全、密码学与信任边界](00-security-trust-index.md) (`sec-00-index`)
 - **跨阶段对照**：[传输层深水区与 QUIC](../03-network-data/01-tcp-udp-congestion-and-quic.md) (`net-01-tcp-udp-congestion-quic`)（QUIC 内嵌 TLS 1.3 与 0-RTT 重放边界）、[公网路由与 DNS 权威链](../03-network-data/02-bgp-dns-and-nat-traversal.md) (`net-02-bgp-dns-nat-traversal`)（DNSSEC + CAA 与 WireGuard X25519/ChaCha20-Poly1305 现代密码套件实战）。
 - **下游深潜（在安全信道之上构建用户认证与细粒度授权）**：[03-identity-oauth-jwt-and-access-control.md](03-identity-oauth-jwt-and-access-control.md) (`sec-03-auth-oauth-jwt-passkeys`) —— 看清 OAuth 2.0/OIDC/PKCE、JWT 签名陷阱、WebAuthn/Passkeys 与 RBAC/ABAC/ReBAC 权限信任链。
 - **跨阶段硬件侧信道与内核卸载（阶段 4）**：[操作系统内核、虚拟内存与高性能 IO](../02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)（KPTI 抵御硬件推测执行侧信道与 kTLS 零拷贝卸载）及 [容器不是虚拟机与虚拟化边界](../02-systems-compilers/02-containers-virtualization-and-ebpf.md) (`sys-02-containers-virtualization-and-ebpf`)（多租户物理核隔离应对 SMT 缓存侧信道）。

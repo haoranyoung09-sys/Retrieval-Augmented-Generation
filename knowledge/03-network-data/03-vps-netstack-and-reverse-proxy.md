@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [vps, linux-network, netfilter, iptables, nftables, conntrack, syn-queue, accept-queue, time-wait, reverse-proxy, nginx, caddy, envoy, tls, sni, alpn, ech, sse]
 prerequisites: [net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal]
 related: [net-00-index, net-04-postgres-supabase-internals, atlas-00-radar, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf]
-summary: 解剖数据包抵达生产 VPS 后的完整 Linux 内核处理路径，讲透 Netfilter 五钩子、Docker 绕过 UFW 的真实根因、nf_conntrack 连接追踪表溢出灾难、SYN/Accept 双队列与 TIME_WAIT 端口耗尽，以及 Nginx/Caddy/Envoy 反向代理的 TLS 终止、SNI/ALPN/ECH 分流、AI SSE 流式缓冲大坑与零停机热重载机制。
+summary: 解析数据包抵达生产 VPS 后的 Linux 内核网络栈路径：Netfilter 五钩子、Docker 绕过 UFW 的成因、nf_conntrack 连接追踪表溢出、SYN/Accept 双队列与 TIME_WAIT 端口耗尽，以及 Nginx/Caddy/Envoy 反向代理的 TLS 终止、SNI/ALPN/ECH 分流、AI SSE 流式缓冲与零停机热重载机制。
 ---
 
 # VPS 生产网络栈、Netfilter/Conntrack 与反向代理流量治理
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定 VPS 稳定性与安全边界的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | 买一台 VPS、SSH 登录、`ufw allow 80/443` | **Netfilter 五个内核 Hook 路径**：为什么开启了 UFW 拒绝所有入站，**Docker `-p 5432:5432` 却依然把数据库直接裸奔在公网**？ |
 | 复制网上玄学 `sysctl.conf` 调优参数 | **`nf_conntrack` 连接追踪表溢出**为何让低 CPU 服务器静默丢包，以及 **SYN Queue / Accept Queue（`somaxconn`）**与 **`TIME_WAIT` 源端口耗尽**的精确物理机制 |
@@ -71,7 +71,7 @@ TCP 三次握手在 Linux 内核服务端并不是一步到位，而是跨过**�
 1. **半连接队列（SYN Queue）**：收到客户端 `SYN` 后放入此队列并回复 `SYN-ACK`。如果遭遇 SYN Flood 攻击塞满半连接队列，开启 **`net.ipv4.tcp_syncookies = 1`** 后内核不再分配队列内存，而是把连接参数加密编码进初始序列号 `ISN` 发回去，等合法客户端回传 `ACK` 时再验证还原，低成本抗住海量半连接洪水。
 2. **全连接队列（Accept Queue）**：收到三次握手最后一个 `ACK` 后，内核把连接移入全连接队列，等待 Nginx/Go/Node.js 进程调用 `accept()` 取走。
    - **头号隐蔽大坑**：全连接队列真实容量是 **`min(net.core.somaxconn, 应用层 listen(backlog))`**！哪怕你把内核 `somaxconn` 改到了 `65535`，只要 Nginx 配置里 `listen 443 ssl;` 没写 `backlog=8192`（Nginx 默认仅 511！），全连接队列依然死锁在 511！
-   - **溢出后的诡异症状**：当应用短时阻塞来不及 `accept()` 导致全连接队列溢出时，在默认 `tcp_abort_on_overflow = 0` 下，内核会**静默丢弃客户端的最终 `ACK`**（客户端以为自己已经 `ESTABLISHED` 开始发请求，服务端却根本没建好连接，直到 1 秒/3 秒后重发 `SYN-ACK` 才勉强接上——这正是高并发接口莫名出现 1.0s 或 3.0s 尾延迟的经典根因！用 `netstat -s | grep -i listen` 或 `ss -lnt` 的 `Recv-Q / Send-Q` 可一秒确诊）。
+   - **溢出后的典型现象**：当应用短时阻塞来不及 `accept()` 导致全连接队列溢出时，在默认 `tcp_abort_on_overflow = 0` 下，内核会**静默丢弃客户端的最终 `ACK`**（客户端以为自己已经 `ESTABLISHED` 开始发请求，服务端却根本没建好连接，直到 1 秒/3 秒后重发 `SYN-ACK` 才勉强接上——这正是高并发接口莫名出现 1.0s 或 3.0s 尾延迟的经典根因！用 `netstat -s | grep -i listen` 或 `ss -lnt` 的 `Recv-Q / Send-Q` 可一秒确诊）。
 
 ### 3.2 反向代理的 `TIME_WAIT` 端口耗尽与上游 Keep-Alive 铁律
 
@@ -121,9 +121,9 @@ TCP 三次握手在 Linux 内核服务端并不是一步到位，而是跨过**�
 
 ---
 
-## 5. 真实工程卡壳现场诊断矩阵
+## 5. 常见工程问题与排查对照
 
-| 线上诡异症状 | 大众常见误判 | 真正的 VPS 网络栈/反代隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | UFW 已禁用除 80/443 外的所有端口，但公网能直接连上 Docker 里的 Redis/PostgreSQL | “UFW 没生效或有漏洞” | Docker 在 `PREROUTING` 做 DNAT 后流量走 **`FORWARD` 链**，直接绕过 UFW 所在的 `INPUT` 链 | 绑定 `-p 127.0.0.1:5432:5432`，或在 `DOCKER-USER` 链写显式放行/拒绝策略并配合云安全组 |
 | VPS CPU 仅 15%、内存充足，但高并发时大量请求随机超时丢包 | “机房线路波动” | **`nf_conntrack` 连接追踪表满** 丢包，或 **Accept Queue 全连接队列溢出**静默丢弃最终 ACK | 查 `dmesg \| grep conntrack` 与 `netstat -s \| grep -iE "overflow\|drop"`；调大 `nf_conntrack_max`、`somaxconn` 与 Nginx `listen backlog` |
@@ -135,7 +135,7 @@ TCP 三次握手在 Linux 内核服务端并不是一步到位，而是跨过**�
 ## 6. 上下游逻辑链
 
 - **前置基础**：[01-tcp-udp-congestion-and-quic.md](01-tcp-udp-congestion-and-quic.md) (`net-01-tcp-udp-congestion-quic`)（BBR+`fq` 与 HTTP/2/3 传输物理）、[02-bgp-dns-and-nat-traversal.md](02-bgp-dns-and-nat-traversal.md) (`net-02-bgp-dns-nat-traversal`)（公网流量如何路由并穿透到 VPS 边缘）。
-- **所属专题总图**：[专题二总导图](00-network-data-index.md) (`net-00-index`)
+- **所属领域索引**：[领域三索引：网络协议与 Web 数据工程](00-network-data-index.md) (`net-00-index`)
 - **下游延伸（请求穿过反代后进入现代后端与数据库内核）**：[04-postgres-and-supabase-internals.md](../02-systems-compilers/05-postgres-and-supabase-internals.md) (`net-04-postgres-supabase-internals`) —— 解剖 Supabase 网关（Kong/PostgREST/Supavisor）与 PostgreSQL MVCC/WAL/RLS 的深层协作机制。
 - **跨阶段安全延伸（阶段 3）**：[现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`)（深入 TLS 1.3 握手、PFS、PKI/CT/OCSP 与 mTLS）及 [信任边界与零信任纵深防御](../04-security-trust/01-trust-boundary-and-zero-trust.md) (`sec-01-trust-boundary-zero-trust`)（反思“内网防火墙兜底”隐式信任谬误）。
 - **跨阶段内核与 eBPF 下潜（阶段 4）**：[操作系统内核、虚拟内存与高性能 IO](../02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)（Nginx 高并发 `epoll` ET/`io_uring` 与 `sendfile`/kTLS 零拷贝底层）及 [容器不是虚拟机：Linux 隔离底层、虚拟化边界与 eBPF 革命](../02-systems-compilers/02-containers-virtualization-and-ebpf.md) (`sys-02-containers-virtualization-and-ebpf`)（Docker 容器虚拟网卡对拓扑及 eBPF XDP/Cilium 绕过 `iptables`/`nf_conntrack` 线性墙）。

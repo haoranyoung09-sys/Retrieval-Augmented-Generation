@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [tech-standards, ietf, ieee, w3c, 3gpp, sep, frand, patent-pool, open-source-license, mit, apache-2.0, gpl, agpl, bsl, sspl, cla, network-effects, data-gravity, egress-fee, cuda-moat, ptx, semiconductor-supply-chain, chip-supply-chain, eda, asml, euv, high-na, tsmc, gaa, cowos, hbm-stacking, tsv, chiplet, reticle-limit]
 prerequisites: [found-00-index, sys-03-gpu-architecture-and-memory-wall, ai-04-training-inference, eng-00b-semiconductor-tech-econ-foundations]
 related: [soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, sec-04-system-vulns-and-defense, net-02-bgp-dns-nat-traversal, atlas-00-radar]
-summary: 拆解现代科技产业藏在产品与代码背后的四重隐性权力壁垒：IETF/IEEE/W3C/3GPP 技术标准制定权与 SEP/FRAND 专利池的“技术铸币税”、开源许可证（MIT/Apache-2.0/GPL/AGPL/BSL/SSPL 与 CLA）的商业法律边界及云巨头利润博弈、网络效应/数据引力/云厂商 Egress Fee 不对称出网税与 CUDA 垂直软件生态锁定，以及决定全球 AI 算力生死的半导体供应链四道卡脖子拓扑（EDA/IP → ASML 13.5nm EUV 光刻机物理极限 → 台积电 GAA 先进代工 → CoWoS 硅中介层先进封装与 HBM 3D TSV 堆叠），彻底闭环阶段 1 算力格局与阶段 4 GPU 硅片物理。
+summary: 解析科技生态治理结构与全球半导体算力供应链：IETF/IEEE/W3C/3GPP 技术标准与 SEP/FRAND 专利池、开源许可证（MIT/Apache-2.0/GPL/AGPL/BSL/SSPL 与 CLA）法律边界与云托管博弈、网络效应/数据引力/云厂商 Egress Fee 出网费与 CUDA 生态锁定，以及半导体供应链关键环节（EDA/IP → ASML 13.5nm EUV 光刻机 → 先进制程代工 → CoWoS 硅中介层封装与 HBM 3D TSV 堆叠）。
 ---
 
 # 现代科技生态隐性权力结构与全球半导体算力供应链
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定全球科技利润分配与算力生死的底层权力结构（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “技术标准就是大家约定好接口格式，方便互联互通” | **标准制定权与 SEP / FRAND 专利池铸币税**：IETF / IEEE / W3C / 3GPP 四大标准组织的真实权力博弈、**标准必要专利（SEP）**如何让巨头对全球每一部手机征收版税、以及 H.265/HEVC 专利迷宫如何逼出开源免版税 **AV1** |
 | “开源代码就是免费随便用、商业公司改协议就是违背初心” | **开源许可证的商业法律边界与云厂商收割大战**：Apache-2.0 隐含的专利报复护盾、**GPLv3 的 SaaS ASP 漏洞与 AGPLv3 网络传染**、以及 MongoDB/Redis/HashiCorp 借 **CLA 双许可**转向 **BSL / SSPL（源可用）** 对抗云巨头托管白嫖、催生 Valkey / OpenTofu 硬分叉的完整商业因果 |
@@ -168,9 +168,9 @@ flowchart TB
 
 ---
 
-## 6. 真实科技商业与工程架构决策卡壳诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 现实科技/架构决策诡异现场 | 大众常见误判 | 真正的标准、许可证与供应链隐藏根因 | 破局决策与合规动作 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 公司把某款热门开源数据库（如 Redis/MongoDB/Elasticsearch）二次封装后作为云托管 SaaS 卖给外部客户，突然收到原厂法务天价律师函 | “代码在 GitHub 上公开能下载，开源不就是免费商用吗？” | 混淆了 **宽松协议（MIT/Apache-2.0）、网络传染（AGPLv3）与源可用协议（BSL/SSPL）**：AGPLv3 将云端 SaaS 服务视为分发并触发全量开源义务，BSL/SSPL 更是直接法律封杀“竞争性托管云商业化” | 建立依赖 **SBOM 与许可证自动门禁**（回连 `sec-04`）：严禁在闭源 SaaS 中未经法务评审引入 AGPL/SSPL/BSL 组件，若需自建托管服务优先评估真正 OSI 基金会治理的社区分支（如 **PostgreSQL / Valkey / OpenTofu / OpenSearch**） |
 | 创业公司数据湖在某云上攒到 300 TB，发现另一家云的 GPU 便宜一半想把训练集拉过去跑，一算账单发现单次迁移费高到离谱 | “公网带宽本来就这么贵，认命吧” | 掉进了云厂商精心构造的 **数据引力 + Egress Fee（$0.05–$0.09/GB）不对称出网税牢笼**，比骨干网真实批发光纤成本高出数十倍 | 架构早期将冷热大对象与 AI 训练集解耦存放在 **零出网费对象存储（如 Cloudflare R2 / Backblaze B2 配合带宽联盟）** 或跨云专线对等互联，避免数据资产被单一云单向阀锁死 |
@@ -181,7 +181,7 @@ flowchart TB
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图与全局地图**：[专题五总导图](00-energy-industry-index.md) (`found-00-index`)、[全局“未知的未知”知识总地图](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`)
+- **所属领域索引与总览**：[领域七索引：能源电力与算力硬件产业](00-energy-industry-index.md) (`found-00-index`)、[跨领域知识总览](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`)
 - **跨阶段物理与算力闭环（前置核心）**：
   - [GPU 硬件物理、SIMT 并行计算与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`) —— 本文的光罩极限 $858\text{ mm}^2$、CoWoS 硅中介层、HBM TSV 堆叠与 CUDA/Triton 生态，为阶段 4 GPU 硅片物理补齐上游制造与产业经济闭环；
   - [训练动力学、对齐链条与推理系统物理瓶颈](../01-ai-llm/04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`) —— 从训练算力需求回溯全球算力资本开支与模型供给格局。

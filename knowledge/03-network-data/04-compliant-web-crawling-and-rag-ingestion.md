@@ -8,16 +8,16 @@ difficulty: advanced
 tags: [web-crawling, crawler-architecture, robots-txt, rfc-9309, sitemap, json-ld, url-frontier, politeness, token-bucket, etag, conditional-get, simhash, minhash, lsh, boilerplate-removal, rag-ingestion]
 prerequisites: [net-00-index, net-01-tcp-udp-congestion-quic]
 related: [web-02-bot-defense-attestation, ai-05-modern-rag, net-03-vps-netstack-reverse-proxy, sys-01-os-vm-and-high-perf-io]
-summary: 跳过基础 requests 教程，深入搜索引擎与生产级 RAG 语料采集管道的核心底层工程：结构化数据源优先策略（API/RSS/Sitemap/JSON-LD）、RFC 9309 robots.txt 协议细则、URL Frontier 礼貌调度与防爬虫陷阱规范化、HTTP ETag/Last-Modified 304 增量同步、SimHash 与 MinHash+LSH 海量近重复网页去重算法，以及 DOM 样板去噪转语义 Markdown 接入本仓库 RAG 索引的完整闭环。
+summary: 解析搜索引擎与生产级 RAG 语料采集管道的核心工程机制：结构化数据源优先策略（API/RSS/Sitemap/JSON-LD）、RFC 9309 robots.txt 协议细则、URL Frontier 礼貌调度与防爬虫陷阱规范化、HTTP ETag/Last-Modified 304 增量同步、SimHash 与 MinHash+LSH 海量近重复网页去重算法，以及 DOM 样板去噪转语义 Markdown 的入库流程。
 ---
 
 # 合规网络采集工程、增量调度与 RAG 语料清洗入库链
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
 > **合规工程边界**：本文聚焦面向公开可访问文档、开源站点与授权数据源的合规采集架构与个人 RAG 知识库语料构建，配套零依赖可运行脚本模板 [polite_crawler_template.py](../../scripts/polite_crawler_template.py)。绝不涉及绕过登录鉴权、付费墙或反爬验证码。
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定爬虫稳定性与 RAG 语料质量的工程底层（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | `requests.get()` 发请求、`BeautifulSoup` 写 CSS 选择器 | **数据获取金字塔**：为何专业工程师把硬解析 HTML 排在最后，优先挖掘 **Official API / RSS-Atom / Sitemap XML / JSON-LD / `llms.txt`**？ |
 | “写个 `for` 循环把页面抓下来、加个 `time.sleep(1)`” | **搜索引擎级 URL Frontier 架构**：**URL 规范化防爬虫陷阱（Spider Trap）**、按域名隔离的**礼貌队列 + 令牌桶限速**、`429/503 Retry-After` 带抖动退避、以及 **RFC 9309 `robots.txt`** 精确匹配规则 |
@@ -131,9 +131,9 @@ python scripts/polite_crawler_template.py https://example.org/docs/guide --out-d
 
 ---
 
-## 6. 真实采集与语料工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上/构建语料诡异现场 | 大众常见误判 | 真正的采集工程与 RAG 清洗隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 爬虫挂后台跑了一夜，抓回 5 万个页面，打开一看全是同一个站点换了排序参数或未来年份的空日历 | “网站内容太丰富了，把硬盘加满继续抓” | 掉进了未做 URL 规范化的 **Spider Trap（爬虫陷阱）**（参数排列组合与无限日历路径） | 落位查询参数白名单/排序、剥离 `utm_*` 与 fragment、优先读 `<link rel="canonical">`、设置 `max_depth` 与单域最大页数硬配额 |
 | 把几千篇爬回来的技术博客塞进 RAG 后，每次提问返回 Top-5 全是内容几乎一样的转载文章 | “Embedding 向量模型坏了，把重复的都召回了” | 仅靠 URL 或 MD5 去重无法识别换了标题栏/时间戳的转载与镜像站 | 入库前增加 **SimHash（汉明距离 $\le 3$）或 MinHash+LSH** 近重复去重过滤器，只保留权威原始来源 |
@@ -144,9 +144,9 @@ python scripts/polite_crawler_template.py https://example.org/docs/guide --out-d
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题六总导图：现代 Web 数据采集工程、Bot 防护架构与合规 RAG 入库链](00-network-data-index.md) (`net-00-index`)
+- **所属领域索引**：[领域三索引：网络协议与 Web 数据工程](00-network-data-index.md) (`net-00-index`)
 - **同专题下游延伸**：[02-web-bot-defense-and-attestation-architecture.md](../04-security-trust/06-web-bot-defense-and-attestation-architecture.md) (`web-02-bot-defense-attestation`) —— 当采集请求抵达现代 Web 边缘网关时，看懂防守端如何通过多层信号、TLS/HTTP2 指纹、CAPTCHA/PoW 阻尼与 Privacy Pass / Web Bot Auth 区分恶意自动化与合法合规客户端。
 - **跨阶段闭环**：
-  - **阶段 1（现代 RAG 检索与幻觉防线）**：[现代 RAG 深层架构、检索底层与幻觉控制](../01-ai-llm/05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`) —— 上游采集去噪、近重复清洗与标题树保留直接决定下游分块与召回精度；
-  - **阶段 2（网络协议与反代网关）**：[传输层深水区与 QUIC](01-tcp-udp-congestion-and-quic.md) (`net-01-tcp-udp-congestion-quic`)、[VPS 网络栈与反向代理](03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`)；
-  - **阶段 4（高并发 IO 底座）**：[操作系统内核、虚拟内存与高性能 IO](../02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`) —— `epoll` 异步事件循环如何在单进程内支撑跨数百域名的礼貌高并发抓取。
+  - **现代 RAG 检索与幻觉防线**：[现代 RAG 深层架构、检索底层与幻觉控制](../01-ai-llm/05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`) —— 上游采集去噪、近重复清洗与标题树保留直接决定下游分块与召回精度；
+  - **网络协议与反代网关**：[传输层深水区与 QUIC](01-tcp-udp-congestion-and-quic.md) (`net-01-tcp-udp-congestion-quic`)、[VPS 网络栈与反向代理](03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`)；
+  - **高并发 IO 底座**：[操作系统内核、虚拟内存与高性能 IO](../02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`) —— `epoll` 异步事件循环如何在单进程内支撑跨数百域名的礼貌高并发抓取。

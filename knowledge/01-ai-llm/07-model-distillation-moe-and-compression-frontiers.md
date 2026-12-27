@@ -8,18 +8,18 @@ difficulty: advanced
 tags: [knowledge-distillation, dark-knowledge, forward-kl, reverse-kl, on-policy-distillation, reasoning-distillation, model-collapse, moe, mixture-of-experts, sparse-gating, routing-collapse, auxiliary-loss-free, shared-experts, structured-pruning, model-merging, task-arithmetic, ties-merging, dare, upcycling, mixture-of-depths]
 prerequisites: [ai-00-index, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-04-training-inference]
 related: [cw3-01-llm-quantization, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models]
-summary: 彻底讲透模型蒸馏的信息论本质（暗知识软标签与温度缩放、Forward KL 均值覆盖 vs Reverse KL 单峰聚焦的数学分水岭、特征与 On-Policy 蒸馏、DeepSeek-R1 推理链蒸馏范式与模型坍塌警示），深度拆解 MoE 混合专家（细粒度与共享专家、路由坍塌与无辅助损失动态偏置均衡、All-to-All 通信与显存悖论），并系统揭示大众极少接触的前沿模型手术与压缩黑科技（2:4 硬件稀疏、ShortGPT 层冗余、Task Arithmetic/TIES/DARE 零训练模型合并、Sparse Upcycling、Minitron 剪枝蒸馏与 Mixture-of-Depths 动态深度）。
+summary: 系统解析模型蒸馏的信息论基础（暗知识软标签与温度缩放、Forward KL 均值覆盖 vs Reverse KL 单峰聚焦、特征与 On-Policy 蒸馏、DeepSeek-R1 推理链蒸馏与模型坍塌）、MoE 混合专家（细粒度与共享专家、路由坍塌与无辅助损失动态偏置均衡、All-to-All 通信与显存悖论），以及 2:4 硬件稀疏、ShortGPT 层冗余、Task Arithmetic/TIES/DARE 零训练模型合并、Sparse Upcycling、Minitron 剪枝蒸馏与 Mixture-of-Depths 动态深度。
 ---
 
 # 模型蒸馏深层机理、MoE 稀疏专家架构与前沿模型压缩全景
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定模型“小体积高智商”的核心原理与前沿黑科技（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “蒸馏就是让大模型生成问答对，再拿去微调小模型” | **知识蒸馏的真正内核是“暗知识（Dark Knowledge）”与散度几何**：为何升高 Softmax 温度 $T$ 暴露的**错误类别相对概率**携带几十倍信息熵？为何 **Forward KL** 会逼出小模型胡言乱语而 **Reverse KL / On-Policy 蒸馏** 彻底扭转乾坤？以及 **R1 推理链蒸馏**为何暴打小模型纯 RL 与 **Model Collapse（模型坍塌）** 红线 |
 | “MoE 就是把几个小专家拼在一起，每次挑两个跑” | **现代 MoE 深水区（DeepSeekMoE / Mixtral）**：**细粒度专家 + 共享专家（Shared Experts）** 如何打破知识冗余？为何 **路由坍塌（Routing Collapse）** 会杀死 90% 专家？**无辅助损失动态偏置路由**如何零梯度污染实现负载均衡？以及 **MoE 推理显存悖论** |
-| “缩小模型除了量化、蒸馏就没别的办法了” | **大众极少听说的前沿模型手术宝箱**：GPU 硬件原生 **2:4 结构化稀疏**、**ShortGPT 深层冗余剪枝**、**零训练模型合并（Task Arithmetic 向量减法去毒 / TIES / DARE 随机删 90% 增量不掉点！）**、**Sparse Upcycling 稠密升 MoE**、**Minitron 剪枝+蒸馏** 与 **Mixture-of-Depths 动态跳层** |
+| “缩小模型除了量化、蒸馏就没别的办法了” | **前沿模型剪枝、稀疏与合并方法**：GPU 硬件原生 **2:4 结构化稀疏**、**ShortGPT 深层冗余剪枝**、**零训练模型合并（Task Arithmetic 向量减法去毒 / TIES / DARE 随机删 90% 增量不掉点！）**、**Sparse Upcycling 稠密升 MoE**、**Minitron 剪枝+蒸馏** 与 **Mixture-of-Depths 动态跳层** |
 
 ## 1. 知识导图与因果逻辑链
 
@@ -38,7 +38,7 @@ flowchart TB
         SYS["系统物理瓶颈<br/>训练/推理跨卡 All-to-All 路由通信墙（EP 并行 + DualPipe 重叠）<br/>显存悖论：算力降 10x 但全量专家权重仍需常驻 HBM"]
     end
 
-    subgraph FRONT["第三篇：你可能不知道的前沿压缩与模型手术黑科技"]
+    subgraph FRONT["第三篇：前沿模型压缩、剪枝与合并技术"]
         PRUNE["硬件真加速剪枝：2:4 半结构化稀疏（Tensor Core 2x）<br/>+ Wanda / ShortGPT 深层余弦冗余裁剪 + Minitron 剪枝蒸馏"]
         MERGE["零训练模型合并（Model Merging）<br/>Task Arithmetic（任务向量加减法）/ TIES 消符号冲突 / DARE 随机删 90% 增量"]
         DYN["动态架构跃迁<br/>Sparse Upcycling（稠密模型无痛扩成 MoE）<br/>Mixture-of-Depths / Early Exit（按词难度动态决定走多少层）"]
@@ -120,7 +120,7 @@ $$y = \sum_{i \in \text{Top-}k(g(x))} g_i(x) \cdot \text{FFN}_i(x), \quad g(x) =
 
 ---
 
-## 4. 前沿压缩与模型手术黑科技宝箱（大多数人从未听说的高杠杆技术）
+## 4. 前沿模型压缩、稀疏化与参数合并技术
 
 除了量化、蒸馏和 MoE，过去三年 AI 系统最前沿还涌现出五类极具威力的“模型手术与压缩范式”：
 
@@ -148,9 +148,9 @@ $$y = \sum_{i \in \text{Top-}k(g(x))} g_i(x) \cdot \text{FFN}_i(x), \quad g(x) =
 
 ---
 
-## 5. 真实模型压缩工程卡壳现场诊断矩阵
+## 5. 常见工程问题与排查对照
 
-| 工程实战诡异现象 | 大众常见误判 | 真正的蒸馏、MoE 与前沿压缩隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 用标准交叉熵 + Forward KL 把 70B 老师蒸馏给 3B 学生，离线评估困惑度很低，但上线实测生成总是重复车轱辘话或编造事实 | “3B 参数太小，天生学不会” | **Forward KL 均值覆盖**逼小模型在多峰间和稀泥，叠加离线蒸馏的 **Exposure Bias（暴露偏差）** | 将散度目标替换为 **Reverse KL / JSD**，并切换为学生自生成 + 老师在线打分的 **On-Policy 蒸馏（GKD）** |
 | 直接拿开源 7B 小模型跑 GRPO 纯强化学习做数学推理，烧掉几千卡时几乎涨不动分 | “GRPO 强化学习算法不稳定或超参没调好” | 7B 基础探索空间太窄，很难靠随机采样撞出高阶反思链条 | 遵循 **DeepSeek-R1 蒸馏范式**：先由百亿/千亿强模型经 RLVR 产生并经验证器拒绝采样筛选的高质量 CoT 轨迹，对 7B 学生做 **推理链蒸馏 SFT**，再做轻量 RL 精调 |
@@ -161,7 +161,7 @@ $$y = \sum_{i \in \text{Top-}k(g(x))} g_i(x) \cdot \text{FFN}_i(x), \quad g(x) =
 
 ## 6. 上下游逻辑链
 
-- **所属专题总图**：[专题八总导图：大模型极致压缩工程与现代区块链底层全栈](00-ai-llm-index.md) (`ai-00-index`)
+- **所属领域索引**：[领域一索引：AI 与大模型](00-ai-llm-index.md) (`ai-00-index`)
 - **前置基础**：[高阶矩阵、张量变换与低秩分解机制](01-higher-order-matrices-and-tensors.md) (`ai-01-higher-matrices`)、[多层矩阵堆叠与残差流表示几何](02-multilayer-matrices-and-representation-geometry.md) (`ai-02-multilayer-geometry`)、[训练动力学与推理系统物理瓶颈](04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`)。
 - **同专题与跨阶段联动**：
   - [01-llm-quantization-and-extreme-bit-compression.md](06-llm-quantization-and-extreme-bit-compression.md) (`cw3-01-llm-quantization`) —— 量化（压缩每参数比特）× 蒸馏/剪枝（压缩参数量）× MoE（压缩单 Token 激活比例）共同构成现代 AI 部署的终极压缩铁三角；

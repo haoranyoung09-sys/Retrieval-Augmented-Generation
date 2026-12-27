@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [market-microstructure, clob, limit-order-book, bid-ask-spread, market-making, adverse-selection, toxic-flow, vpin, avellaneda-stoikov, market-impact, square-root-law, twap, vwap, almgren-chriss, dark-pool, amm, uniswap, impermanent-loss, lvr]
 prerequisites: [soc-00-index, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, fin-00a-accounting-money-markets-foundations]
 related: [found-02-power-grids-electricity-markets, sys-01-os-vm-and-high-perf-io, net-01-tcp-udp-congestion-quic]
-summary: 跳过 K 线指标与投资入门，深度拆解决定现代金融资产每一分真实成交价的微观引擎：CLOB 限价订单簿与买卖价差三要素分解、做市商面对知情交易者的逆向选择（Adverse Selection）与毒流（VPIN）/Avellaneda-Stoikov 库存偏斜模型、机构大单执行的平方根市场冲击定律与 Almgren-Chriss/TWAP/VWAP/暗池博弈，以及链上 AMM（Uniswap v2/v3 集中流动性）无常损失背后与华尔街做市商完全同构的 LVR（再平衡损失）数学真相。
+summary: 解析现代金融市场微观撮合与定价机制：CLOB 限价订单簿与买卖价差三要素分解、做市商面对知情交易者的逆向选择（Adverse Selection）与毒流（VPIN）/Avellaneda-Stoikov 库存偏斜模型、机构大单执行的平方根市场冲击定律与 Almgren-Chriss/TWAP/VWAP/暗池博弈，以及链上 AMM（Uniswap v2/v3 集中流动性）无常损失背后的 LVR（再平衡损失）数学结构。
 ---
 
 # 金融市场微观结构：限价订单簿、做市商逆向选择、冲击成本与 AMM LVR
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定资产真实成交价与机构盈亏的微观引擎（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | K 线形态、均线/MACD 指标、市价单与限价单概念 | **CLOB 限价订单簿的真实经济学**：资产根本没有单一价格；**买卖价差（Bid-Ask Spread）** 由订单处理、库存风险与最致命的 **逆向选择（Adverse Selection）** 三部分构成 |
 | “做市商稳赚买卖差价、无风险躺赢” | **做市商生死线 —— 毒流（Toxic Flow）与库存偏斜**：为何做市商最怕和**知情交易者**成交？如何用 **VPIN 毒流检测** 与 **Avellaneda-Stoikov 报价偏斜公式** 在崩盘前动态撤单与甩货 |
@@ -123,9 +123,9 @@ DeFi 科普文章常安慰散户：“提供流动性（LP）遇到的只是**�
 
 ---
 
-## 5. 真实交易与金融系统认知卡壳诊断矩阵
+## 5. 常见工程问题与排查对照
 
-| 现实市场/量化系统诡异现象 | 大众常见误判 | 真正的微观结构与做市隐藏根因 | 破局视角与关键指标 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 某只股票或币种刚出突发利空，盘口深度在 1 秒内几乎清零，一笔并不算大的卖单直接砸出 10% 长下影线 | “大庄家恶意砸盘洗盘” | 重大信息不对称瞬间，**做市商面临极端逆向选择风险**，风控系统在毫秒级集体触发撤单或大幅拉宽价差自保，导致订单簿瞬间真空 | 评估市场真实流动性绝不能只看风平浪静时的买一卖一价差，必须考察**极端波动下的盘口韧性（Resiliency）与深度衰减曲线** |
 | 量化回测按历史收盘价算年化 60%，一上实盘资金量放大后收益瞬间变负 | “代码有未来函数或者交易所卡顿” | 忽略了 **买卖价差、排单队列位置（Queue Position）与平方根市场冲击成本（$\Delta P \propto \sigma \sqrt{Q/V}$）**，大单亲自把真实成交均价打穿了策略 Alpha | 回测必须引入**订单簿 L2/L3 队列仿真 + 冲击成本模型**，实盘按 **Almgren-Chriss / VWAP / Implementation Shortfall** 拆单并持续监控实盘 Markout 与滑点 |
@@ -135,9 +135,9 @@ DeFi 科普文章常安慰散户：“提供流动性（LP）遇到的只是**�
 
 ## 6. 上下游逻辑链
 
-- **所属专题总图**：[专题七总导图：现代文明三大极隐秘深层底座](00-finance-markets-index.md) (`soc-00-index`)
-- **前置基础（跨阶段闭环阶段 5）**：
+- **所属领域索引**：[领域六索引：金融清算与市场微观结构](00-finance-markets-index.md) (`soc-00-index`)
+- **跨领域前置**：
   - [现代货币创造与全球清算金融基础设施](01-modern-money-and-global-clearing.md) (`soc-01-money-and-global-clearing`) —— 本文将交易生命周期向前推进一步：前文讲**交易后**的清算与 CCP 交收最终性，本文讲**交易瞬间**如何通过 CLOB 与做市博弈形成真实价格；
   - [分布式系统共识、拜占庭博弈与机制设计](../05-distributed-web3/01-distributed-consensus-and-mechanism-design.md) (`soc-02-consensus-and-mechanism-design`) —— 本文的**逆向选择、毒流、PFOF 与 AMM LVR** 为前文的 HFT 微波塔与链上 MEV/PBS 补齐了严密的微观定价数学底座。
 - **跨阶段系统工程对照**：
-  - **阶段 2 & 4（极低延迟引擎底座）**：[传输层深水区与 QUIC](../03-network-data/01-tcp-udp-congestion-and-quic.md) (`net-01-tcp-udp-congestion-quic`)、[操作系统内核与高性能 IO](../02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`) —— 顶级撮合引擎与低延迟做市系统正是内核旁路（Solarflare/DPDK）、零拷贝、HugePages 与无锁缓存行对齐（`found-01` False Sharing）的终极秀场。
+  - **极低延迟引擎底座**：[传输层深水区与 QUIC](../03-network-data/01-tcp-udp-congestion-and-quic.md) (`net-01-tcp-udp-congestion-quic`)、[操作系统内核与高性能 IO](../02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`) —— 顶级撮合引擎与低延迟做市系统正是内核旁路（Solarflare/DPDK）、零拷贝、HugePages 与无锁缓存行对齐（`found-01` False Sharing）的终极秀场。

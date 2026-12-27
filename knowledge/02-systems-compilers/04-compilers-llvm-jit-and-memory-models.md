@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [compiler, llvm, mlir, ssa, phi-node, alias-analysis, simd, auto-vectorization, undefined-behavior, jit, inline-cache, hidden-class, deoptimization, memory-model, store-buffer, acquire-release, mesi, false-sharing]
 prerequisites: [sys-00-index, sys-01-os-vm-and-high-perf-io, sys-00b-compilers-db-foundations]
 related: [sys-03-gpu-architecture-and-memory-wall, sec-04-system-vulns-and-defense, ai-04-training-inference, found-02-power-grids-electricity-markets]
-summary: 跳过词法分析与递归下降语法树 101，直击决定现代软件与 AI 编译栈生死的四大深层机制：LLVM 三段式架构与 SSA 静态单赋值/Phi 节点优化革命、别名分析与未定义行为（UB）为何会静默删除安全检查、MLIR 多层方言如何统一 Triton/TorchInductor AI 编译栈、V8/JVM 分层 JIT 与内联缓存去优化悬崖，以及多核 CPU Store Buffer 乱序执行、Acquire-Release 内存模型与缓存行伪共享（False Sharing）。
+summary: 解析现代编译器与硬件并发底层机制：LLVM 三段式架构与 SSA 静态单赋值/Phi 节点优化、别名分析与未定义行为（UB）为何会静默删除安全检查、MLIR 多层方言如何统一 Triton/TorchInductor AI 编译栈、V8/JVM 分层 JIT 与内联缓存去优化，以及多核 CPU Store Buffer 乱序执行、Acquire-Release 内存模型与缓存行伪共享（False Sharing）。
 ---
 
 # 编译器底层、LLVM/MLIR、JIT 优化与硬件内存模型
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定程序正确性与 10 倍性能差的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | 词法分析 Token、抽象语法树 AST、递归下降解析器入门 | **SSA（静态单赋值）+ Phi 节点 + 支配边界**：为什么把所有变量改成“终生只赋值一次”能让编译器全局优化从 $O(N^2)$ 降为线性，并解锁 **LICM / GVN / SIMD 自动向量化** |
 | “未定义行为（UB）就是程序可能会崩溃” | **UB 的真实身份是“编译器优化的数学免责声明”**：为何有符号整数溢出或先解引用再判空会让编译器**静默整段删掉你的安全边界检查代码** |
@@ -133,9 +133,9 @@ JavaScript、Python、Java 如何在没有静态内存布局的前提下，在 V
 
 ---
 
-## 5. 真实工程卡壳现场诊断矩阵
+## 5. 常见工程问题与排查对照
 
-| 线上/性能调优诡异现场 | 大众常见误判 | 真正的编译器、JIT 与内存模型隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | C/C++ 程序在 `-O0` 调试模式一切正常，一开 `-O2/-O3` 发布编译后安全边界检查失效或结果诡异 | “GCC / Clang 编译器有 Bug” | 代码隐含 **未定义行为（UB）**（如整数溢出、未初始化读、越界或严格别名违例），优化器依据无 UB 假设合法删除了检查分支 | 测试阶段开启 **`-fsanitize=undefined,address`（UBSan/ASan）** 彻底扫雷；溢出校验改用无符号或 `__builtin_*_overflow` |
 | Node.js / V8 服务处理 JSON 对象数组，某次上线给部分对象动态加减字段后，CPU 使用率暴涨 4 倍 | “JSON 数据体积变大了” | 动态增删或乱序添加属性摧毁了 **Hidden Class（隐藏类）**，令热循环内联缓存从单态退化为 **Megamorphic 超多态**并触发高频 **Deoptimization** | 热路径对象用统一构造函数/字面量按固定属性顺序初始化，用 `null/undefined` 占位替代 `delete obj.prop`，可用 `--trace-deopt` 定位去优化热点 |
@@ -146,9 +146,9 @@ JavaScript、Python、Java 如何在没有静态内存布局的前提下，在 V
 
 ## 6. 上下游逻辑链
 
-- **所属专题总图**：[专题七总导图：现代文明三大极隐秘深层底座](00-systems-compilers-index.md) (`sys-00-index`)
+- **所属领域索引**：[领域二索引：计算机系统、硬件架构、编译与数据库](00-systems-compilers-index.md) (`sys-00-index`)
 - **前置基础**：[操作系统内核、虚拟内存与高性能 IO](01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)（`io_uring` 无锁环形队列 SQ/CQ 指针通信正是 Acquire-Release 内存模型的经典实战）。
 - **跨阶段深度闭环**：
-  - **阶段 4（GPU 编译栈与算子融合）**：[GPU 硬件物理、SIMT 并行计算与算力互连墙](03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`) —— 本文的 **MLIR 多层方言** 直接揭示了 `torch.compile` 与 Triton 把高层张量算子融合进 GPU SRAM/Tensor Core 的编译器内核；
-  - **阶段 3（内存安全与安全边界）**：[系统级漏洞机理与纵深防护](../04-security-trust/04-system-vulns-and-defense-mechanisms.md) (`sec-04-system-vulns-and-defense`) —— 理解 UB 消除安全检查为何成为 C/C++ 高危内存漏洞的重要诱因；
-  - **阶段 1（AI 推理与训练系统）**：[训练动力学、对齐链条与推理系统物理瓶颈](../01-ai-llm/04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`) —— 现代 AI 算力压榨是算法 × 编译器（MLIR/Triton）× GPU 物理三者合一的产物。
+  - **GPU 编译栈与算子融合**：[GPU 硬件物理、SIMT 并行计算与算力互连墙](03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`) —— 本文的 **MLIR 多层方言** 直接揭示了 `torch.compile` 与 Triton 把高层张量算子融合进 GPU SRAM/Tensor Core 的编译器内核；
+  - **内存安全与安全边界**：[系统级漏洞机理与纵深防护](../04-security-trust/04-system-vulns-and-defense-mechanisms.md) (`sec-04-system-vulns-and-defense`) —— 理解 UB 消除安全检查为何成为 C/C++ 高危内存漏洞的重要诱因；
+  - **AI 推理与训练系统**：[训练动力学、对齐链条与推理系统物理瓶颈](../01-ai-llm/04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`) —— 现代 AI 算力压榨是算法 × 编译器（MLIR/Triton）× GPU 物理三者合一的产物。

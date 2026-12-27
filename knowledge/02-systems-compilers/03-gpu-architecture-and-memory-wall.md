@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [gpu, simt, sm, warp, warp-divergence, occupancy, register-file, shared-memory, sram, bank-conflict, hbm, memory-coalescing, tensor-core, mma, kernel-fusion, triton, roofline, nvlink, pcie, rdma, gpudirect]
 prerequisites: [sys-00-index, sys-01-os-vm-and-high-perf-io, ai-01-higher-matrices]
 related: [sys-02-containers-virtualization-and-ebpf, ai-03-attention-long-context, ai-04-training-inference, atlas-00-radar, soc-03-tech-standards-and-chip-supply-chain]
-summary: 从硅片晶体管预算出发，彻底拆解现代 GPU 的硬件物理与并行计算底层：对比 CPU 延迟优化与 GPU 吞吐优化哲学，讲透 SM/Warp（32 线程 SIMT 锁步）、单周期延迟隐藏、Warp Divergence 分支发散与 Occupancy 寄存器溢出悬崖；解剖 Register→Shared Memory/L1 SRAM（Bank Conflict 存储体冲突）→L2→HBM（Memory Coalescing 内存合并访问）→PCIe/NVLink/RDMA 五级存储与互连金字塔，以及 Tensor Core MMA 与 Kernel Fusion/Triton 算子融合如何从物理根源闭环解释阶段 1 的 FlashAttention、Roofline 带宽墙与分布式并行通信瓶颈。
+summary: 从硅片晶体管预算出发解析现代 GPU 硬件架构与并行计算原理：对比 CPU 延迟优化与 GPU 吞吐优化、SM/Warp（32 线程 SIMT 锁步）、单周期延迟隐藏、Warp Divergence 分支发散与 Occupancy 寄存器溢出；剖析 Register→Shared Memory/L1 SRAM（Bank Conflict 存储体冲突）→L2→HBM（Memory Coalescing 内存合并访问）→PCIe/NVLink/RDMA 五级存储与互连金字塔，以及 Tensor Core MMA 与 Kernel Fusion/Triton 算子融合。
 ---
 
 # GPU 硬件物理、SIMT 并行计算与算力互连墙
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定 AI 与高性能计算生死上限的硅片物理机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “CPU 核心少但强、GPU 核心多所以并行快” | **晶体管面积的极端豪赌**：CPU 把大片硅片砸在**单线程低延迟（巨型缓存/乱序执行/分支预测）**，GPU 砍掉控制逻辑、把硅片全砸给 **ALU/Tensor Core 与巨型寄存器文件**，靠 **单周期硬件 Warp 切换**暴力隐藏 400 周期显存延迟 |
 | “写 CUDA 就是启动几万个线程并行算” | **SIMT 微架构三大性能悬崖**：为何 32 线程 **Warp（线程束）** 里一个 `if/else` 会因 **Warp Divergence（分支发散）** 让吞吐腰斩？为何 **Register Spilling（寄存器溢出）** 悄悄把变量掉进极慢的 HBM？以及为何“100% Occupancy 不等于最快” |
@@ -162,9 +162,9 @@ flowchart TB
 
 ---
 
-## 6. 真实工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上/训推诡异症状 | 大众常见误判 | 真正的 GPU 微架构与互连隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 运行大模型 Decode 推理或自定义 PyTorch 代码时，`nvidia-smi` 显示 **GPU-Util 高达 99%**，但显卡功耗只有 150W（TDP 700W）且吞吐极慢 | “显卡已经跑满 99% 了，算力到达极限只能加卡” | `nvidia-smi` 的 GPU-Util 仅统计**“采样窗口内是否有任意 Kernel 在跑”**，不代表 Tensor Core 利用率！真实瓶颈是 **HBM 显存带宽受限（算术强度远低于 295 FLOPs/B）** 或大量碎小未融合算子导致算力单元闲置 | 用 **NVIDIA Nsight Compute (`ncu`) / PyTorch Profiler** 看真实 SM Compute vs DRAM Throughput（Roofline 图）；对 Decode 提升 Batch/上投机采样与量化，对碎小算子开 **`torch.compile` / Triton 融合** |
 | 手写或调优矩阵/卷积算子时，仅对输入做了转置或换了循环轴，HBM 实测带宽从 2.8 TB/s 暴跌至 120 GB/s | “CUDA 编译器优化没开好” | 触发了 **非合并全局显存访问（Uncoalesced Access）**（同 Warp 32 线程跨大步长 Stride 访问 32 条不同缓存行）或 **Shared Memory 32-way Bank Conflict** | 用 `ncu` 检查 `l1tex__t_sectors_pipe_lsu_mem_global_op_ld`（每请求扇区数）与 `l1tex__data_bank_conflicts`；调整线程映射令 `tid` 沿最内层连续维度访存，对 SRAM 分块加 **`[32][33]` Padding 或 XOR Swizzling** |
@@ -176,7 +176,7 @@ flowchart TB
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题四总导图：现代计算机系统与算力硬件栈完整因果链](00-systems-compilers-index.md) (`sys-00-index`)
+- **所属领域索引**：[领域二索引：计算机系统、硬件架构、编译与数据库](00-systems-compilers-index.md) (`sys-00-index`)
 - **前置基础**：
   - [01-os-virtual-memory-and-high-perf-io.md](01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)（对照 CPU 线程上下文切换成本与 DMA 零拷贝原理，反衬 GPU 硬件单周期 Warp 切换与 GPUDirect RDMA）；
   - [高阶矩阵、张量变换与低秩分解机制](../01-ai-llm/01-higher-order-matrices-and-tensors.md) (`ai-01-higher-matrices`)（张量步长 Tensor Stride 与 Einsum 如何直接映射到本文的 HBM Memory Coalescing）。
@@ -185,4 +185,4 @@ flowchart TB
   - [注意力动力学、位置几何与长上下文突破链](../01-ai-llm/03-attention-geometry-and-long-context.md) (`ai-03-attention-long-context`) —— 本文的 SRAM vs HBM 带宽鸿沟、Bank Conflict Swizzling 与 Kernel Fusion 从硅片物理彻底解释了 **FlashAttention** 为何无损提速数倍；
   - [训练动力学、对齐链条与推理系统物理瓶颈](../01-ai-llm/04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`) —— 本文的 **295 FLOPs/Byte H100 Roofline 拐点**与 **NVLink vs RDMA 互连断崖**彻底闭环了 Prefill/Decode 物理分野、量化/投机采样收益来源以及五维分布式并行（TP/PP/ZeRO/EP）切分铁律；
   - [现代科技生态隐性权力结构与全球半导体算力供应链](../07-energy-industry/02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`) —— 从本文的 $858\text{ mm}^2$ 光罩面积极限、HBM3 显存与 Triton 算子融合，直接向上闭环 CUDA 垂直软件生态锁定与 EDA→EUV→台积电代工→CoWoS/HBM 先进封装制造拓扑；
-  - [全局“未知的未知”知识总地图](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`) —— 返回全局五阶段完整闭环雷达图。
+  - [跨领域知识总览](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`) —— 返回跨领域知识总览与依赖图。

@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [distributed-consensus, flp-impossibility, cap-theorem, pacelc, smr, raft, paxos, multi-paxos, quorum-intersection, linearizability, readindex, lease-read, fencing-token, split-brain, bft, pbft, hotstuff, sybil-attack, pow, pos, slashing, mechanism-design, incentive-compatibility, vcg, mev, pbs, hft]
 prerequisites: [cw3-00-index, net-02-bgp-dns-nat-traversal, sec-02-applied-crypto-pki-tls, dist-00a-distributed-blockchain-foundations]
 related: [soc-01-money-and-global-clearing, soc-03-tech-standards-and-chip-supply-chain, net-04-postgres-supabase-internals, sys-01-os-vm-and-high-perf-io, atlas-00-radar]
-summary: 打破“CAP 是三选二”与“分布式共识就是少数服从多数”的表层直觉，从理论计算机与博弈论第一性原理拆解：FLP 不可能性定理与部分同步破局、CAP 真实边界与 PACELC 延迟权衡、Raft/Multi-Paxos 状态机复制（多数派交集、Figure 8 提交陷阱、线性一致性 ReadIndex/Lease Read 与 Fencing Token 防 GC 停顿脑裂）、异步拜占庭容错 BFT 为何必须 3f+1 的严密鸽巢证明（PBFT 到 HotStuff）、无许可网络的女巫攻击与 PoW/PoS Slashing 经济安全博弈，以及激励相容机制设计与 MEV/PBS 对比传统金融高频交易（HFT）的同构本质。
+summary: 从分布式理论与博弈论解析共识与机制设计：FLP 不可能性定理与部分同步模型、CAP 边界与 PACELC 延迟权衡、Raft/Multi-Paxos 状态机复制（多数派交集、Figure 8 提交约束、线性一致性 ReadIndex/Lease Read 与 Fencing Token）、异步拜占庭容错 BFT 3f+1 节点下限证明（PBFT 到 HotStuff）、女巫攻击与 PoW/PoS Slashing 经济安全博弈，以及激励相容机制设计与 MEV/PBS 对比传统金融高频交易（HFT）。
 ---
 
 # 分布式系统共识、拜占庭博弈与机制设计
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定分布式架构与去中心化协议生死的底层原理（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “CAP 定理就是一致性、可用性、分区容错三选二” | **FLP 不可能性定理、CAP 真实含义与 PACELC**：真实广域网中分区 $P$ 必然发生，不存在“CA 系统”；而且 **PACELC** 揭示了常态真相——即便网络完全正常（Else），系统也必须在 **低延迟（Latency）与强一致性（Consistency）** 之间做痛苦抉择 |
 | “Raft 就是选一个 Leader，日志同步给半数以上节点” | **多数派交集数学根基与线性一致性三大实战踩坑**：为何 4 节点容错与 3 节点一样反而降低可用性？为何 **Leader 直接读本地内存会吐出过期脏数据**（需 **ReadIndex / Lease Read**）？为何 Redis/ZooKeeper 分布式锁遇上 **GC 停顿**必须靠服务端 **Fencing Token（围栏令牌）** 救命？ |
@@ -188,9 +188,9 @@ flowchart TB
 
 ---
 
-## 6. 真实工程与协议设计卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上/架构评审诡异现场 | 大众常见误判 | 真正的分布式共识与博弈隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 为了比 3 节点 etcd/ZooKeeper 集群更稳，运维加了 1 台机器变成 **4 节点偶数集群**，结果全年不可用时间反而比 3 节点更长 | “机器越多冗余越高，4 台肯定比 3 台容错强” | 多数派交集要求 $Q = \lfloor N/2 \rfloor + 1$：3 节点 $Q=2$ 容 1 错，**4 节点 $Q=3$ 依然最多只能容 1 错**，但节点数增多导致单机故障概率上升，双机同时挂掉的概率比 3 节点高出一倍 | 崩溃容错共识集群（etcd / Raft / ZooKeeper）严守 **奇数部署（3 或 5 节点）**；切勿无意义增加到 4/6 台，扩到 7 台以上也会因同步多数派延迟反噬写吞吐 |
 | 用 Redis / etcd 实现了看似严密的分布式锁，高并发下某天依然出现两个 Worker 同时改坏同一份账目或文件 | “锁服务出 Bug 把同一把锁同时发给了两个人” | 锁服务根本没出错，而是持有者 A 在写盘前遭遇 **JVM GC 停顿 / OS 缺页阻塞**超过租约时间，锁到期被 B 合法拿走；A 苏醒后毫不知情继续发起旧写请求覆盖了 B 的成果 | 严禁把纯客户端定时分布式锁当正确性防线；锁服务必须签发单调递增 **Fencing Token（如 etcd `Revision`）**，并**在存储/数据库服务端校验拒绝更小令牌的写入** |
@@ -201,8 +201,8 @@ flowchart TB
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题五总导图：现代社会与金融/科技运转的隐性机制](00-distributed-web3-index.md) (`cw3-00-index`)
-- **全局定位**：[全局“未知的未知”知识总地图](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`)
+- **所属领域索引**：[领域五索引：分布式系统与 Web3 全栈](00-distributed-web3-index.md) (`cw3-00-index`)
+- **全局定位**：[跨领域知识总览](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`)
 - **前置基础（跨阶段网络与密码学底座）**：
   - [公网路由、DNS 权威链与 NAT 穿透组网](../03-network-data/02-bgp-dns-and-nat-traversal.md) (`net-02-bgp-dns-nat-traversal`) —— 理解广域网 BGP 抖动、跨洲光速 RTT 与不可避免的网络分区为何直接决定 CAP/PACELC 的物理边界；
   - [现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`) —— BFT 防伪造签名、HotStuff 门限签名聚合、PoS Equivocation 可证罚没与加密内存池全部建立在现代密码学原语之上。

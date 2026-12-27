@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [trust-boundary, threat-modeling, stride, attack-surface, zero-trust, defense-in-depth, least-privilege, blast-radius, fail-closed, spiffe, beyondcorp]
 prerequisites: [sec-00-index, atlas-00-radar, sec-00a-security-crypto-web-foundations]
 related: [sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, sys-02-containers-virtualization-and-ebpf]
-summary: 打破“内网即安全”的城堡护城河幻觉，从信任边界与攻击面建模出发，系统拆解 STRIDE 威胁建模方法、NIST 零信任架构（PDP/PEP 控制面与数据面解耦、SPIFFE 工作负载身份）、默认拒绝/失败关闭铁律，以及基于瑞士奶酪模型的纵深防御与爆炸半径隔离设计。
+summary: 从信任边界与攻击面建模出发，解析 STRIDE 威胁建模方法、NIST 零信任架构（PDP/PEP 控制面与数据面解耦、SPIFFE 工作负载身份）、默认拒绝/失败关闭原则，以及基于纵深防御模型的爆炸半径隔离设计。
 ---
 
 # 信任边界、威胁建模与零信任纵深防御体系
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定系统安全上限的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “密码要 12 位含大小写符号”、装杀毒软件、开防火墙端口 | **隐式信任谬误（Implicit Trust Fallacy）**：为什么“服务在内网/VPC 里、挂了 VPN 就安全”的城堡护城河模型在云原生时代必然崩盘？ |
 | 上线前跑一遍通用漏洞扫描器打补丁 | **信任边界（Trust Boundary）与 STRIDE 威胁建模**：如何在写第一行代码前从数据流接缝里识别出扫描器永远扫不到的架构级逻辑漏洞 |
@@ -129,9 +129,9 @@ flowchart TB
 
 ---
 
-## 6. 真实工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上/安全评审典型现象 | 大众常见误判 | 真正的信任边界与架构隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | “这个管理接口只监听在内网 VPC，外面访问不到，不用加登录鉴权” | “内网防火墙已经兜底，加鉴权多此一举” | **城堡护城河隐式信任谬误**：一旦同一 VPC 内任意一个公网接口出现 **SSRF**、反代配置漂移或容器失陷，未鉴权内网接口瞬间裸奔 | 所有内部管理与微服务接口遵循零信任，统一接入 **mTLS / SPIFFE** 或强签名身份校验 + 最小权限授权 |
 | 上线前做过漏洞扫描“零高危”，结果上线两周仍出现跨账号越权读取 | “扫描器不够贵，换更高级的商业扫描工具” | 扫描器只识通用特征，无法理解业务**信任边界与数据归属不变量**；架构设计阶段缺失 **STRIDE 威胁建模**与对象级鉴权约束 | 评审期画 DFD + 信任边界，逐条跑 STRIDE，在 CI 加入跨租户/双账号自动化越权回归测试 |
@@ -142,8 +142,8 @@ flowchart TB
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题三总导图：网络安全与攻防底层认知完整因果链](00-security-trust-index.md) (`sec-00-index`)
-- **全局定位**：[全局“未知的未知”知识总地图](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`)
+- **所属领域索引**：[领域四索引：信息安全、密码学与信任边界](00-security-trust-index.md) (`sec-00-index`)
+- **全局定位**：[跨领域知识总览](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`)
 - **跨阶段基础设施对照**：[VPS 生产网络栈与反向代理流量治理](../03-network-data/03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`)（Docker 绕过 UFW 与 `X-Forwarded-For` 信任边界事故实例）、[公网路由、DNS 与 NAT 穿透](../03-network-data/02-bgp-dns-and-nat-traversal.md) (`net-02-bgp-dns-nat-traversal`)（WireGuard 基于公钥身份的零信任隧道思想）
 - **下游深潜（用密码学工程固化信任边界）**：[02-applied-crypto-and-pki-tls.md](02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`) —— 深入 AEAD、前向保密、TLS 1.3、PKI/CT/OCSP 与 mTLS 如何为上述零信任边界提供不可伪造的数学基石。
 - **跨阶段硬隔离落地（阶段 4）**：[容器不是虚拟机：Linux 隔离底层、虚拟化边界与 eBPF 革命](../02-systems-compilers/02-containers-virtualization-and-ebpf.md) (`sys-02-containers-virtualization-and-ebpf`) —— 将零信任与爆炸半径控制下沉到 Capabilities、`seccomp-bpf`、gVisor 与 Firecracker MicroVM 硬件虚拟化边界。

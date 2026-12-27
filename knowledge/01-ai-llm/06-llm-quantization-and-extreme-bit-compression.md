@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [quantization, ptq, qat, ste, nf4, double-quantization, outlier-channels, smoothquant, gptq, awq, quarot, spinquant, hadamard-rotation, fp8, mxfp8, nvfp4, bitnet, kv-cache-quantization]
 prerequisites: [ai-00-index, ai-04-training-inference, sys-03-gpu-architecture-and-memory-wall]
 related: [cw3-02-distillation-moe-frontiers, ai-01-higher-matrices, ai-03-attention-long-context, found-01-compilers-llvm-memory-models]
-summary: 跳过 FP32 占 4 字节的 101 算术，深度拆解大模型低比特量化的核心数学与硬件底层：分组缩放与 NF4 分位数量化、6.7B+ 模型涌现的激活离群通道灾难，对比 SmoothQuant 平滑迁移、GPTQ 逆海森二阶误差补偿与 AWQ 1% 显著权重保护的底层哲学；剖析前沿 QuaRot/SpinQuant Hadamard 正交旋转消除离群点、QAT 直通估计器 STE、MXFP8/NVFP4 与 BitNet 1.58-bit 三值网络，并用 Roofline 闭环解释反量化开销与 KV Cache 量化边界。
+summary: 系统解析大模型低比特量化的数学与硬件底层：分组缩放与 NF4 分位数量化、6.7B+ 模型涌现的激活离群通道、SmoothQuant 平滑迁移、GPTQ 逆海森二阶误差补偿与 AWQ 1% 显著权重保护；分析 QuaRot/SpinQuant Hadamard 正交旋转消除离群点、QAT 直通估计器 STE、MXFP8/NVFP4 与 BitNet 1.58-bit 三值网络，并用 Roofline 分析反量化开销与 KV Cache 量化边界。
 ---
 
 # 大模型低比特量化底层物理：离群通道、AWQ/GPTQ/SmoothQuant、旋转消除与 1.58-bit
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定模型量化“不掉智商且真正提速”的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | “FP16 占 2 字节、INT8 占 1 字节、INT4 省 75% 显存” | **为什么直接把大模型压到 INT8/INT4 会瞬间变傻？**——6.7B 以上规模涌现的**激活离群通道（Emergent Outlier Features）**撕裂动态范围，以及 **Per-Group 分组缩放** 与 **QLoRA NF4 分位数量化**如何贴合正态信息熵 |
 | “调个 AutoGPTQ / AutoAWQ / GGUF 脚本一键量化” | **三大经典 PTQ 算法的数学分野**：**SmoothQuant（W8A8）** 的等价缩放迁移、**GPTQ** 用逆海森矩阵 $H^{-1}$ 动态补偿残余列误差、**AWQ** 只靠保护乘上最大激活的 **1% 显著权重** 实现零反传 4-bit 无损 |
@@ -108,9 +108,9 @@ $$x_q = \text{clamp}\!\left(\text{round}\!\left(\frac{x}{s}\right) + z,\; q_{\mi
 
 ---
 
-## 6. 真实工程卡壳现场诊断矩阵
+## 6. 常见工程问题与排查对照
 
-| 线上/本地部署量化诡异现场 | 大众常见误判 | 真正的低比特量化物理隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | 把 70B 模型做 AWQ/GPTQ 4-bit 量化后，单人测试速度暴涨 3.5 倍，一上百人并发压测，首字延迟（TTFT）反而比原版 FP16 还慢 | “推理框架并发调度有 Bug” | W4A16 仅加速带宽受限的 Decode；高并发长 Prompt Prefill 属于算力受限，W4A16 现场反量化 ALU 指令成为额外拖累 | H100/Ada 等新卡高并发生产环境优先切换 **原生 FP8（W8A8）**，或采用深度优化的 **Marlin** 融合反量化核 |
 | 用某英文通用校准集给中英双语/代码垂直模型做了 GPTQ INT4，结果英文正常、中文代码胡言乱语 | “4-bit 精度不够，只能退回 FP16” | GPTQ 逆海森误差补偿严重过拟合于纯英文校准集，破坏了中文/代码子空间权重 | 优先切换抗校准漂移的 **AWQ** 或 **FP8**；若坚持 GPTQ，校准集必须按真实业务比例混合中文、代码与长上下文样本 |
@@ -120,6 +120,6 @@ $$x_q = \text{clamp}\!\left(\text{round}\!\left(\frac{x}{s}\right) + z,\; q_{\mi
 
 ## 7. 上下游逻辑链
 
-- **所属专题总图**：[专题八总导图：大模型极致压缩工程与现代区块链底层全栈](00-ai-llm-index.md) (`ai-00-index`)
+- **所属领域索引**：[领域一索引：AI 与大模型](00-ai-llm-index.md) (`ai-00-index`)
 - **前置基础**：[训练动力学、对齐链条与推理系统物理瓶颈](04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`)（Roofline 与 KV Cache 账本）、[GPU 硬件物理与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)（Tensor Core MMA 与 HBM 带宽墙）。
 - **同专题下游延伸**：[02-model-distillation-moe-and-compression-frontiers.md](07-model-distillation-moe-and-compression-frontiers.md) (`cw3-02-distillation-moe-frontiers`) —— 量化压缩的是“单参数比特宽度”，下一篇深度拆解压缩“参数数量与激活计算量”的终极组合拳：**暗知识蒸馏、MoE 稀疏路由、2:4 硬件剪枝与零训练模型合并**！

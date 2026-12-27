@@ -13,9 +13,9 @@ summary: 系统打通从感知机、激活函数、残差连接与归一化，�
 
 # 深度学习与 Transformer 架构基础：从多层感知机、词元化到自注意力全流程
 
-## 0. 知识定位：搭好完整标准骨架 → 再看透前沿魔改
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | 感知机/MLP、非线性激活（ReLU/GELU）、Softmax 温度、权重初始化、残差连接与 BatchNorm/LayerNorm | [02｜多层矩阵堆叠、残差流与表示几何](02-multilayer-matrices-and-representation-geometry.md)（残差流总线、叠加假说与 SAE） |
 | 词嵌入、BPE/WordPiece 子词切分、自回归语言建模、困惑度（Perplexity）与贪心/Top-k/Top-p 解码 | [04｜训练动力学与推理系统物理瓶颈](04-training-alignment-and-inference-systems.md)（Prefill/Decode 物理墙、投机采样） |
@@ -127,10 +127,10 @@ $$Q = X W_Q, \quad K = X W_K, \quad V = X W_V, \qquad \text{Attention}(Q, K, V) 
 
 ---
 
-## 5. 上下游逻辑链与衔接路径
+## 5. 上下游逻辑链
 
-- **前置基础**：[00a｜机器学习数学基础](00a-ml-math-and-optimization-foundations.md) (`ai-00a-ml-math-optimization-foundations`) · [领域一总导图](00-ai-llm-index.md) (`ai-00-index`)
-- **进阶深潜入口**：
+- **前置基础**：[00a｜机器学习数学基础](00a-ml-math-and-optimization-foundations.md) (`ai-00a-ml-math-optimization-foundations`) · [领域一索引：AI 与大模型](00-ai-llm-index.md) (`ai-00-index`)
+- **关联进阶专题**：
   - [01｜高阶矩阵、张量变换与低秩分解机制](01-higher-order-matrices-and-tensors.md) (`ai-01-higher-matrices`)（深入 SwiGLU 为何取代标准 FFN 与低秩微调 LoRA）
   - [02｜多层矩阵堆叠、残差流与表示几何](02-multilayer-matrices-and-representation-geometry.md) (`ai-02-multilayer-geometry`)（深入残差流总线视角与机制可解释性）
   - [03｜注意力动力学、位置几何与长上下文突破链](03-attention-geometry-and-long-context.md) (`ai-03-attention-long-context`)（深入 FlashAttention、RoPE 与 GQA/MLA 工程突破）

@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [postgresql, supabase, b-tree, lsm-tree, heap-table, hot-update, mvcc, snapshot-isolation, write-skew, vacuum, bloat, wal, cdc, replication-slot, postgrest, gotrue, jwt, rls, pgbouncer, supavisor, pgvector]
 prerequisites: [net-03-vps-netstack-reverse-proxy, sys-00b-compilers-db-foundations]
 related: [net-00-index, ai-05-modern-rag, atlas-00-radar, atlas-01-roadmap, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sys-01-os-vm-and-high-perf-io, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design]
-summary: 彻底看穿以 Supabase 为代表的现代后端黑盒，深入 PostgreSQL 数据库内核：对比 B+Tree 与 LSM-Tree 读写放大权衡、堆表与 HOT 更新机制、MVCC 多版本并发与 Vacuum 膨胀/事务回卷风险、WAL 预写日志驱动崩溃恢复与 CDC 实时订阅，并拆解 PostgREST + JWT Claims + RLS 行级安全、Supavisor 事务级连接池陷阱与 pgvector 多租户 RAG 架构。
+summary: 解析 PostgreSQL 数据库内核与 Supabase 架构底层：对比 B+Tree 与 LSM-Tree 读写放大权衡、堆表与 HOT 更新机制、MVCC 多版本并发与 Vacuum 膨胀/事务回卷风险、WAL 预写日志驱动崩溃恢复与 CDC 实时订阅，以及 PostgREST + JWT Claims + RLS 行级安全、Supavisor 事务级连接池限制与 pgvector 多租户 RAG 架构。
 ---
 
 # 现代后端与数据库内核：PostgreSQL 存储引擎、MVCC/WAL 与 Supabase 架构拆解
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定数据库与现代后端生死的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | `SELECT / INSERT / JOIN` 语法与主键外键定义 | **存储引擎物理权衡**：**B+Tree vs LSM-Tree** 读写放大三角（RUM 猜想），以及 PostgreSQL **堆表（Heap Table + CTID）与 HOT 优化**为何与 MySQL InnoDB 截然不同 |
 | “事务满足 ACID、四个隔离级别背诵” | **MVCC（`xmin/xmax`）如何实现读写不阻塞**、快照隔离仍防不住的**写偏斜（Write Skew）**、长事务引发 **`VACUUM` 表膨胀**与 **32 位 XID 事务回卷停机** |
@@ -163,9 +163,9 @@ COMMIT;
 
 ---
 
-## 7. 真实工程卡壳现场诊断矩阵
+## 7. 常见工程问题与排查对照
 
-| 线上诡异症状 | 大众常见误判 | 真正的数据库/Supabase 内核隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | Supabase 前端查询返回 `200 OK` 和空数组 `[]`，明明后台表里有几万条数据 | “SDK 参数写错了或前端缓存没刷新” | 表开启了 **RLS（行级安全）** 但未定义对应 `SELECT` Policy，或 JWT 未正确随请求发送导致落入 `anon` 角色触发默认拒绝 | 检查表 RLS 策略与角色绑定，在 SQL Editor 用 `SET LOCAL ROLE authenticated` + `EXPLAIN` 模拟真实请求验证 |
 | 接了 Supabase / Neon 连接池（6543 端口）后，ORM 随机报错 `prepared statement "s0" already exists` | “ORM 版本有 Bug” | 连接池运行在 **Transaction Pooling** 模式，两条语句落到不同后端进程导致命名预处理语句状态串味 | 在客户端/ORM 连接串关闭命名预处理语句（如 Prisma 加 `?pgbouncer=true`，`postgres.js` 设 `prepare: false`） |
@@ -178,7 +178,7 @@ COMMIT;
 ## 8. 上下游逻辑链
 
 - **前置基础**：[03-vps-netstack-and-reverse-proxy.md](../03-network-data/03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`) —— 理解反向代理/边缘网关、Keep-Alive 连接池与背压限流如何保护后端数据库。
-- **所属专题总图**：[专题二总导图](00-systems-compilers-index.md) (`sys-00-index`)
+- **所属领域索引**：[领域二索引：计算机系统、硬件架构、编译与数据库](00-systems-compilers-index.md) (`sys-00-index`)
 - **跨阶段回连（专题一 RAG 落地）**：[现代 RAG 深层架构、检索底层与幻觉控制](../01-ai-llm/05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`) —— 查看混合检索、RRF 与 HNSW 过滤断图如何与 PostgreSQL `pgvector` + RLS 形成生产级闭环。
 - **跨阶段延伸（阶段 3 安全与认证链）**：[现代身份认证与授权信任链](../04-security-trust/03-identity-oauth-jwt-and-access-control.md) (`sec-03-auth-oauth-jwt-passkeys`)（深入 OAuth/OIDC/PKCE、JWT 签名陷阱、服务端与客户端元数据权限边界及 ReBAC 权限模型）及 [系统级漏洞机理与纵深防护](../04-security-trust/04-system-vulns-and-defense-mechanisms.md) (`sec-04-system-vulns-and-defense`)（用 RLS 根治 IDOR/BOLA 与多租户 RAG 串漏）。
 - **跨阶段内核底座（阶段 4 OS 与 IO）**：[操作系统内核、虚拟内存与高性能 IO](01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`) —— 深入 PostgreSQL 多进程 `shared_buffers` 与 OS Page Cache 双缓冲、WAL `fsync` 脏页尾延迟抖动以及 HugePages 对大内存库 TLB 缺失的调优机理。

@@ -8,14 +8,14 @@ difficulty: advanced
 tags: [containers, linux-namespaces, cgroups-v2, cfs-throttling, oom-killer, psi, overlayfs, copy-up, capabilities, seccomp-bpf, gvisor, firecracker, microvm, kvm, virtualization, ebpf, verifier, jit, xdp, cilium]
 prerequisites: [sys-00-index, sys-01-os-vm-and-high-perf-io, sec-01-trust-boundary-zero-trust]
 related: [sys-03-gpu-architecture-and-memory-wall, net-03-vps-netstack-reverse-proxy, sec-02-applied-crypto-pki-tls, sec-04-system-vulns-and-defense]
-summary: 彻底打破“Docker 容器就是轻量虚拟机”的普遍错觉，从 Linux 内核机制拆解 Namespaces 视图隔离、Cgroups v2 资源配额（CFS CPU 节流抖动、OOM Killer 与 PSI 压力指标）和 OverlayFS 整文件写时复制代价；深入分析 Capabilities 与 seccomp-bpf 权限收口为何依然存在共享内核天花板，对比 gVisor、Firecracker MicroVM 与 KVM 硬件虚拟化（VT-x/EPT）在多租户不可信沙箱中的选型边界，并揭示 eBPF（Verifier + JIT）在 XDP/Cilium 高速网络与零侵入内核可观测性中的范式革命。
+summary: 从 Linux 内核机制解析容器与虚拟化边界：Namespaces 视图隔离、Cgroups v2 资源配额（CFS CPU 节流抖动、OOM Killer 与 PSI 压力指标）和 OverlayFS 写时复制开销；分析 Capabilities 与 seccomp-bpf 共享内核的隔离上限，对比 gVisor、Firecracker MicroVM 与 KVM 硬件虚拟化（VT-x/EPT）在多租户沙箱中的选型边界，以及 eBPF（Verifier + JIT）在 XDP/Cilium 高速网络与内核可观测性中的机制。
 ---
 
 # 容器不是虚拟机：Linux 隔离底层、虚拟化边界与 eBPF 革命
 
-## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
+## 0. 范围与核心内容
 
-| 网上随手可查的基础（本文跳过） | 大多数人不知道但决定云原生稳定性与多租户安全生死的底层机制（本文深挖） |
+| 前置基础（参见基础篇） | 本篇核心内容 |
 | :--- | :--- |
 | `docker run / build / compose` 命令、Dockerfile 语法与 K8s YAML 入门 | **容器本质**：容器里没有任何“独立操作系统”，它只是宿主机上戴了 **Namespaces 视图滤镜**与 **Cgroups v2 资源手铐**的普通进程，全部容器**共享同一个 Linux 内核** |
 | “给 Pod 配上 CPU 和内存 limit 就安全稳定了” | **Cgroups v2 两大生产暗礁**：**CFS CPU 节流（Throttling）**为何让 64 核空闲宿主机里的容器每 100ms 卡死 87ms？**OOM Killer（Exit Code 137）**为何把容器 Page Cache 也计入账本？以及 **OverlayFS 整文件 Copy-Up** 写放大灾难 |
@@ -133,9 +133,9 @@ eBPF 在两个关键节点直接掀翻了这张旧桌子：
 
 ---
 
-## 5. 真实工程卡壳现场诊断矩阵
+## 5. 常见工程问题与排查对照
 
-| 线上诡异症状 | 大众常见误判 | 真正的容器/虚拟化/eBPF 隐藏根因 | 排查与破局手段 |
+| 常见现象 | 常见误判 | 底层根因 | 排查与处理思路 |
 | :--- | :--- | :--- | :--- |
 | K8s 宿主机 64 核 CPU 使用率仅 15%，但内部 Go/Java 服务每隔 100ms 出现一次 80–150ms 的 P99 延迟尖刺 | “GC 停顿或下游网络抖动” | **Cgroups v2 CFS CPU 节流（Throttling）**：多线程短时间耗尽 100ms 周期配额后被内核强制挂起等待下周期刷新 | 查容器 `cpu.stat` 的 `nr_throttled` 与 `throttled_usec`；对齐运行时线程数（`automaxprocs`）与配额，放宽或取消非必需的紧 `limits.cpu` |
 | 容器日志里无任何业务异常与 OOM 堆栈，Pod 突然重启并显示 `OOMKilled (Exit Code 137)` | “代码内存泄漏但没打印日志” | 进程冲破 Cgroup **`memory.max`**（含匿名堆、`/dev/shm` 与大量未回收缓存）被宿主机内核 **OOM Killer** 直接发 `SIGKILL` 强杀，应用根本来不及写日志 | 查 `dmesg -T \| grep -i oom` 与 `memory.events`（`oom_kill`）；区分 `memory.stat` 中的 `anon` vs `file`；配置 `memory.high` 预警与 JVM/Go `GOMEMLIMIT` 软上限 |
@@ -147,9 +147,9 @@ eBPF 在两个关键节点直接掀翻了这张旧桌子：
 
 ## 6. 上下游逻辑链
 
-- **所属专题总图**：[专题四总导图：现代计算机系统与算力硬件栈完整因果链](00-systems-compilers-index.md) (`sys-00-index`)
+- **所属领域索引**：[领域二索引：计算机系统、硬件架构、编译与数据库](00-systems-compilers-index.md) (`sys-00-index`)
 - **前置基础**：[01-os-virtual-memory-and-high-perf-io.md](01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)（理解虚拟内存页表、Page Cache 记账、Syscall 边界与 `io_uring` 审计特征）、[信任边界与零信任纵深防御](../04-security-trust/01-trust-boundary-and-zero-trust.md) (`sec-01-trust-boundary-zero-trust`)（明确为何必须用硬边界隔离收缩爆炸半径）。
 - **同专题下游延伸**：[03-gpu-architecture-and-memory-wall.md](03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`) —— 当容器与集群调度遇上异构 GPU 算力卡（NVLink 拓扑、GPU 设备隔离与 RDMA 零拷贝通信），看懂底层硬件微架构如何决定 AI 集群利用率。
 - **跨阶段深度闭环**：
-  - **阶段 2（VPS 网络栈与 Netfilter/Conntrack）**：[VPS 生产网络栈、Netfilter/Conntrack 与反向代理流量治理](../03-network-data/03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`) —— 从本文的 `veth pair`、`NET Namespace` 与 **eBPF XDP/Cilium** 彻底看透 Docker 绕过 UFW 根因与突破 `iptables`/`conntrack` 天花板的现代解法；
-  - **阶段 3（安全边界、侧信道与纵深防护）**：[现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`)（SMT 硬件缓存侧信道与多租户物理核隔离）、[系统级漏洞机理与纵深防护](../04-security-trust/04-system-vulns-and-defense-mechanisms.md) (`sec-04-system-vulns-and-defense`)（用 Capabilities、`seccomp-bpf`、BPF LSM 与 MicroVM 把应用层防线延伸至操作系统内核与硬件层）。
+  - **VPS 网络栈与 Netfilter/Conntrack**：[VPS 生产网络栈、Netfilter/Conntrack 与反向代理流量治理](../03-network-data/03-vps-netstack-and-reverse-proxy.md) (`net-03-vps-netstack-reverse-proxy`) —— 从本文的 `veth pair`、`NET Namespace` 与 **eBPF XDP/Cilium** 彻底看透 Docker 绕过 UFW 根因与突破 `iptables`/`conntrack` 天花板的现代解法；
+  - **安全边界、侧信道与纵深防护**：[现代应用密码学工程与 PKI/TLS 信任链深解](../04-security-trust/02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`)（SMT 硬件缓存侧信道与多租户物理核隔离）、[系统级漏洞机理与纵深防护](../04-security-trust/04-system-vulns-and-defense-mechanisms.md) (`sec-04-system-vulns-and-defense`)（用 Capabilities、`seccomp-bpf`、BPF LSM 与 MicroVM 把应用层防线延伸至操作系统内核与硬件层）。

@@ -8,14 +8,14 @@ difficulty: foundational
 tags: [cia-triad, aaa, least-privilege, hash-function, sha-256, hmac, symmetric-encryption, aes, asymmetric-encryption, rsa, ecc, diffie-hellman, digital-signature, x509, unix-permissions, session, cookie, same-origin]
 prerequisites: [sec-00-index, net-00a-networking-tcpip-http-foundations]
 related: [sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, web-02-bot-defense-attestation]
-summary: 建立系统化网络安全第一性原理底座：CIA 安全三元组与 AAA 认证授权审计、最小权限原则、单向散列函数与 HMAC、对称加密分组模式与非对称公钥密码体制（RSA/ECC/DH）、数字签名与 X.509 证书结构，以及 Unix 权限位、HTTP 无状态会话 Cookie 与浏览器源（Origin）基础边界。
+summary: 梳理信息安全与密码学核心基础：CIA 安全三元组与 AAA 认证授权审计、最小权限原则、单向散列函数与 HMAC、对称加密分组模式与非对称公钥密码体制（RSA/ECC/DH）、数字签名与 X.509 证书结构，以及 Unix 权限位、HTTP 无状态会话 Cookie 与浏览器源（Origin）基础边界。
 ---
 
 # 信息安全与密码学基础：CIA 原则、加密原语、数字签名与 Web 会话信任模型
 
-## 0. 知识定位：先分清安全目标与密码学零件 → 再驾驭零信任与纵深防御
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | CIA 三元组、AAA（认证/授权/审计）、最小权限、资产-威胁-脆弱性-风险关系 | [01｜信任边界、威胁建模与零信任](01-trust-boundary-and-zero-trust.md)、[05｜检测工程与应急响应](05-adversary-models-detection-and-ir.md) |
 | 密码学哈希（SHA-256）、HMAC、对称加密（AES/分组模式）与非对称公钥体制（RSA/ECC/Diffie-Hellman）、数字签名与 X.509 证书 | [02｜现代应用密码学工程与 PKI/TLS 信任链](02-applied-crypto-and-pki-tls.md)（AEAD、Nonce、PFS、TLS 1.3、CT/mTLS） |
@@ -126,11 +126,11 @@ HTTP 协议本身是**无状态（Stateless）**的——服务器默认无法�
 
 ---
 
-## 5. 上下游逻辑链与衔接路径
+## 5. 上下游逻辑链
 
-- **所属总导图**：[领域四总导图：安全、应用密码学与信任边界](00-security-trust-index.md) (`sec-00-index`)
+- **所属领域索引**：[领域四索引：信息安全、密码学与信任边界](00-security-trust-index.md) (`sec-00-index`)
 - **跨领域前置**：[领域三基础：计算机网络与 Web 协议基础](../03-network-data/00a-networking-tcpip-and-http-foundations.md) (`net-00a-networking-tcpip-http-foundations`)
-- **进阶深潜入口**：
+- **关联进阶专题**：
   - [01｜信任边界、威胁建模与零信任纵深防御体系](01-trust-boundary-and-zero-trust.md) (`sec-01-trust-boundary-zero-trust`)
   - [02｜现代应用密码学工程与 PKI/TLS 信任链深解](02-applied-crypto-and-pki-tls.md) (`sec-02-applied-crypto-pki-tls`)（深入 AEAD Nonce 灾难、TLS 1.3、CT/OCSP 与 Argon2id）
   - [03｜现代身份认证与授权信任链：OAuth/OIDC、JWT 陷阱、Passkeys 与权限模型](03-identity-oauth-jwt-and-access-control.md) (`sec-03-auth-oauth-jwt-passkeys`)

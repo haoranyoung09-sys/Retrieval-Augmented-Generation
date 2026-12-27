@@ -13,9 +13,9 @@ summary: 构建深度学习与大模型必备的三大数学支柱：向量空�
 
 # 机器学习数学基础：线性代数、概率信息论与梯度优化体系
 
-## 0. 知识定位：夯实底座 → 衔接高阶大模型原理
+## 0. 范围与衔接
 
-| 本篇系统沉淀的核心底座（基础主干） | 直接衔接的下游高阶专题（进阶深挖） |
+| 本篇基础内容 | 衔接的进阶专题 |
 | :--- | :--- |
 | 向量空间、点积/余弦相似度、线性变换、范数、特征值与正交投影 | [01｜高阶矩阵、张量变换与低秩分解机制](01-higher-order-matrices-and-tensors.md)（Einsum 步长、SVD、LoRA、SwiGLU） |
 | 概率分布、贝叶斯定理、信息熵、交叉熵、KL 散度、最大似然估计 MLE | [04｜训练动力学与对齐](04-training-alignment-and-inference-systems.md)、[07｜蒸馏与 MoE](07-model-distillation-moe-and-compression-frontiers.md) |
@@ -131,11 +131,11 @@ $$\text{Expected Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible No
 
 ---
 
-## 5. 上下游逻辑链与衔接路径
+## 5. 上下游逻辑链
 
-- **所属总导图**：[领域一总导图：AI / 大模型与极致压缩](00-ai-llm-index.md) (`ai-00-index`)
+- **所属领域索引**：[领域一索引：AI 与大模型](00-ai-llm-index.md) (`ai-00-index`)
 - **直接下游基础**：[00b｜神经网络与 Transformer 架构基础](00b-neural-networks-and-transformer-foundations.md) (`ai-00b-neural-transformer-foundations`)（将线性代数、交叉熵与反向传播组装为 MLP 与标准 Transformer）
-- **进阶深潜入口**：
+- **关联进阶专题**：
   - [01｜高阶矩阵、张量变换与低秩分解机制](01-higher-order-matrices-and-tensors.md) (`ai-01-higher-matrices`)（从基础矩阵特征值跃迁至 Einsum 步长、SVD 低秩 LoRA、SwiGLU 与高维鞍点）
   - [04｜训练动力学、对齐链条与推理系统物理瓶颈](04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`)（从基础 Adam 与交叉熵跃迁至 Scaling Laws、Grokking、BF16 显存账本与 RL 对齐）
   - [07｜模型蒸馏、MoE 与压缩前沿](07-model-distillation-moe-and-compression-frontiers.md) (`cw3-02-distillation-moe-frontiers`)（从基础 KL 散度跃迁至正反向 KL 分布蒸馏差异）
