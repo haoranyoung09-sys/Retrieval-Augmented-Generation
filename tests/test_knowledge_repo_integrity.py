@@ -79,8 +79,8 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
         md_files = sorted(DEFAULT_KNOWLEDGE_DIR.rglob("*.md"))
         self.assertGreaterEqual(
             len(md_files),
-            38,
-            "Expected atlas + template + all 7 domain folders",
+            48,
+            "Expected atlas + template + 7 domain indexes + 10 foundations + 28 deep monographs",
         )
 
         parsed_docs = [parse_markdown_file(p, DEFAULT_KNOWLEDGE_DIR) for p in md_files]
@@ -139,9 +139,9 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             store = SQLiteIndexStore(cfg)
             stats = store.index_directory(full=True)
 
-            self.assertEqual(stats.total_docs, 37)
+            self.assertEqual(stats.total_docs, 47)
             self.assertEqual(stats.skipped_non_index, 1)
-            self.assertGreaterEqual(stats.total_chunks, 420)
+            self.assertGreaterEqual(stats.total_chunks, 500)
 
             # Verify zero garbage/HR/orphan-heading chunks and accurate file line numbers
             with store.connect() as conn:
@@ -427,6 +427,24 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("EVM Storage Slot 重入漏洞 Reentrancy delegatecall EIP-1559", "cw3-03-blockchain-zk-rollups"),
                 ("Optimistic Rollup 二分防欺诈 ZK-SNARK KZG ZK-STARK FRI 零知识证明", "cw3-03-blockchain-zk-rollups"),
                 ("数据可用性 DA 扣留 2D 纠删码 DAS EIP-4844 Blobs ERC-4337 跨链桥", "cw3-03-blockchain-zk-rollups"),
+                # Systematic foundational monographs across all 7 domains (00a/00b)
+                ("为什么最小化交叉熵等价于最小化 KL 散度与最大似然估计 MLE", "ai-00a-ml-math-optimization-foundations"),
+                ("反向传播 自动微分 链式法则 Momentum Adam 偏差方差权衡", "ai-00a-ml-math-optimization-foundations"),
+                ("BPE 字节对编码 困惑度 Perplexity Top-p 核采样", "ai-00b-neural-transformer-foundations"),
+                ("缩放点积自注意力 为什么除以根号 dk 因果掩码 残差连接", "ai-00b-neural-transformer-foundations"),
+                ("IEEE 754 浮点数 补码 大小端 缓存行 局部性原理", "sys-00a-computer-arch-os-foundations"),
+                ("死锁四个必要条件 互斥锁 自旋锁 竞态条件 进程线程协程 inode", "sys-00a-computer-arch-os-foundations"),
+                ("词法分析 抽象语法树 AST 静态链接 动态链接 引用计数 垃圾回收 GC", "sys-00b-compilers-db-foundations"),
+                ("B-Tree 复合索引 最左前缀原则 ACID 四种隔离级别 幻读 OLTP OLAP", "sys-00b-compilers-db-foundations"),
+                ("CIDR 子网划分 最长前缀匹配 ARP MAC 地址 MTU", "net-00a-networking-tcpip-http-foundations"),
+                ("为什么 TCP 建连需要三次握手 断连四次挥手 滑动窗口 SSE WebSocket", "net-00a-networking-tcpip-http-foundations"),
+                ("CIA 三元组 AAA 认证授权审计 编码哈希加密区别 混合加密 数字签名 X.509", "sec-00a-security-crypto-web-foundations"),
+                ("部分故障 超时二义性 Lamport 逻辑时钟 向量时钟 一致性哈希 两阶段提交 2PC", "dist-00a-distributed-blockchain-foundations"),
+                ("哈希指针链 默克尔树 Merkle Proof 内存池 确定性智能合约", "dist-00a-distributed-blockchain-foundations"),
+                ("复式记账 T型账户 偿付能力与流动性 资金时间价值 收益率曲线 债券久期", "fin-00a-accounting-money-markets-foundations"),
+                ("限价单 市价单 买卖价差 恒定乘积做市商 x*y=k 滑点", "fin-00a-accounting-money-markets-foundations"),
+                ("功率三角形 功率因数 三相交流电 高压输电降损 变压器 容量因子", "eng-00a-electricity-power-foundations"),
+                ("MOSFET CMOS 摩尔定律 登纳德缩放失效 晶圆良率 商业秘密 转换成本", "eng-00b-semiconductor-tech-econ-foundations"),
             ]
             for query, expected_doc_id in cases:
                 hits = retriever.search(query, top_k=3)
@@ -490,12 +508,13 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 )
                 self.assertNotIn("上下游逻辑链", top_hit.heading)
 
-            # Verify zero short intro stubs (<300 chars) inside Systems & Compilers / Finance / Energy monographs
+            # Verify zero short intro stubs (<300 chars) inside foundational (00a/00b) and key deep monographs
             for r in rows:
                 if (
-                    r["rel_path"].startswith(("02-systems-compilers/01-", "02-systems-compilers/02-", "02-systems-compilers/03-", "06-finance-markets/01-", "07-energy-industry/02-"))
-                    and not r["rel_path"].endswith("-index.md")
-                ):
+                    "/00a-" in r["rel_path"]
+                    or "/00b-" in r["rel_path"]
+                    or r["rel_path"].startswith(("02-systems-compilers/01-", "02-systems-compilers/02-", "02-systems-compilers/03-", "06-finance-markets/01-", "07-energy-industry/02-"))
+                ) and not r["rel_path"].endswith("-index.md"):
                     self.assertGreaterEqual(
                         len(r["content"].strip()),
                         300,
@@ -816,8 +835,37 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                     "cw3-01-llm-quantization",
                     "cw3-02-distillation-moe-frontiers",
                     "cw3-03-blockchain-zk-rollups",
+                    "ai-00a-ml-math-optimization-foundations",
+                    "ai-00b-neural-transformer-foundations",
+                    "sys-00a-computer-arch-os-foundations",
+                    "sys-00b-compilers-db-foundations",
+                    "net-00a-networking-tcpip-http-foundations",
+                    "sec-00a-security-crypto-web-foundations",
+                    "dist-00a-distributed-blockchain-foundations",
+                    "fin-00a-accounting-money-markets-foundations",
+                    "eng-00a-electricity-power-foundations",
+                    "eng-00b-semiconductor-tech-econ-foundations",
                 }.issubset(roadmap_rel)
             )
+            # Verify Foundation -> Deep Dive DAG prerequisites across all 7 domains
+            for deep_id, expected_found_id in (
+                ("ai-01-higher-matrices", "ai-00a-ml-math-optimization-foundations"),
+                ("ai-02-multilayer-geometry", "ai-00b-neural-transformer-foundations"),
+                ("sys-01-os-vm-and-high-perf-io", "sys-00a-computer-arch-os-foundations"),
+                ("found-01-compilers-llvm-memory-models", "sys-00b-compilers-db-foundations"),
+                ("net-04-postgres-supabase-internals", "sys-00b-compilers-db-foundations"),
+                ("net-01-tcp-udp-congestion-quic", "net-00a-networking-tcpip-http-foundations"),
+                ("sec-01-trust-boundary-zero-trust", "sec-00a-security-crypto-web-foundations"),
+                ("soc-02-consensus-and-mechanism-design", "dist-00a-distributed-blockchain-foundations"),
+                ("soc-01-money-and-global-clearing", "fin-00a-accounting-money-markets-foundations"),
+                ("found-03-market-microstructure-amm", "fin-00a-accounting-money-markets-foundations"),
+                ("found-02-power-grids-electricity-markets", "eng-00a-electricity-power-foundations"),
+                ("soc-03-tech-standards-and-chip-supply-chain", "eng-00b-semiconductor-tech-econ-foundations"),
+            ):
+                chain = retriever.get_logic_chain(deep_id)
+                self.assertIsNotNone(chain)
+                up = {item["doc_id"] for item in chain["upstream_prerequisites"]}
+                self.assertIn(expected_found_id, up, f"{deep_id} missing foundational prerequisite {expected_found_id}")
             for idx_id in all_topic_indices:
                 idx_rel = {item["doc_id"] for item in retriever.get_logic_chain(idx_id)["related"]}
                 expected_peers = set(all_topic_indices) - {idx_id}
