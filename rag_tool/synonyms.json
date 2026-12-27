@@ -146,6 +146,12 @@
     ["tenant isolation", "租户隔离", "跨租户", "entitlement", "内购验单", "iap", "keychain", "keystore", "deep link"],
     ["contextisolation", "nodeintegration", "electron ipc", "tauri", "content script", "activetab", "路径穿越", "path traversal", "zip slip"],
     ["pii", "个人敏感信息", "数据最小化", "data minimization", "日志脱敏", "log redaction", "gdpr", "pipl", "crypto-shredding", "加密粉碎"],
-    ["zero data retention", "zdr", "费用熔断", "spending cap", "rpo", "rto", "恢复演练", "上线核查"]
+    ["zero data retention", "zdr", "费用熔断", "spending cap", "rpo", "rto", "恢复演练", "上线核查"],
+    ["abliteration", "正交投影消融", "方向消融", "refusal direction", "拒答方向", "over-refusal", "过度拒答", "activation steering", "llama guard"],
+    ["sqlite", "sqlite_busy", "begin immediate", "begin deferred", "without rowid", "fts5", "litestream", "duckdb", "rocksdb", "lmdb"],
+    ["borrow checker", "借用检查", "所有权", "algebraic data types", "代数数据类型", "gil", "全局解释器锁", "goroutines", "actor模型", "ffi", "wasm"],
+    ["dockerfile", "buildkit", "multi-stage", "多阶段构建", "distroless", "musl", "glibc", "pid 1", "sigterm", "docker compose", "podman"],
+    ["magic bytes", "文件魔数", "utf-8", "bom", "crlf", "乱码", "mojibake", "jsonl", "toml", "csv公式注入"],
+    ["protobuf", "msgpack", "flatbuffers", "parquet", "apache arrow", "safetensors", "gguf", "pickle", "zstd", "lz4", "exif"]
   ]
 }
