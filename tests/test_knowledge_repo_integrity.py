@@ -79,8 +79,8 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
         md_files = sorted(DEFAULT_KNOWLEDGE_DIR.rglob("*.md"))
         self.assertGreaterEqual(
             len(md_files),
-            54,
-            "Expected atlas + template + 8 domain indexes + 11 foundations + 32 deep monographs",
+            59,
+            "Expected atlas + template + 8 domain indexes + 11 foundations + 37 deep monographs",
         )
 
         parsed_docs = [parse_markdown_file(p, DEFAULT_KNOWLEDGE_DIR) for p in md_files]
@@ -139,9 +139,9 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             store = SQLiteIndexStore(cfg)
             stats = store.index_directory(full=True)
 
-            self.assertEqual(stats.total_docs, 53)
+            self.assertEqual(stats.total_docs, 58)
             self.assertEqual(stats.skipped_non_index, 1)
-            self.assertGreaterEqual(stats.total_chunks, 560)
+            self.assertGreaterEqual(stats.total_chunks, 610)
 
             # Verify zero garbage/HR/orphan-heading chunks and accurate file line numbers
             with store.connect() as conn:
@@ -456,6 +456,15 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("浏览器扩展 Content Script activeTab CLI 路径穿越 Path Traversal Zip Slip AI 工具调用人工确认", "swe-03-app-archetypes-boundaries"),
                 ("PII 个人敏感信息分级 日志脱敏 GDPR PIPL 账号彻底删除 加密粉碎 Crypto-Shredding", "swe-04-privacy-compliance-production"),
                 ("外部大模型 API 隐私 Zero Data Retention 云费用爆炸硬上限 RPO RTO 恢复演练 上线核查清单", "swe-04-privacy-compliance-production"),
+                # 5 new domain-placed monographs (AI refusal geometry, SQLite, Programming Languages, Docker, File Formats)
+                ("开源模型过度拒答 Over-Refusal 残差流拒答方向 Abliteration 正交投影消融 Llama Guard", "ai-08-refusal-geometry-steering"),
+                ("SQLite WAL 模式 SQLITE_BUSY BEGIN DEFERRED 读升写死锁 BEGIN IMMEDIATE foreign_keys STRICT 表", "sys-06-sqlite-embedded-databases"),
+                ("FTS5 Litestream DuckDB RocksDB LMDB 嵌入式数据库选型", "sys-06-sqlite-embedded-databases"),
+                ("编程语言 类型系统 代数数据类型 Rust 借用检查 Python GIL Node.js 事件循环 Go Goroutines", "sys-07-programming-languages-landscape"),
+                ("Dockerfile 多阶段构建 BuildKit secret Alpine musl vs glibc PID 1 SIGTERM 优雅停机", "swe-05-docker-deployment-engineering"),
+                ("Docker Compose healthcheck service_healthy Named Volume UID 权限 Podman Kubernetes 选型", "swe-05-docker-deployment-engineering"),
+                ("文件魔数 Magic Bytes UTF-8 BOM CRLF 乱码 JSON 64位整数精度 YAML safe_load CSV 公式注入", "swe-06-file-formats-and-serialization"),
+                ("Protobuf Parquet Arrow Pickle 执行风险 Safetensors GGUF tar ZIP zstd JPEG EXIF SVG PDF", "swe-06-file-formats-and-serialization"),
             ]
             for query, expected_doc_id in cases:
                 hits = retriever.search(query, top_k=3)
@@ -524,7 +533,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 if (
                     "/00a-" in r["rel_path"]
                     or "/00b-" in r["rel_path"]
-                    or r["rel_path"].startswith(("08-software-engineering/0", "02-systems-compilers/01-", "02-systems-compilers/02-", "02-systems-compilers/03-", "06-finance-markets/01-", "07-energy-industry/02-"))
+                    or r["rel_path"].startswith(("01-ai-llm/08-", "02-systems-compilers/01-", "02-systems-compilers/02-", "02-systems-compilers/03-", "02-systems-compilers/06-", "02-systems-compilers/07-", "06-finance-markets/01-", "07-energy-industry/02-", "08-software-engineering/0"))
                 ) and not r["rel_path"].endswith("-index.md"):
                     self.assertGreaterEqual(
                         len(r["content"].strip()),
@@ -868,15 +877,23 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                     "swe-02-backend-api-reliability",
                     "swe-03-app-archetypes-boundaries",
                     "swe-04-privacy-compliance-production",
+                    "swe-05-docker-deployment-engineering",
+                    "swe-06-file-formats-and-serialization",
+                    "ai-08-refusal-geometry-steering",
+                    "sys-06-sqlite-embedded-databases",
+                    "sys-07-programming-languages-landscape",
                 }.issubset(roadmap_rel)
             )
             # Verify Foundation -> Deep Dive DAG prerequisites across all 8 domains
             for deep_id, expected_found_id in (
                 ("ai-01-higher-matrices", "ai-00a-ml-math-optimization-foundations"),
                 ("ai-02-multilayer-geometry", "ai-00b-neural-transformer-foundations"),
+                ("ai-08-refusal-geometry-steering", "ai-02-multilayer-geometry"),
                 ("sys-01-os-vm-and-high-perf-io", "sys-00a-computer-arch-os-foundations"),
                 ("found-01-compilers-llvm-memory-models", "sys-00b-compilers-db-foundations"),
                 ("net-04-postgres-supabase-internals", "sys-00b-compilers-db-foundations"),
+                ("sys-06-sqlite-embedded-databases", "sys-00b-compilers-db-foundations"),
+                ("sys-07-programming-languages-landscape", "sys-00b-compilers-db-foundations"),
                 ("net-01-tcp-udp-congestion-quic", "net-00a-networking-tcpip-http-foundations"),
                 ("sec-01-trust-boundary-zero-trust", "sec-00a-security-crypto-web-foundations"),
                 ("soc-02-consensus-and-mechanism-design", "dist-00a-distributed-blockchain-foundations"),
@@ -888,6 +905,8 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("swe-02-backend-api-reliability", "swe-00a-software-stack-foundations"),
                 ("swe-03-app-archetypes-boundaries", "swe-01-frontend-client-boundaries"),
                 ("swe-04-privacy-compliance-production", "swe-03-app-archetypes-boundaries"),
+                ("swe-05-docker-deployment-engineering", "sys-02-containers-virtualization-and-ebpf"),
+                ("swe-06-file-formats-and-serialization", "sys-00a-computer-arch-os-foundations"),
             ):
                 chain = retriever.get_logic_chain(deep_id)
                 self.assertIsNotNone(chain)
