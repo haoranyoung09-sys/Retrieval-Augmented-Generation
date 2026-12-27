@@ -7,7 +7,7 @@ status: complete
 difficulty: intermediate
 tags: [systems, hardware, os, containers, ebpf, gpu, compilers, llvm, mlir, postgres, supabase, index]
 prerequisites: [atlas-00-radar]
-related: [sys-00a-computer-arch-os-foundations, sys-00b-compilers-db-foundations, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, net-04-postgres-supabase-internals, ai-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index]
+related: [sys-00a-computer-arch-os-foundations, sys-00b-compilers-db-foundations, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, net-04-postgres-supabase-internals, ai-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
 summary: 领域二（计算机系统、硬件、编译与数据库）文档索引：涵盖组成原理/OS 并发与编译/SQL 基础（00a–00b），以及虚拟内存与高性能 IO、容器与 eBPF、GPU 架构、LLVM/MLIR 编译优化与 PostgreSQL/Supabase 存储内核（01–05）。
 ---
 
@@ -59,3 +59,4 @@ flowchart TB
   - [领域五：分布式系统与 Web3](../05-distributed-web3/00-distributed-web3-index.md)
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
+  - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)

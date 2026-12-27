@@ -7,8 +7,8 @@ status: complete
 difficulty: foundational-meta
 tags: [knowledge-atlas, systems-thinking, leaky-abstractions, mental-models, cross-domain]
 prerequisites: []
-related: [atlas-01-roadmap, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index]
-summary: 总结软件、硬件、网络、安全、分布式、金融与能源七大领域的跨层耦合关系，并提供常见工程故障表象与底层根因的快速对照表。
+related: [atlas-01-roadmap, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
+summary: 总结 AI、系统、网络、安全、分布式、金融、能源与软件工程八大领域的跨层耦合关系，并提供常见工程故障表象与底层根因的快速对照表。
 ---
 
 # 跨领域知识总览与常见故障根因对照
@@ -24,7 +24,7 @@ summary: 总结软件、硬件、网络、安全、分布式、金融与能源�
    - 现代 BaaS 实时同步与权限控制本质上是 **数据库存储引擎（WAL + 逻辑复制槽）× 认证授权（JWT Claims + RLS）** 的联动；
    - 跨境服务或内网连接异常往往涉及 **运营商 CGNAT × 内核状态防火墙（conntrack）× DNS 解析链 × TLS SNI 握手** 多层叠加。
 
-## 2. 七大领域跨域依赖总图
+## 2. 八大领域跨域依赖总图
 
 ```mermaid
 flowchart TB
@@ -35,6 +35,7 @@ flowchart TB
     D5["05｜分布式系统与 Web3<br/>部分故障与默克尔树基础 -> FLP-CAP-Raft-BFT / 状态树-EVM-ZK-Rollup"]
     D6["06｜金融清算与市场微观结构<br/>复式记账与利率订单基础 -> 货币派生与全球清算 / CLOB-逆向选择-AMM LVR"]
     D7["07｜能源电力与半导体产业<br/>电学三相与半导体经济基础 -> 50Hz 电网惯量与电力市场 / 标准专利与芯片供应链"]
+    D8["08｜软件架构、前后端工程与上线边界<br/>全栈交付基础 -> 前端边界 / 后端可靠性 / 六类软件权限安全 / 隐私合规与上线核查"]
 
     D2 -.->|"GPU 存储金字塔 / 编译优化 / OS 分页支撑推理与训练"| D1
     D3 -.->|"合规语料采集与 SSE 流式传输"| D1
@@ -46,6 +47,9 @@ flowchart TB
     D4 -.->|"签名与零知识证明支撑链上安全"| D5
     D5 -.->|"MEV/PBS 与链上结算衔接金融交易"| D6
     D7 -.->|"电力并网墙与 CoWoS/HBM 产能决定算力上限"| D2
+    D4 -.->|"鉴权加密与威胁模型落地到各类型软件边界"| D8
+    D2 -.->|"数据库事务与容器沙箱支撑后端可靠性与隔离"| D8
+    D3 -.->|"HTTP 缓存、SSE 与反向代理支撑前后端交付"| D8
 ```
 
 ## 3. 常见工程问题与底层根因对照表
@@ -80,3 +84,4 @@ flowchart TB
 - **领域 5（分布式系统与 Web3）**：[索引](../05-distributed-web3/00-distributed-web3-index.md) (`cw3-00-index`)
 - **领域 6（金融清算与市场微观结构）**：[索引](../06-finance-markets/00-finance-markets-index.md) (`soc-00-index`)
 - **领域 7（能源电力与半导体产业）**：[索引](../07-energy-industry/00-energy-industry-index.md) (`found-00-index`)
+- **领域 8（软件架构、前后端工程与上线边界）**：[索引](../08-software-engineering/00-software-engineering-index.md) (`swe-00-index`)

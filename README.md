@@ -4,13 +4,13 @@
 
 ## 1. 仓库特性
 
-- **7 个独立领域分区**：共包含 **47 篇可检索文档**（10 篇基础篇 + 28 篇进阶篇 + 7 篇领域索引 + 2 篇全局索引），每篇文档带 YAML Frontmatter（`id` / `domain` / `tags` / `prerequisites` / `related`）与 Mermaid 结构图，形成可追溯的前置依赖图谱。
+- **8 个独立领域分区**：共包含 **53 篇可检索文档**（11 篇基础篇 + 32 篇进阶篇 + 8 篇领域索引 + 2 篇全局索引），每篇文档带 YAML Frontmatter（`id` / `domain` / `tags` / `prerequisites` / `related`）与 Mermaid 结构图，形成可追溯的前置依赖图谱。
 - **本地混合检索**：默认使用纯 Python 3 标准库实现 BM25+、字符 N-gram TF-IDF 与 RRF 融合检索，支持 SHA-256 增量 SQLite 索引、中英双语同义词桥接、行号溯源及 LLM 上下文导出。
 - **可选稠密向量融合**：通过 `rag_tool/embeddings.py` 可选接入本地 Ollama 或 OpenAI 兼容 / Gemini Embedding 接口，开启三路 RRF 混合检索。
 
 ```mermaid
 flowchart LR
-    MD["knowledge/ 7 大领域文档<br/>基础篇 00a-00b -> 进阶篇 01-07"] --> IDX["rag.py index<br/>结构分块 + SHA-256 增量 SQLite 索引"]
+    MD["knowledge/ 8 大领域文档<br/>基础篇 00a-00b -> 进阶篇 01-07"] --> IDX["rag.py index<br/>结构分块 + SHA-256 增量 SQLite 索引"]
     IDX --> RET["rag.py query / export / chain<br/>BM25+ / N-gram TF-IDF / RRF 融合<br/>中英同义词桥接 + 依赖链追溯"]
     RET --> HUMAN["本地离线阅读<br/>返回源文件行号与前置依赖"]
     RET --> LLM["导出带溯源标注的上下文包<br/>供本地或云端 LLM 使用"]
@@ -33,6 +33,7 @@ flowchart LR
 | **05** | `knowledge/05-distributed-web3/` | `distributed-web3` | 1 + 2 = 3 | 分布式故障/时钟/复制分片与哈希账本基础、共识算法/BFT/机制设计、区块链状态树/EVM/零知识证明/模块化 Rollup |
 | **06** | `knowledge/06-finance-markets/` | `finance-markets` | 1 + 2 = 3 | 复式记账/货币分层/利率债券与订单基础、现代货币创造与全球清算、金融市场微观结构（CLOB/做市商/冲击成本/AMM LVR） |
 | **07** | `knowledge/07-energy-industry/` | `energy-industry` | 2 + 2 = 4 | 电路与三相交流基础、半导体器件与平台经济基础、交流电网惯量/电力市场/AI 电力约束、技术标准/开源协议与半导体供应链 |
+| **08** | `knowledge/08-software-engineering/` | `software-engineering` | 1 + 4 = 5 | 全栈交付与环境隔离基础、前端渲染与客户端信任边界、后端 API 与并发可靠性、六类软件权限与安全防护、隐私合规与上线核查 |
 
 ### 文档直达
 
@@ -43,6 +44,7 @@ flowchart LR
 - **05｜分布式系统与 Web3**：[索引](knowledge/05-distributed-web3/00-distributed-web3-index.md) · [00a 分布式与区块链基础](knowledge/05-distributed-web3/00a-distributed-systems-and-blockchain-foundations.md) · [01 共识算法与机制设计](knowledge/05-distributed-web3/01-distributed-consensus-and-mechanism-design.md) · [02 区块链/ZK/Rollup](knowledge/05-distributed-web3/02-blockchain-internals-zk-and-modular-rollups.md)
 - **06｜金融清算与市场微观结构**：[索引](knowledge/06-finance-markets/00-finance-markets-index.md) · [00a 会计、货币与市场基础](knowledge/06-finance-markets/00a-accounting-money-and-financial-markets-foundations.md) · [01 货币创造与全球清算](knowledge/06-finance-markets/01-modern-money-and-global-clearing.md) · [02 市场微观结构与 AMM](knowledge/06-finance-markets/02-financial-market-microstructure-and-amm.md)
 - **07｜能源电力与半导体产业**：[索引](knowledge/07-energy-industry/00-energy-industry-index.md) · [00a 电学与电力系统基础](knowledge/07-energy-industry/00a-electricity-and-power-systems-foundations.md) · [00b 半导体物理与产业经济](knowledge/07-energy-industry/00b-semiconductor-physics-and-tech-economics-foundations.md) · [01 交流电网与电力市场](knowledge/07-energy-industry/01-power-grids-inertia-and-electricity-markets.md) · [02 技术标准与半导体供应链](knowledge/07-energy-industry/02-tech-standards-and-chip-supply-chain.md)
+- **08｜软件架构、前后端工程与上线边界**：[索引](knowledge/08-software-engineering/00-software-engineering-index.md) · [00a 全栈交付基础](knowledge/08-software-engineering/00a-software-engineering-and-web-stack-foundations.md) · [01 前端与客户端边界](knowledge/08-software-engineering/01-frontend-architecture-and-client-boundaries.md) · [02 后端 API 与可靠性](knowledge/08-software-engineering/02-backend-api-data-flow-and-reliability.md) · [03 各类型软件权限与安全](knowledge/08-software-engineering/03-app-archetypes-permissions-and-boundaries.md) · [04 数据隐私与上线核查](knowledge/08-software-engineering/04-privacy-compliance-and-production-readiness.md)
 
 ---
 
@@ -58,7 +60,7 @@ python rag.py query "为什么 TCP 建连需要三次握手而不是两次"
 python rag.py query "为什么市场利率上升存量债券价格会下跌"
 python rag.py query "为什么高压输电可以大幅降低线路发热损耗"
 
-# 3. 按领域编号（--stage 1..7）与域名（--domain）过滤
+# 3. 按领域编号（--stage 1..8）与域名（--domain）过滤
 python rag.py query "QuaRot 旋转量化" --stage 1 --domain ai-llm
 python rag.py query "IEEE 754 浮点数 补码" --stage 2 --domain systems-compilers
 python rag.py query "CIDR 最长前缀匹配 ARP" --stage 3 --domain network-data
@@ -66,6 +68,7 @@ python rag.py query "CIA 三元组 数字签名 HMAC" --stage 4 --domain securit
 python rag.py query "Lamport 逻辑时钟 一致性哈希 默克尔树" --stage 5 --domain distributed-web3
 python rag.py query "复式记账 偿付能力 流动性 收益率曲线" --stage 6 --domain finance-markets
 python rag.py query "功率因数 三相交流电 MOSFET 登纳德缩放" --stage 7 --domain energy-industry
+python rag.py query "Electron IPC 沙箱 PII 日志脱敏 Presigned URL" --stage 8 --domain software-engineering
 
 # 4. 导出上下文包与依赖链查询
 python rag.py export "为什么单并发大模型生成很慢，以及如何加速" -k 4
@@ -96,7 +99,8 @@ python rag.py query "为什么编译器会把我的安全检查代码删掉" --d
 │   ├── 04-security-trust/       # 领域 4：信息安全、密码学与 Bot 防护（1 基础 + 6 进阶）
 │   ├── 05-distributed-web3/     # 领域 5：分布式共识与区块链 Web3（1 基础 + 2 进阶）
 │   ├── 06-finance-markets/      # 领域 6：货币清算与市场微观结构（1 基础 + 2 进阶）
-│   └── 07-energy-industry/      # 领域 7：能源电力与半导体产业（2 基础 + 2 进阶）
+│   ├── 07-energy-industry/      # 领域 7：能源电力与半导体产业（2 基础 + 2 进阶）
+│   └── 08-software-engineering/ # 领域 8：前后端工程、软件形态边界与隐私合规（1 基础 + 4 进阶）
 ├── scripts/
 │   └── polite_crawler_template.py
 ├── rag_tool/                    # 纯 Python 标准库混合检索引擎

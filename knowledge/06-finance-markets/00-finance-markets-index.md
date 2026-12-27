@@ -7,7 +7,7 @@ status: complete
 difficulty: advanced
 tags: [finance, money, banking, clearing, swift, clob, market-microstructure, amm, lvr, index]
 prerequisites: [atlas-00-radar]
-related: [fin-00a-accounting-money-markets-foundations, soc-01-money-and-global-clearing, found-03-market-microstructure-amm, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, found-00-index]
+related: [fin-00a-accounting-money-markets-foundations, soc-01-money-and-global-clearing, found-03-market-microstructure-amm, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, found-00-index, swe-00-index]
 summary: 领域六（金融清算与市场微观结构）文档索引：涵盖复式记账、货币分层与金融工具基础（00a），以及现代货币创造与全球清算（01）和限价订单簿/做市商/AMM LVR 微观结构（02）。
 ---
 
@@ -42,3 +42,4 @@ flowchart LR
   - [领域四：信息安全与密码学](../04-security-trust/00-security-trust-index.md)
   - [领域五：分布式系统与 Web3](../05-distributed-web3/00-distributed-web3-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
+  - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)

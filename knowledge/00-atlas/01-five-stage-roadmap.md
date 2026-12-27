@@ -7,13 +7,13 @@ status: complete
 difficulty: foundational-meta
 tags: [roadmap, curriculum, taxonomy, foundations, ai-llm, systems, compilers, networking, security, distributed, web3, finance, energy]
 prerequisites: [atlas-00-radar]
-related: [ai-00-index, ai-00a-ml-math-optimization-foundations, ai-00b-neural-transformer-foundations, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, cw3-01-llm-quantization, cw3-02-distillation-moe-frontiers, sys-00-index, sys-00a-computer-arch-os-foundations, sys-00b-compilers-db-foundations, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, net-04-postgres-supabase-internals, net-00-index, net-00a-networking-tcpip-http-foundations, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, web-01-compliant-crawling-rag-ingestion, sec-00-index, sec-00a-security-crypto-web-foundations, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, web-02-bot-defense-attestation, cw3-00-index, dist-00a-distributed-blockchain-foundations, soc-02-consensus-and-mechanism-design, cw3-03-blockchain-zk-rollups, soc-00-index, fin-00a-accounting-money-markets-foundations, soc-01-money-and-global-clearing, found-03-market-microstructure-amm, found-00-index, eng-00a-electricity-power-foundations, eng-00b-semiconductor-tech-econ-foundations, found-02-power-grids-electricity-markets, soc-03-tech-standards-and-chip-supply-chain]
-summary: 本知识库按 7 个领域目录组织，汇总全部 47 篇可检索文档（10 篇基础篇、28 篇进阶篇、7 篇领域索引、2 篇全局索引）的归属结构与扩充方式。
+related: [ai-00-index, ai-00a-ml-math-optimization-foundations, ai-00b-neural-transformer-foundations, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, cw3-01-llm-quantization, cw3-02-distillation-moe-frontiers, sys-00-index, sys-00a-computer-arch-os-foundations, sys-00b-compilers-db-foundations, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, net-04-postgres-supabase-internals, net-00-index, net-00a-networking-tcpip-http-foundations, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, web-01-compliant-crawling-rag-ingestion, sec-00-index, sec-00a-security-crypto-web-foundations, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, web-02-bot-defense-attestation, cw3-00-index, dist-00a-distributed-blockchain-foundations, soc-02-consensus-and-mechanism-design, cw3-03-blockchain-zk-rollups, soc-00-index, fin-00a-accounting-money-markets-foundations, soc-01-money-and-global-clearing, found-03-market-microstructure-amm, found-00-index, eng-00a-electricity-power-foundations, eng-00b-semiconductor-tech-econ-foundations, found-02-power-grids-electricity-markets, soc-03-tech-standards-and-chip-supply-chain, swe-00-index, swe-00a-software-stack-foundations, swe-01-frontend-client-boundaries, swe-02-backend-api-reliability, swe-03-app-archetypes-boundaries, swe-04-privacy-compliance-production]
+summary: 本知识库按 8 个领域目录组织，汇总全部 53 篇可检索文档（11 篇基础篇、32 篇进阶篇、8 篇领域索引、2 篇全局索引）的归属结构与扩充方式。
 ---
 
 # 知识库目录结构与全量文档索引
 
-本知识库按 7 个独立领域目录组织，每个领域由 `00-*-index.md`（领域索引）、`00a/00b`（基础篇）与 `01–07`（进阶篇）组成，通过 Frontmatter 的 `prerequisites` 与 `related` 维护文档间依赖关系。
+本知识库按 8 个独立领域目录组织，每个领域由 `00-*-index.md`（领域索引）、`00a/00b`（基础篇）与 `01–07`（进阶篇）组成，通过 Frontmatter 的 `prerequisites` 与 `related` 维护文档间依赖关系。
 
 ## 1. 领域分区总览
 
@@ -26,6 +26,7 @@ flowchart LR
     D5["05-distributed-web3<br/>分布式与 Web3（1 基础 + 2 进阶）"]
     D6["06-finance-markets<br/>金融清算与市场微观结构（1 基础 + 2 进阶）"]
     D7["07-energy-industry<br/>能源电力与半导体产业（2 基础 + 2 进阶）"]
+    D8["08-software-engineering<br/>前后端工程与上线边界（1 基础 + 4 进阶）"]
 
     D2 --> D1
     D3 --> D1
@@ -33,6 +34,8 @@ flowchart LR
     D2 --> D5
     D5 --> D6
     D7 --> D2
+    D4 --> D8
+    D2 --> D8
 ```
 
 | 编号 | 目录 | `domain` | 基础 + 进阶 | 覆盖内容 |
@@ -44,6 +47,7 @@ flowchart LR
 | **5** | `knowledge/05-distributed-web3/` | `distributed-web3` | 1 + 2 = 3 | 分布式故障/时钟/复制分片与哈希账本基础；共识/BFT/机制设计、区块链状态树/EVM/ZK/Rollup |
 | **6** | `knowledge/06-finance-markets/` | `finance-markets` | 1 + 2 = 3 | 复式记账/资金时间价值/金融工具基础；现代货币创造与全球清算、CLOB/做市商逆向选择与 AMM LVR |
 | **7** | `knowledge/07-energy-industry/` | `energy-industry` | 2 + 2 = 4 | 电学三相交流与半导体物理/平台经济基础；50Hz 电网惯量/LMP/AI 电力约束、技术标准与全球半导体供应链 |
+| **8** | `knowledge/08-software-engineering/` | `software-engineering` | 1 + 4 = 5 | 全栈交付与环境隔离基础；前端渲染与客户端边界、后端 API 与并发可靠性、六类软件权限与安全防护、隐私合规与上线核查 |
 
 ---
 
@@ -109,10 +113,18 @@ flowchart LR
 - [01｜现代交流电网物理、同步惯量、节点电力市场与 AI 算力电力墙](../07-energy-industry/01-power-grids-inertia-and-electricity-markets.md) (`found-02-power-grids-electricity-markets`)
 - [02｜现代科技生态隐性权力结构与全球半导体算力供应链](../07-energy-industry/02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`)
 
+### 08｜软件架构、前后端工程与上线边界（`08-software-engineering/`）
+- [领域索引](../08-software-engineering/00-software-engineering-index.md) (`swe-00-index`)
+- [00a｜软件工程与全栈开发基础](../08-software-engineering/00a-software-engineering-and-web-stack-foundations.md) (`swe-00a-software-stack-foundations`)
+- [01｜前端工程与客户端边界](../08-software-engineering/01-frontend-architecture-and-client-boundaries.md) (`swe-01-frontend-client-boundaries`)
+- [02｜后端架构、API 边界与生产可靠性工程](../08-software-engineering/02-backend-api-data-flow-and-reliability.md) (`swe-02-backend-api-reliability`)
+- [03｜各类型软件的边界、权限与安全防护](../08-software-engineering/03-app-archetypes-permissions-and-boundaries.md) (`swe-03-app-archetypes-boundaries`)
+- [04｜数据隐私保护、合规工程与上线前检查体系](../08-software-engineering/04-privacy-compliance-and-production-readiness.md) (`swe-04-privacy-compliance-production`)
+
 ---
 
 ## 3. 新增文档流程
 
-1. 将 [TEMPLATE.md](../TEMPLATE.md) 复制到目标领域目录，或新建 `knowledge/08-<domain>/`。
+1. 将 [TEMPLATE.md](../TEMPLATE.md) 复制到目标领域目录，或新建 `knowledge/09-<domain>/`。
 2. 填写唯一 `id`、对应的 `stage`、`domain`、`tags`、`prerequisites` 与 `related`（移除 `index: false`）。
 3. 如有新增核心双语术语，补充到 `rag_tool/synonyms.json`，运行 `python rag.py index` 完成增量索引。

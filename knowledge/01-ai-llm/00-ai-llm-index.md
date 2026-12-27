@@ -7,7 +7,7 @@ status: complete
 difficulty: intermediate
 tags: [ai, llm, index, roadmap, transformer, rag, quantization, distillation, moe]
 prerequisites: [atlas-00-radar]
-related: [ai-00a-ml-math-optimization-foundations, ai-00b-neural-transformer-foundations, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, cw3-01-llm-quantization, cw3-02-distillation-moe-frontiers, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index]
+related: [ai-00a-ml-math-optimization-foundations, ai-00b-neural-transformer-foundations, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, cw3-01-llm-quantization, cw3-02-distillation-moe-frontiers, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
 summary: 领域一（AI 与大模型）文档索引：涵盖机器学习数学与标准 Transformer 基础（00a–00b），以及高阶矩阵、表示几何、长上下文注意力、训练推理系统、RAG 与量化/蒸馏/MoE 压缩（01–07）。
 ---
 
@@ -54,3 +54,4 @@ flowchart LR
   - [领域五：分布式系统与 Web3](../05-distributed-web3/00-distributed-web3-index.md)
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
+  - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)

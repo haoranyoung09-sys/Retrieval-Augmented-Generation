@@ -7,7 +7,7 @@ status: complete
 difficulty: intermediate
 tags: [network, tcp, quic, bgp, dns, nat, wireguard, vps, reverse-proxy, crawling, rag-ingestion, index]
 prerequisites: [atlas-00-radar]
-related: [net-00a-networking-tcpip-http-foundations, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, web-01-compliant-crawling-rag-ingestion, ai-00-index, sys-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index]
+related: [net-00a-networking-tcpip-http-foundations, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, web-01-compliant-crawling-rag-ingestion, ai-00-index, sys-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
 summary: 领域三（网络协议与 Web 数据工程）文档索引：涵盖 TCP/IP 与 HTTP 基础（00a），以及传输层拥塞与 QUIC、公网路由 BGP/DNS/NAT、VPS 网络栈与反向代理及合规 Web 采集入库（01–04）。
 ---
 
@@ -47,3 +47,4 @@ flowchart LR
   - [领域五：分布式系统与 Web3](../05-distributed-web3/00-distributed-web3-index.md)
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
+  - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)

@@ -7,7 +7,7 @@ status: complete
 difficulty: intermediate
 tags: [security, zero-trust, crypto, pki, tls, oauth, jwt, passkeys, defense, ir, bot-defense, index]
 prerequisites: [atlas-00-radar]
-related: [sec-00a-security-crypto-web-foundations, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, web-02-bot-defense-attestation, ai-00-index, sys-00-index, net-00-index, cw3-00-index, soc-00-index, found-00-index]
+related: [sec-00a-security-crypto-web-foundations, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, web-02-bot-defense-attestation, ai-00-index, sys-00-index, net-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
 summary: 领域四（信息安全与密码学）文档索引：从防御与机理视角涵盖 CIA/密码学原语/Web 会话基础（00a），以及零信任、AEAD 与 TLS、身份认证授权、系统漏洞纵深防护、检测响应与 Web Bot 防护（01–06）。
 ---
 
@@ -50,3 +50,4 @@ flowchart LR
   - [领域五：分布式系统与 Web3](../05-distributed-web3/00-distributed-web3-index.md)
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
+  - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)

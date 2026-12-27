@@ -7,7 +7,7 @@ status: complete
 difficulty: advanced
 tags: [energy, power-grid, lmp, inertia, semiconductor, asml, euv, cowos, tech-standards, cuda, index]
 prerequisites: [atlas-00-radar]
-related: [eng-00a-electricity-power-foundations, eng-00b-semiconductor-tech-econ-foundations, found-02-power-grids-electricity-markets, soc-03-tech-standards-and-chip-supply-chain, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index]
+related: [eng-00a-electricity-power-foundations, eng-00b-semiconductor-tech-econ-foundations, found-02-power-grids-electricity-markets, soc-03-tech-standards-and-chip-supply-chain, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, swe-00-index]
 summary: 领域七（能源电力与算力硬件产业）文档索引：涵盖电学三相交流与半导体物理/平台经济基础（00a–00b），以及现代交流电网同步惯量与电力市场（01）、技术标准与算力芯片产业格局（02）。
 ---
 
@@ -43,3 +43,4 @@ flowchart LR
   - [领域四：信息安全与密码学](../04-security-trust/00-security-trust-index.md)
   - [领域五：分布式系统与 Web3](../05-distributed-web3/00-distributed-web3-index.md)
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
+  - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)

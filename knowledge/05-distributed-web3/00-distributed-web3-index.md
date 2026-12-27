@@ -7,7 +7,7 @@ status: complete
 difficulty: advanced
 tags: [distributed-systems, consensus, raft, bft, blockchain, evm, zk, rollups, data-availability, index]
 prerequisites: [atlas-00-radar]
-related: [dist-00a-distributed-blockchain-foundations, soc-02-consensus-and-mechanism-design, cw3-03-blockchain-zk-rollups, ai-00-index, sys-00-index, net-00-index, sec-00-index, soc-00-index, found-00-index]
+related: [dist-00a-distributed-blockchain-foundations, soc-02-consensus-and-mechanism-design, cw3-03-blockchain-zk-rollups, ai-00-index, sys-00-index, net-00-index, sec-00-index, soc-00-index, found-00-index, swe-00-index]
 summary: 领域五（分布式系统与 Web3）文档索引：涵盖部分故障/逻辑时钟/复制分片与哈希账本基础（00a），以及分布式共识/BFT/机制设计（01）和区块链状态树/EVM/零知识证明/模块化 Rollup（02）。
 ---
 
@@ -41,3 +41,4 @@ flowchart LR
   - [领域四：信息安全与密码学](../04-security-trust/00-security-trust-index.md)
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
+  - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)

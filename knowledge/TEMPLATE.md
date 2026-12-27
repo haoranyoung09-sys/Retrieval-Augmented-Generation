@@ -14,7 +14,7 @@ summary: 规定本知识库 Markdown 文档的 Frontmatter 元数据、Mermaid �
 
 # 知识文档编写模板
 
-> **使用说明**：知识库按 7 个领域目录（`01-ai-llm` 至 `07-energy-industry`）组织。新增文档时复制本模板至对应目录，移除 `index: false` 并填写唯一 `id`、`stage`（与领域编号一致）、`domain`、`prerequisites` 与 `related`，运行 `python rag.py index` 即可完成增量索引。
+> **使用说明**：知识库按 8 个领域目录（`01-ai-llm` 至 `08-software-engineering`）组织。新增文档时复制本模板至对应目录，移除 `index: false` 并填写唯一 `id`、`stage`（与领域编号一致）、`domain`、`prerequisites` 与 `related`，运行 `python rag.py index` 即可完成增量索引。
 
 ## 0. 范围与前置依赖
 
