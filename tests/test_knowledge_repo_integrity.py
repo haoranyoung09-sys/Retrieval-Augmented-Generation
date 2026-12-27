@@ -79,8 +79,8 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
         md_files = sorted(DEFAULT_KNOWLEDGE_DIR.rglob("*.md"))
         self.assertGreaterEqual(
             len(md_files),
-            48,
-            "Expected atlas + template + 7 domain indexes + 10 foundations + 28 deep monographs",
+            54,
+            "Expected atlas + template + 8 domain indexes + 11 foundations + 32 deep monographs",
         )
 
         parsed_docs = [parse_markdown_file(p, DEFAULT_KNOWLEDGE_DIR) for p in md_files]
@@ -139,9 +139,9 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             store = SQLiteIndexStore(cfg)
             stats = store.index_directory(full=True)
 
-            self.assertEqual(stats.total_docs, 47)
+            self.assertEqual(stats.total_docs, 53)
             self.assertEqual(stats.skipped_non_index, 1)
-            self.assertGreaterEqual(stats.total_chunks, 500)
+            self.assertGreaterEqual(stats.total_chunks, 560)
 
             # Verify zero garbage/HR/orphan-heading chunks and accurate file line numbers
             with store.connect() as conn:
@@ -445,6 +445,17 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("限价单 市价单 买卖价差 恒定乘积做市商 x*y=k 滑点", "fin-00a-accounting-money-markets-foundations"),
                 ("功率三角形 功率因数 三相交流电 高压输电降损 变压器 容量因子", "eng-00a-electricity-power-foundations"),
                 ("MOSFET CMOS 摩尔定律 登纳德缩放失效 晶圆良率 商业秘密 转换成本", "eng-00b-semiconductor-tech-econ-foundations"),
+                # Domain 8 (Software Engineering: Full-Stack Foundations, Frontend, Backend, App Archetypes, Privacy & Launch Readiness)
+                ("Dev Staging Prod 环境隔离 依赖锁文件 密钥进 Git 怎么办 测试金字塔", "swe-00a-software-stack-foundations"),
+                ("CSR SSR SSG RSC 水合不匹配 Hydration Mismatch 服务端状态串话", "swe-01-frontend-client-boundaries"),
+                ("NEXT_PUBLIC VITE_ 环境变量泄露 DOMPurify 富文本净化 index.html 缓存白屏", "swe-01-frontend-client-boundaries"),
+                ("先查后改 TOCTOU 并发超卖 幂等键 乐观锁 批量赋值 Mass Assignment", "swe-02-backend-api-reliability"),
+                ("Webhook Raw Body HMAC 验签 死信队列 DLQ Presigned URL 预签名上传 Expand-Contract 零停机迁移", "swe-02-backend-api-reliability"),
+                ("多租户 SaaS 租户隔离 移动端 IAP 内购服务端验单 Keychain Keystore Deep Link", "swe-03-app-archetypes-boundaries"),
+                ("Electron contextIsolation nodeIntegration IPC 沙箱 本地 127.0.0.1 服务 Tauri", "swe-03-app-archetypes-boundaries"),
+                ("浏览器扩展 Content Script activeTab CLI 路径穿越 Path Traversal Zip Slip AI 工具调用人工确认", "swe-03-app-archetypes-boundaries"),
+                ("PII 个人敏感信息分级 日志脱敏 GDPR PIPL 账号彻底删除 加密粉碎 Crypto-Shredding", "swe-04-privacy-compliance-production"),
+                ("外部大模型 API 隐私 Zero Data Retention 云费用爆炸硬上限 RPO RTO 恢复演练 上线核查清单", "swe-04-privacy-compliance-production"),
             ]
             for query, expected_doc_id in cases:
                 hits = retriever.search(query, top_k=3)
@@ -508,12 +519,12 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 )
                 self.assertNotIn("上下游逻辑链", top_hit.heading)
 
-            # Verify zero short intro stubs (<300 chars) inside foundational (00a/00b) and key deep monographs
+            # Verify zero short intro stubs (<300 chars) inside foundational (00a/00b), Domain 8, and key deep monographs
             for r in rows:
                 if (
                     "/00a-" in r["rel_path"]
                     or "/00b-" in r["rel_path"]
-                    or r["rel_path"].startswith(("02-systems-compilers/01-", "02-systems-compilers/02-", "02-systems-compilers/03-", "06-finance-markets/01-", "07-energy-industry/02-"))
+                    or r["rel_path"].startswith(("08-software-engineering/0", "02-systems-compilers/01-", "02-systems-compilers/02-", "02-systems-compilers/03-", "06-finance-markets/01-", "07-energy-industry/02-"))
                 ) and not r["rel_path"].endswith("-index.md"):
                     self.assertGreaterEqual(
                         len(r["content"].strip()),
@@ -588,6 +599,11 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             d7_hits = retriever.search("50Hz 同步惯量 LMP CoWoS EUV", top_k=5, stage=7, domain="energy-industry")
             self.assertGreaterEqual(len(d7_hits), 1)
             self.assertTrue(all(h.stage == 7 and h.domain == "energy-industry" for h in d7_hits))
+            d8_hits = retriever.search("Hydration Presigned URL Electron IPC PII 日志脱敏", top_k=5, stage=8, domain="software-engineering")
+            self.assertGreaterEqual(len(d8_hits), 1)
+            self.assertTrue(all(h.stage == 8 and h.domain == "software-engineering" for h in d8_hits))
+            self.assertEqual(retriever.search("Crypto-Shredding", stage=1, domain="ai-llm"), [])
+            self.assertEqual(retriever.search("Electron IPC", stage=6, domain="finance-markets"), [])
 
             # Cross-domain negative boundary checks
             self.assertEqual(retriever.search("LoRA FlashAttention", stage=3, domain="network-data"), [])
@@ -805,7 +821,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 )
             )
 
-            # Full 7-domain symmetric clique across all 7 topic index docs + atlas radar & roadmap coverage
+            # Full 8-domain symmetric clique across all 8 topic index docs + atlas radar & roadmap coverage
             all_topic_indices = (
                 "ai-00-index",
                 "sys-00-index",
@@ -814,6 +830,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 "cw3-00-index",
                 "soc-00-index",
                 "found-00-index",
+                "swe-00-index",
             )
             radar_rel = {item["doc_id"] for item in retriever.get_logic_chain("atlas-00-radar")["related"]}
             self.assertTrue(set(all_topic_indices).issubset(radar_rel))
@@ -845,9 +862,15 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                     "fin-00a-accounting-money-markets-foundations",
                     "eng-00a-electricity-power-foundations",
                     "eng-00b-semiconductor-tech-econ-foundations",
+                    "swe-00-index",
+                    "swe-00a-software-stack-foundations",
+                    "swe-01-frontend-client-boundaries",
+                    "swe-02-backend-api-reliability",
+                    "swe-03-app-archetypes-boundaries",
+                    "swe-04-privacy-compliance-production",
                 }.issubset(roadmap_rel)
             )
-            # Verify Foundation -> Deep Dive DAG prerequisites across all 7 domains
+            # Verify Foundation -> Deep Dive DAG prerequisites across all 8 domains
             for deep_id, expected_found_id in (
                 ("ai-01-higher-matrices", "ai-00a-ml-math-optimization-foundations"),
                 ("ai-02-multilayer-geometry", "ai-00b-neural-transformer-foundations"),
@@ -861,6 +884,10 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("found-03-market-microstructure-amm", "fin-00a-accounting-money-markets-foundations"),
                 ("found-02-power-grids-electricity-markets", "eng-00a-electricity-power-foundations"),
                 ("soc-03-tech-standards-and-chip-supply-chain", "eng-00b-semiconductor-tech-econ-foundations"),
+                ("swe-01-frontend-client-boundaries", "swe-00a-software-stack-foundations"),
+                ("swe-02-backend-api-reliability", "swe-00a-software-stack-foundations"),
+                ("swe-03-app-archetypes-boundaries", "swe-01-frontend-client-boundaries"),
+                ("swe-04-privacy-compliance-production", "swe-03-app-archetypes-boundaries"),
             ):
                 chain = retriever.get_logic_chain(deep_id)
                 self.assertIsNotNone(chain)
