@@ -6,7 +6,7 @@ domain: systems-compilers
 status: complete
 difficulty: advanced
 tags: [compiler, llvm, mlir, ssa, phi-node, alias-analysis, simd, auto-vectorization, undefined-behavior, jit, inline-cache, hidden-class, deoptimization, memory-model, store-buffer, acquire-release, mesi, false-sharing]
-prerequisites: [sys-00-index, sys-01-os-vm-and-high-perf-io]
+prerequisites: [sys-00-index, sys-01-os-vm-and-high-perf-io, sys-00b-compilers-db-foundations]
 related: [sys-03-gpu-architecture-and-memory-wall, sec-04-system-vulns-and-defense, ai-04-training-inference, found-02-power-grids-electricity-markets]
 summary: 跳过词法分析与递归下降语法树 101，直击决定现代软件与 AI 编译栈生死的四大深层机制：LLVM 三段式架构与 SSA 静态单赋值/Phi 节点优化革命、别名分析与未定义行为（UB）为何会静默删除安全检查、MLIR 多层方言如何统一 Triton/TorchInductor AI 编译栈、V8/JVM 分层 JIT 与内联缓存去优化悬崖，以及多核 CPU Store Buffer 乱序执行、Acquire-Release 内存模型与缓存行伪共享（False Sharing）。
 ---

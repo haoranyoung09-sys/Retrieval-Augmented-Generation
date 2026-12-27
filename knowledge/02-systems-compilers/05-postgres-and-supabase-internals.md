@@ -6,7 +6,7 @@ domain: systems-compilers
 status: complete
 difficulty: advanced
 tags: [postgresql, supabase, b-tree, lsm-tree, heap-table, hot-update, mvcc, snapshot-isolation, write-skew, vacuum, bloat, wal, cdc, replication-slot, postgrest, gotrue, jwt, rls, pgbouncer, supavisor, pgvector]
-prerequisites: [net-03-vps-netstack-reverse-proxy]
+prerequisites: [net-03-vps-netstack-reverse-proxy, sys-00b-compilers-db-foundations]
 related: [net-00-index, ai-05-modern-rag, atlas-00-radar, atlas-01-roadmap, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sys-01-os-vm-and-high-perf-io, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design]
 summary: 彻底看穿以 Supabase 为代表的现代后端黑盒，深入 PostgreSQL 数据库内核：对比 B+Tree 与 LSM-Tree 读写放大权衡、堆表与 HOT 更新机制、MVCC 多版本并发与 Vacuum 膨胀/事务回卷风险、WAL 预写日志驱动崩溃恢复与 CDC 实时订阅，并拆解 PostgREST + JWT Claims + RLS 行级安全、Supavisor 事务级连接池陷阱与 pgvector 多租户 RAG 架构。
 ---

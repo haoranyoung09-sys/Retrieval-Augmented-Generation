@@ -6,7 +6,7 @@ domain: systems-compilers
 status: complete
 difficulty: advanced
 tags: [os-kernel, virtual-memory, page-table, tlb, hugepages, thp, cow, copy-on-write, page-fault, syscall, context-switch, kpti, meltdown, spectre, cache-side-channel, epoll, io-uring, page-cache, dirty-page, fsync, o-direct, zero-copy, sendfile, dma]
-prerequisites: [sys-00-index, atlas-00-radar]
+prerequisites: [sys-00-index, atlas-00-radar, sys-00a-computer-arch-os-foundations]
 related: [sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, ai-04-training-inference, net-03-vps-netstack-reverse-proxy, net-04-postgres-supabase-internals, sec-02-applied-crypto-pki-tls, soc-02-consensus-and-mechanism-design]
 summary: 跳过进程与线程 101 科普，深度剖析 Linux 操作系统内核真正决定高并发与低尾延迟的底层机制：多级页表、TLB 缺失代价、HugePages 与写时复制 CoW 内存暴涨陷阱、用户态内核态切换与 KPTI 代价、从 select/poll 到 epoll（LT/ET）再到 io_uring 共享无锁环形队列异步 IO、Page Cache 脏页回写与 fsync 尾延迟抖动，以及 sendfile/splice/DMA 零拷贝数据路径。
 ---
