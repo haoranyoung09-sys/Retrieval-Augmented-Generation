@@ -6,7 +6,7 @@ domain: network-data
 status: complete
 difficulty: advanced
 tags: [tcp, udp, congestion-control, bbr, cubic, bdp, bufferbloat, hol-blocking, quic, http3, 0-rtt, connection-migration]
-prerequisites: [net-00-index, atlas-00-radar]
+prerequisites: [net-00-index, atlas-00-radar, net-00a-networking-tcpip-http-foundations]
 related: [net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy]
 summary: 跳过 TCP 三次握手与 UDP 概念背诵，从带宽时延积（BDP）与缓冲膨胀（Bufferbloat）出发，拆解丢包驱动（CUBIC）到模型驱动（BBR）的拥塞控制范式跃迁、HTTP/2 下的传输层队头阻塞，以及 QUIC/HTTP/3 如何基于 UDP 在用户态重构现代互联网传输层。
 ---

@@ -1,37 +1,39 @@
 ---
 id: net-00-index
-title: 领域三总导图：现代网络协议、基础设施与 Web 数据工程
+title: 领域三总导图：现代网络协议、基础设施与 Web 数据工程完整体系
 stage: 3
 domain: network-data
 status: complete
 difficulty: intermediate
 tags: [network, tcp, quic, bgp, dns, nat, wireguard, vps, reverse-proxy, crawling, rag-ingestion, index]
 prerequisites: [atlas-00-radar]
-related: [net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, web-01-compliant-crawling-rag-ingestion, ai-00-index, sys-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index]
-summary: 领域三（现代网络与 Web 数据工程）总导图：整合传输层 TCP/BBR/QUIC、公网路由 BGP/DNS/NAT 穿透、VPS 网络栈与反向代理，以及合规 Web 数据采集与 RAG 语料清洗入库链共 4 篇深度专题。
+related: [net-00a-networking-tcpip-http-foundations, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, web-01-compliant-crawling-rag-ingestion, ai-00-index, sys-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index]
+summary: 领域三（现代网络与 Web 数据工程）总导图：整合 TCP/IP 分层与 HTTP 基础底座（00a），以及传输层 BBR/QUIC、公网路由 BGP/DNS/NAT、VPS 反代治理与合规 Web 采集入库链（01–04）共 5 篇专题。
 ---
 
-# 领域三总导图：现代网络协议、基础设施与 Web 数据工程
+# 领域三总导图：现代网络协议、基础设施与 Web 数据工程完整体系
 
-> 本目录聚焦**数据如何在全球互联网中可靠传输、路由、代理与合规采集**，将原阶段 2 的网络栈（数据库内核已归入领域二）与原阶段 6 的合规采集工程收口到一起。
+> 本目录从**以太网/IP 子网/TCP 握手/HTTP 语义**出发，一路深入**拥塞控制、BGP 与 NAT 打洞、生产 VPS 反向代理治理与合规 Web 语料采集工程**。
 
 ## 1. 领域因果逻辑图
 
 ```mermaid
 flowchart LR
-    N1["01 传输层深水区<br/>BDP / BBR / HOL / QUIC"] --> N2["02 公网路由与组网<br/>BGP / DNSSEC / NAT 打洞 / WireGuard"]
+    F0["00a 计算机网络与 Web 协议基础<br/>OSI-TCP/IP / CIDR / 三次握手 / DNS-HTTP-SSE"] --> N1["01 传输层深水区<br/>BDP / BBR / HOL / QUIC"]
+    N1 --> N2["02 公网路由与组网<br/>BGP / DNSSEC / NAT 打洞 / WireGuard"]
     N2 --> N3["03 VPS 网络栈与反向代理<br/>Netfilter / conntrack / SNI / SSE"]
     N3 --> N4["04 合规 Web 采集与 RAG 入库<br/>robots.txt / ETag 304 / SimHash 去噪"]
 ```
 
 ## 2. 专题导航
 
-| 编号 | 文档 | 核心机制与隐性壁垒 |
-| :---: | :--- | :--- |
-| 01 | [传输层深水区：TCP/UDP 拥塞控制、队头阻塞与 QUIC 演进链](01-tcp-udp-congestion-and-quic.md) | BDP 带宽时延积、Bufferbloat、CUBIC vs BBR、两层 HOL、QUIC/HTTP/3、0-RTT 与连接迁移 |
-| 02 | [公网路由、DNS 权威链与 NAT 穿透组网底层机制](02-bgp-dns-and-nat-traversal.md) | AS/BGP 策略选路、Anycast/RPKI、DNS/ECS/DoH/DNSSEC、CGNAT/STUN/TURN/ICE、WireGuard 与 DERP |
-| 03 | [VPS 生产网络栈、Netfilter/Conntrack 与反向代理流量治理](03-vps-netstack-and-reverse-proxy.md) | Netfilter 与 Docker 绕过 UFW、`nf_conntrack`、SYN/Accept 队列、`TIME_WAIT`、SNI/ALPN/ECH、SSE 流式缓冲 |
-| 04 | [合规网络采集工程、增量调度与 RAG 语料清洗入库链](04-compliant-web-crawling-and-rag-ingestion.md) | API/RSS/Sitemap 优先、RFC 9309 `robots.txt`、URL Frontier 限速、`ETag`/304、SimHash/MinHash 与 DOM 去噪 |
+| 编号 | 层级 | 文档 | 核心机制与知识主干 |
+| :---: | :---: | :--- | :--- |
+| 00a | 基础底座 | [计算机网络与 Web 协议基础](00a-networking-tcpip-and-http-foundations.md) | 分层封装、MAC/ARP/MTU、IPv4 CIDR 与最长前缀匹配、TCP 握手/滑动窗口 vs UDP、DNS 记录、HTTP 语义/状态码/SSE/WebSocket |
+| 01 | 进阶深潜 | [传输层深水区：TCP/UDP 拥塞控制、队头阻塞与 QUIC 演进链](01-tcp-udp-congestion-and-quic.md) | BDP 带宽时延积、Bufferbloat、CUBIC vs BBR、两层 HOL、QUIC/HTTP/3、0-RTT 与连接迁移 |
+| 02 | 进阶深潜 | [公网路由、DNS 权威链与 NAT 穿透组网底层机制](02-bgp-dns-and-nat-traversal.md) | AS/BGP 策略选路、Anycast/RPKI、DNS/ECS/DoH/DNSSEC、CGNAT/STUN/TURN/ICE、WireGuard 与 DERP |
+| 03 | 进阶深潜 | [VPS 生产网络栈、Netfilter/Conntrack 与反向代理流量治理](03-vps-netstack-and-reverse-proxy.md) | Netfilter 与 Docker 绕过 UFW、`nf_conntrack`、SYN/Accept 队列、`TIME_WAIT`、SNI/ALPN/ECH、SSE 流式缓冲 |
+| 04 | 进阶深潜 | [合规网络采集工程、增量调度与 RAG 语料清洗入库链](04-compliant-web-crawling-and-rag-ingestion.md) | API/RSS/Sitemap 优先、RFC 9309 `robots.txt`、URL Frontier 限速、`ETag`/304、SimHash/MinHash 与 DOM 去噪 |
 
 > **配套可运行模板**：[scripts/polite_crawler_template.py](../../scripts/polite_crawler_template.py)
 
