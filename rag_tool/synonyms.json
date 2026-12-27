@@ -123,6 +123,21 @@
     ["混合专家", "mixture of experts", "路由坍塌", "routing collapse", "无辅助损失", "共享专家", "shared experts", "token dropping"],
     ["2:4稀疏", "半结构化稀疏", "shortgpt", "模型合并", "model merging", "task arithmetic", "ties-merging", "upcycling", "minitron", "mixture-of-depths"],
     ["区块链", "blockchain", "utxo", "mpt", "verkle树", "verkle tree", "状态爆炸", "evm", "storage slot", "重入漏洞", "reentrancy", "eip-1559"],
-    ["rollup", "optimistic rollup", "防欺诈证明", "zk-rollup", "zk-snark", "zk-stark", "零知识证明", "kzg", "fri", "数据可用性", "eip-4844", "erc-4337"]
+    ["rollup", "optimistic rollup", "防欺诈证明", "zk-rollup", "zk-snark", "zk-stark", "零知识证明", "kzg", "fri", "数据可用性", "eip-4844", "erc-4337"],
+    ["cross-entropy", "交叉熵", "shannon entropy", "香农熵", "信息熵", "kl散度", "最大似然", "mle"],
+    ["backpropagation", "反向传播", "自动微分", "autodiff", "链式法则", "梯度下降", "mini-batch sgd"],
+    ["bpe", "字节对编码", "词元化", "tokenization", "wordpiece", "sentencepiece", "子词切分", "困惑度", "perplexity"],
+    ["scaled dot-product", "缩放点积", "自注意力", "self-attention", "因果掩码", "causal mask", "核采样", "top-p"],
+    ["ieee 754", "补码", "two's complement", "大小端", "endianness", "缓存行", "cache line", "局部性原理"],
+    ["死锁", "deadlock", "竞态条件", "race condition", "互斥锁", "mutex", "自旋锁", "spinlock", "条件变量"],
+    ["抽象语法树", "词法分析", "语法分析", "静态链接", "动态链接", "垃圾回收", "tracing gc", "引用计数"],
+    ["最左前缀", "leftmost prefix", "覆盖索引", "范式", "反范式", "oltp", "olap", "acid", "不可重复读", "幻读"],
+    ["cidr", "子网划分", "最长前缀匹配", "longest prefix match", "rfc 1918", "三次握手", "四次挥手", "tcp滑动窗口", "sliding window"],
+    ["cia三元组", "cia triad", "最小权限", "least privilege", "抗碰撞", "数字签名", "digital signature", "x.509", "混合加密"],
+    ["部分故障", "partial failure", "lamport", "逻辑时钟", "logical clock", "向量时钟", "vector clock", "一致性哈希", "consistent hashing", "两阶段提交", "merkle tree", "默克尔树"],
+    ["复式记账", "double-entry", "t型账户", "资不抵债", "insolvent", "偿付能力"],
+    ["资金时间价值", "净现值", "收益率曲线", "yield curve", "债券久期", "bond duration", "买卖价差", "bid-ask spread"],
+    ["欧姆定律", "ohm's law", "有效值", "功率三角形", "power triangle", "功率因数", "power factor", "三相交流电", "three-phase", "容量因子", "capacity factor"],
+    ["mosfet", "cmos", "登纳德缩放", "dennard scaling", "摩尔定律", "moore's law", "晶圆制造", "wafer fab", "商业秘密", "trade secret", "转换成本", "switching costs"]
   ]
 }
