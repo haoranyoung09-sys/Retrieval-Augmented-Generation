@@ -6,7 +6,7 @@ domain: energy-industry
 status: complete
 difficulty: advanced
 tags: [tech-standards, ietf, ieee, w3c, 3gpp, sep, frand, patent-pool, open-source-license, mit, apache-2.0, gpl, agpl, bsl, sspl, cla, network-effects, data-gravity, egress-fee, cuda-moat, ptx, semiconductor-supply-chain, chip-supply-chain, eda, asml, euv, high-na, tsmc, gaa, cowos, hbm-stacking, tsv, chiplet, reticle-limit]
-prerequisites: [found-00-index, sys-03-gpu-architecture-and-memory-wall, ai-04-training-inference]
+prerequisites: [found-00-index, sys-03-gpu-architecture-and-memory-wall, ai-04-training-inference, eng-00b-semiconductor-tech-econ-foundations]
 related: [soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, sec-04-system-vulns-and-defense, net-02-bgp-dns-nat-traversal, atlas-00-radar]
 summary: 拆解现代科技产业藏在产品与代码背后的四重隐性权力壁垒：IETF/IEEE/W3C/3GPP 技术标准制定权与 SEP/FRAND 专利池的“技术铸币税”、开源许可证（MIT/Apache-2.0/GPL/AGPL/BSL/SSPL 与 CLA）的商业法律边界及云巨头利润博弈、网络效应/数据引力/云厂商 Egress Fee 不对称出网税与 CUDA 垂直软件生态锁定，以及决定全球 AI 算力生死的半导体供应链四道卡脖子拓扑（EDA/IP → ASML 13.5nm EUV 光刻机物理极限 → 台积电 GAA 先进代工 → CoWoS 硅中介层先进封装与 HBM 3D TSV 堆叠），彻底闭环阶段 1 算力格局与阶段 4 GPU 硅片物理。
 ---

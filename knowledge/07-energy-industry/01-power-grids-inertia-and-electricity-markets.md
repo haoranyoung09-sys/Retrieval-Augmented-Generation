@@ -6,7 +6,7 @@ domain: energy-industry
 status: complete
 difficulty: advanced
 tags: [power-grid, ac-frequency, rotational-inertia, grid-forming, reactive-power, voltage-collapse, ufls, black-start, electricity-market, lmp, merit-order, negative-prices, interconnection-queue, ai-power-wall]
-prerequisites: [found-00-index, soc-03-tech-standards-and-chip-supply-chain]
+prerequisites: [found-00-index, soc-03-tech-standards-and-chip-supply-chain, eng-00a-electricity-power-foundations]
 related: [ai-04-training-inference, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, found-03-market-microstructure-amm]
 summary: 打破“电像自来水一样存在管子里随时取用”与“有钱买到 GPU 就能扩建 AI 数据中心”的错觉，深入揭示现代文明最精密的实时物理机器——交流电网与电力市场：50Hz/60Hz 全网瞬时产销平衡与同步旋转惯量、新能源低惯量危机与构网型逆变器（Grid-Forming）、有功/无功功率与电压崩溃、低频减载 UFLS 与全网黑启动灾难、边际出清顺序（Merit Order）与节点边际电价（LMP）/负电价真相，以及 AI 集群 5-7 年并网队列与百兆瓦脉冲负荷冲击如何构成终极算力电力墙。
 ---
