@@ -6,7 +6,7 @@ domain: security-trust
 status: complete
 difficulty: advanced
 tags: [trust-boundary, threat-modeling, stride, attack-surface, zero-trust, defense-in-depth, least-privilege, blast-radius, fail-closed, spiffe, beyondcorp]
-prerequisites: [sec-00-index, atlas-00-radar]
+prerequisites: [sec-00-index, atlas-00-radar, sec-00a-security-crypto-web-foundations]
 related: [sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, sys-02-containers-virtualization-and-ebpf]
 summary: 打破“内网即安全”的城堡护城河幻觉，从信任边界与攻击面建模出发，系统拆解 STRIDE 威胁建模方法、NIST 零信任架构（PDP/PEP 控制面与数据面解耦、SPIFFE 工作负载身份）、默认拒绝/失败关闭铁律，以及基于瑞士奶酪模型的纵深防御与爆炸半径隔离设计。
 ---
