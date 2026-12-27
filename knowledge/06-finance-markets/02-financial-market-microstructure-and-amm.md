@@ -6,7 +6,7 @@ domain: finance-markets
 status: complete
 difficulty: advanced
 tags: [market-microstructure, clob, limit-order-book, bid-ask-spread, market-making, adverse-selection, toxic-flow, vpin, avellaneda-stoikov, market-impact, square-root-law, twap, vwap, almgren-chriss, dark-pool, amm, uniswap, impermanent-loss, lvr]
-prerequisites: [soc-00-index, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design]
+prerequisites: [soc-00-index, soc-01-money-and-global-clearing, soc-02-consensus-and-mechanism-design, fin-00a-accounting-money-markets-foundations]
 related: [found-02-power-grids-electricity-markets, sys-01-os-vm-and-high-perf-io, net-01-tcp-udp-congestion-quic]
 summary: 跳过 K 线指标与投资入门，深度拆解决定现代金融资产每一分真实成交价的微观引擎：CLOB 限价订单簿与买卖价差三要素分解、做市商面对知情交易者的逆向选择（Adverse Selection）与毒流（VPIN）/Avellaneda-Stoikov 库存偏斜模型、机构大单执行的平方根市场冲击定律与 Almgren-Chriss/TWAP/VWAP/暗池博弈，以及链上 AMM（Uniswap v2/v3 集中流动性）无常损失背后与华尔街做市商完全同构的 LVR（再平衡损失）数学真相。
 ---

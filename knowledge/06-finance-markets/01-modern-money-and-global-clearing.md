@@ -6,7 +6,7 @@ domain: finance-markets
 status: complete
 difficulty: advanced
 tags: [monetary-system, loans-create-deposits, double-entry, basel-iii, cet1, rwa, lcr, central-bank-reserves, interest-rate-corridor, repo, duration-mismatch, bank-run, svb, clearing, settlement-finality, swift, iso-20022, correspondent-banking, nostro, vostro, rtgs, herstatt-risk, cls, pvp, ccp, csd, multilateral-netting, dvp, t+0, t+1, t+2]
-prerequisites: [soc-00-index]
+prerequisites: [soc-00-index, fin-00a-accounting-money-markets-foundations]
 related: [soc-02-consensus-and-mechanism-design, soc-03-tech-standards-and-chip-supply-chain, atlas-00-radar, net-04-postgres-supabase-internals, sec-02-applied-crypto-pki-tls]
 summary: 打破“银行先吸收储蓄再放贷”与“跨境汇款只是发条消息”的教科书错觉，从复式记账与金融基础设施第一性原理拆解：商业银行“贷款创造存款”真相与 Basel III 资本/流动性约束、央行准备金与广义存款双层货币及利率走廊/Repo/久期错配挤兑、清算 Clearing 与结算 Settlement 最终性分野、SWIFT 报文流与代理行 Nostro/Vostro 头寸结算流分离及 RTGS、Herstatt 跨时区风险与 CLS PvP 同步交收、以及 T+1/T+2 证券 CCP 中央对手方清算与多边净额机制。
 ---

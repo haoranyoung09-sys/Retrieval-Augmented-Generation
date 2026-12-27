@@ -1,33 +1,36 @@
 ---
 id: soc-00-index
-title: 领域六总导图：现代货币、全球清算与金融市场微观结构
+title: 领域六总导图：现代货币、全球清算与金融市场微观结构完整体系
 stage: 6
 domain: finance-markets
 status: complete
 difficulty: advanced
 tags: [finance, money, banking, clearing, swift, clob, market-microstructure, amm, lvr, index]
 prerequisites: [atlas-00-radar]
-related: [soc-01-money-and-global-clearing, found-03-market-microstructure-amm, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, found-00-index]
-summary: 领域六（现代金融与市场微观结构）总导图：合并原阶段 5 的现代货币派生与全球清算基础设施、以及原阶段 7 的限价订单簿/做市商逆向选择/冲击成本/AMM LVR 微观结构，打通宏观账本到微观撮合的完整金融机制。
+related: [fin-00a-accounting-money-markets-foundations, soc-01-money-and-global-clearing, found-03-market-microstructure-amm, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, found-00-index]
+summary: 领域六（现代金融与市场微观结构）总导图：串联复式记账/资金时间价值/金融工具基础（00a），直抵宏观货币创造与全球清算结算最终性（01）及微观订单簿/做市商博弈/AMM LVR（02）共 3 篇专题。
 ---
 
-# 领域六总导图：现代货币、全球清算与金融市场微观结构
+# 领域六总导图：现代货币、全球清算与金融市场微观结构完整体系
 
-> 本目录将**宏观货币与清算结算最终性**与**微观撮合、做市商逆向选择及链上 AMM 成本**整合在同一领域，清晰对应金融世界的“结算层”与“交易层”。
+> 本目录从**复式记账恒等式、M0–M2 货币分层、利率债券久期与订单买卖价差**起步，完整打通现代金融世界的“账本基元 → 宏观清算层 → 微观交易撮合层”。
 
 ## 1. 领域因果逻辑图
 
 ```mermaid
 flowchart LR
-    F1["01 现代货币创造与全球清算<br/>贷款创造存款 / Basel III / SWIFT / RTGS / CLS / CCP"] --> F2["02 金融市场微观结构与 AMM<br/>CLOB / 逆向选择 VPIN / 平方根冲击 / Uniswap LVR"]
+    F0["00a 会计账本、货币金融与市场基础<br/>复式记账 / 资金时间价值 / 债券久期 / 市价限价单与 x*y=k"] --> F1["01 现代货币创造与全球清算<br/>贷款创造存款 / Basel III / SWIFT / RTGS / CLS / CCP"]
+    F0 --> F2["02 金融市场微观结构与 AMM<br/>CLOB / 逆向选择 VPIN / 平方根冲击 / Uniswap LVR"]
+    F1 --> F2
 ```
 
 ## 2. 专题导航
 
-| 编号 | 文档 | 核心机制与隐性壁垒 |
-| :---: | :--- | :--- |
-| 01 | [现代货币创造与全球清算金融基础设施](01-modern-money-and-global-clearing.md) | 复式记账“贷款创造存款”、Basel III、双层货币/利率走廊/SVB 挤兑、SWIFT/代理行/RTGS、CLS PvP 与证券 CCP |
-| 02 | [金融市场微观结构：限价订单簿、做市商逆向选择、冲击成本与 AMM LVR](02-financial-market-microstructure-and-amm.md) | CLOB 价差三分解、毒流 VPIN、Avellaneda-Stoikov、平方根冲击定律/暗池、集中流动性与 LVR |
+| 编号 | 层级 | 文档 | 核心机制与知识主干 |
+| :---: | :---: | :--- | :--- |
+| 00a | 基础底座 | [会计账本、货币金融与市场基础](00a-accounting-money-and-financial-markets-foundations.md) | 复式记账与三大报表、偿付能力 vs 流动性、M0/M1/M2、贴现 NPV 与债券久期/收益率曲线、股债汇衍生品与盘口价差 |
+| 01 | 进阶深潜 | [现代货币创造与全球清算金融基础设施](01-modern-money-and-global-clearing.md) | 复式记账“贷款创造存款”、Basel III、双层货币/利率走廊/SVB 挤兑、SWIFT/代理行/RTGS、CLS PvP 与证券 CCP |
+| 02 | 进阶深潜 | [金融市场微观结构：限价订单簿、做市商逆向选择、冲击成本与 AMM LVR](02-financial-market-microstructure-and-amm.md) | CLOB 价差三分解、毒流 VPIN、Avellaneda-Stoikov、平方根冲击定律/暗池、集中流动性与 LVR |
 
 ## 3. 跨领域联动
 
