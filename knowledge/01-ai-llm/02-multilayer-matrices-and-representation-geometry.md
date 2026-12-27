@@ -6,7 +6,7 @@ domain: ai-llm
 status: complete
 difficulty: advanced
 tags: [residual-stream, mechanistic-interpretability, superposition, polysemanticity, sae, induction-heads, logit-lens, rmsnorm, mlp-memory, representation-geometry]
-prerequisites: [ai-01-higher-matrices]
+prerequisites: [ai-01-higher-matrices, ai-00b-neural-transformer-foundations]
 related: [ai-00-index, ai-03-attention-long-context, ai-04-training-inference]
 summary: 打破“多层神经网络=黑盒串行流水线”的误解，从残差流共享总线、Logit Lens、高维叠加假说（Superposition）与稀疏自编码器（SAE）、跨层归纳头回路、MLP 键值记忆及 RMSNorm 超球面几何，彻底讲透几十层矩阵叠在一起到底发生了什么。
 ---

@@ -6,7 +6,7 @@ domain: ai-llm
 status: complete
 difficulty: advanced
 tags: [linear-algebra, tensor, einsum, svd, lora, low-rank, swiglu, bilinear, spectral-norm, hessian, optimization]
-prerequisites: [ai-00-index]
+prerequisites: [ai-00-index, ai-00a-ml-math-optimization-foundations]
 related: [ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, sys-03-gpu-architecture-and-memory-wall]
 summary: 跳过基础矩阵乘法定义，直击大模型真正依赖的高阶矩阵与张量机制：张量步长与 Einsum 几何、SVD 有效秩与 LoRA 本征维度、SwiGLU 门控双线性、谱范数/条件数与高维损失地形的鞍点结构。
 ---
