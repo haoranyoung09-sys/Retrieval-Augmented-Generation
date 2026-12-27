@@ -92,7 +92,7 @@ $$h = W_0 x + \frac{\alpha}{r} \Delta W x = W_0 x + \frac{\alpha}{r} B (A x), \q
 - **推理零开销**：推理部署前可以直接把权重合并 $W_{\text{merged}} = W_0 + \frac{\alpha}{r} B A$，前向传播**完全不增加任何延迟**！
 - **几何局限（为什么 LoRA 学不好大量全新事实）**：$B(Ax)$ 只能把输入 $x$ 先压缩到一个 $r$ 维瓶颈子空间再写回。它极其擅长**路由/激活/重组**预训练已经记住的知识方向，但如果要强行塞入百万条模型完全没见过的新事实，低秩瓶颈就会捉襟见肘——这时正确武器是 **RAG**（外部非参数记忆）或继续预训练，而非盲目把 LoRA rank 拉到 512。
 
-> **跨层延伸**：同一个低秩分解思想在注意力模块里演化出了 **Q/K 低秩双线性打分**（$d_{\text{head}} \ll d_{\text{model}}$）以及 DeepSeek 的 **MLA（Multi-Head Latent Attention）**（把 KV 联合压缩进低秩潜在向量再通过矩阵吸收合并）。详见 [03-attention-geometry-and-long-context.md](./03-attention-geometry-and-long-context.md)。
+> **跨层延伸**：同一个低秩分解思想在注意力模块里演化出了 **Q/K 低秩双线性打分**（$d_{\text{head}} \ll d_{\text{model}}$）以及 DeepSeek 的 **MLA（Multi-Head Latent Attention）**（把 KV 联合压缩进低秩潜在向量再通过矩阵吸收合并）。详见 [03-attention-geometry-and-long-context.md](03-attention-geometry-and-long-context.md)。
 
 ---
 
@@ -161,6 +161,6 @@ $$\kappa(W) = \frac{\sigma_{\max}(W)}{\sigma_{\min}(W)}$$
 - **训练中途 Loss 突刺（Loss Spike）甚至 `NaN`**：往往是某些层的注意力权重或权重谱范数失控导致激活值飙升；引入 **QK-Norm**、梯度裁剪（Gradient Clipping）或从 FP16 切到 **BF16** 往往立竿见影。
 
 ### 上下游逻辑链
-- **前置总览**：[专题一总导图](./00-ai-llm-index.md) (`ai-00-index`)
-- **紧接下一章（多层矩阵叠加到底发生了什么？）**：[02-multilayer-matrices-and-representation-geometry.md](./02-multilayer-matrices-and-representation-geometry.md) (`ai-02-multilayer-geometry`)
-- **横向关联**：低秩压缩在推理中的极致应用见 [03-attention-geometry-and-long-context.md](./03-attention-geometry-and-long-context.md)（MLA）；AdamW 显存与 BF16 精度账本见 [04-training-alignment-and-inference-systems.md](./04-training-alignment-and-inference-systems.md)；张量步长（Stride）如何在 GPU HBM 上引发非合并访存暴跌，见阶段 4 [GPU 硬件物理、SIMT 并行计算与算力互连墙](../04-systems-hardware/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)。
+- **前置总览**：[专题一总导图](00-ai-llm-index.md) (`ai-00-index`)
+- **紧接下一章（多层矩阵叠加到底发生了什么？）**：[02-multilayer-matrices-and-representation-geometry.md](02-multilayer-matrices-and-representation-geometry.md) (`ai-02-multilayer-geometry`)
+- **横向关联**：低秩压缩在推理中的极致应用见 [03-attention-geometry-and-long-context.md](03-attention-geometry-and-long-context.md)（MLA）；AdamW 显存与 BF16 精度账本见 [04-training-alignment-and-inference-systems.md](04-training-alignment-and-inference-systems.md)；张量步长（Stride）如何在 GPU HBM 上引发非合并访存暴跌，见阶段 4 [GPU 硬件物理、SIMT 并行计算与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)。

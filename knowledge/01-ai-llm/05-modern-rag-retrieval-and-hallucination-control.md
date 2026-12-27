@@ -167,6 +167,6 @@ RAG 里的幻觉主要有两类结构性成因：
 
 ## 9. 上下游逻辑链
 
-- **前置基础**：[03-attention-geometry-and-long-context.md](./03-attention-geometry-and-long-context.md)（理解长上下文为何仍会中间迷失）与 [04-training-alignment-and-inference-systems.md](./04-training-alignment-and-inference-systems.md)（理解参数记忆与微调的边界）
+- **前置基础**：[03-attention-geometry-and-long-context.md](03-attention-geometry-and-long-context.md)（理解长上下文为何仍会中间迷失）与 [04-training-alignment-and-inference-systems.md](04-training-alignment-and-inference-systems.md)（理解参数记忆与微调的边界）
 - **返回全局地图**：[全局“未知的未知”知识总地图](../00-atlas/00-unknown-unknowns-radar.md) (`atlas-00-radar`) 与 [五阶段演进清单](../00-atlas/01-five-stage-roadmap.md) (`atlas-01-roadmap`)
-- **跨阶段连接**：生产级多租户 RAG 的文档权限隔离（如不同用户只能搜到自己有权看的 chunk）直接依赖**阶段 2（[PostgreSQL RLS / pgvector 与 Supabase 内核](../02-network-infra/04-postgres-and-supabase-internals.md)）**与**阶段 3（[防间接 Prompt Injection 与权限边界建模](../03-security-trust/04-system-vulns-and-defense-mechanisms.md) `sec-04-system-vulns-and-defense`）**。
+- **跨阶段连接**：生产级多租户 RAG 的文档权限隔离（如不同用户只能搜到自己有权看的 chunk）直接依赖**阶段 2（[PostgreSQL RLS / pgvector 与 Supabase 内核](../02-systems-compilers/05-postgres-and-supabase-internals.md)）**与**阶段 3（[防间接 Prompt Injection 与权限边界建模](../04-security-trust/04-system-vulns-and-defense-mechanisms.md) `sec-04-system-vulns-and-defense`）**。

@@ -110,7 +110,7 @@ $$\big(R(m\theta_i) q_m^{(i)}\big)^T \big(R(n\theta_i) k_n^{(i)}\big) = (q_m^{(i
 2. **第二代：NTK-Aware 缩放（扩大基频 $b$）**：受到神经正切核高频学习特性启发，直接把 RoPE 基频 $b$（如从 $10000$ 拉高到 $500000$ 或 $1000000$，即 ABF，Adjusted Base Frequency）拉大。数学效果是：**低频时针变慢以覆盖更长跨度，而高频秒针几乎不受影响**！
 3. **第三代：YaRN（Yet another RoPE extensioN）**：精细到每个维度波长的分频段治疗——高频维度（波长远小于训练长度）完全不缩放，低频维度做插值，中频平滑过渡，并额外引入一个**注意力温度缩放因子 $\sqrt{1/t}$** 补偿长序列下 Softmax 熵膨胀导致的注意力分散！
 
-> **警惕“标称 128K”的工程幻觉（Effective Context Length）**：即便 RoPE 数学上能外推到 128K/1M，如果后训练缺乏长程多跳推理数据，模型依然会出现 **Lost in the Middle（中间迷失）**——只能记得开头和结尾，漏掉中段关键约束。因此超长文本任务依然需要与 [05-modern-rag-retrieval-and-hallucination-control.md](./05-modern-rag-retrieval-and-hallucination-control.md) 里的精准检索结合，而不是盲目“全塞进 Prompt”。
+> **警惕“标称 128K”的工程幻觉（Effective Context Length）**：即便 RoPE 数学上能外推到 128K/1M，如果后训练缺乏长程多跳推理数据，模型依然会出现 **Lost in the Middle（中间迷失）**——只能记得开头和结尾，漏掉中段关键约束。因此超长文本任务依然需要与 [05-modern-rag-retrieval-and-hallucination-control.md](05-modern-rag-retrieval-and-hallucination-control.md) 里的精准检索结合，而不是盲目“全塞进 Prompt”。
 
 ---
 
@@ -155,6 +155,6 @@ $$q_t^T k_j = (W^Q h_t)^T \big(W^{UK} c_j^{KV}\big) = h_t^T \underbrace{\Big( (W
 
 ## 7. 上下游逻辑链
 
-- **前置基础**：[01-higher-order-matrices-and-tensors.md](./01-higher-order-matrices-and-tensors.md)（低秩分解与矩阵结合律）与 [02-multilayer-matrices-and-representation-geometry.md](./02-multilayer-matrices-and-representation-geometry.md)（QK/OV 回路与残差流）
-- **下一章（训练缩放、对齐机制与推理硬件 Roofline 瓶颈）**：[04-training-alignment-and-inference-systems.md](./04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`)
-- **延伸关联**：为什么长上下文依然替代不了检索增强？见 [05-modern-rag-retrieval-and-hallucination-control.md](./05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`)；FlashAttention 背后的 GPU SRAM/HBM 硬件存储金字塔、Bank Conflict 与 Kernel Fusion 物理机理见阶段 4 [GPU 硬件物理、SIMT 并行计算与算力互连墙](../04-systems-hardware/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)。
+- **前置基础**：[01-higher-order-matrices-and-tensors.md](01-higher-order-matrices-and-tensors.md)（低秩分解与矩阵结合律）与 [02-multilayer-matrices-and-representation-geometry.md](02-multilayer-matrices-and-representation-geometry.md)（QK/OV 回路与残差流）
+- **下一章（训练缩放、对齐机制与推理硬件 Roofline 瓶颈）**：[04-training-alignment-and-inference-systems.md](04-training-alignment-and-inference-systems.md) (`ai-04-training-inference`)
+- **延伸关联**：为什么长上下文依然替代不了检索增强？见 [05-modern-rag-retrieval-and-hallucination-control.md](05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`)；FlashAttention 背后的 GPU SRAM/HBM 硬件存储金字塔、Bank Conflict 与 Kernel Fusion 物理机理见阶段 4 [GPU 硬件物理、SIMT 并行计算与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)。

@@ -14,7 +14,7 @@ summary: 本模板规定个人 RAG 知识库文档的 Frontmatter 元数据、Me
 
 # 知识文档标准模板
 
-> **使用说明**：仓库初始五阶段蓝图（`01-ai-llm` 至 `05-society-finance`）已全部交付闭环。新增阶段 6+ 自定义专题文档时，复制本模板到对应目录（如 `knowledge/06-custom-topic/`），将 Frontmatter 中的 `index: false` 改为 `index: true`（或直接删除该行），填写唯一 `id`、`stage`（如 `6`）、`domain`、`prerequisites` 与 `related`，随后运行 `python rag.py index` 即可自动增量更新检索索引与知识逻辑链。
+> **使用说明**：仓库现已按 **7 大纯领域**（`01-ai-llm` 至 `07-energy-industry`）组织。新增专题文档时，复制本模板到对应领域目录，将 Frontmatter 中的 `index: false` 改为 `index: true`（或直接删除该行），填写唯一 `id`、`stage`（与领域编号一致，如 `1–7` 或新增 `8`）、`domain`、`prerequisites` 与 `related`，随后运行 `python rag.py index` 即可自动增量更新检索索引与知识逻辑链。
 
 ## 0. 知识边界：跳过的基础 vs 深挖的隐藏层
 

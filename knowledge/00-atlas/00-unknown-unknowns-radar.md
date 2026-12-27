@@ -7,7 +7,7 @@ status: complete
 difficulty: foundational-meta
 tags: [unknown-unknowns, knowledge-atlas, systems-thinking, leaky-abstractions, mental-models, cross-domain]
 prerequisites: []
-related: [atlas-01-roadmap, ai-00-index, net-00-index, sec-00-index, sys-00-index, soc-00-index, web-00-index, found-00-index, cw3-00-index]
+related: [atlas-01-roadmap, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index]
 summary: 拆解现代社会与科技领域中“知识不平权”的四层结构性滤网，绘制覆盖 AI、网络基础设施、网络安全、底层算力硬件与社会金融运转的跨域依赖总图，并提供“做项目卡壳时的隐藏层诊断矩阵”。
 ---
 
@@ -104,11 +104,10 @@ flowchart TB
 ## 5. 上下游逻辑链
 
 - **完整五阶段演进蓝图**：[01-five-stage-roadmap.md](./01-five-stage-roadmap.md)（查看阶段 1–5 的详细知识树与跳过清单）
-- **立即进入阶段 1 核心专题**：[AI / 大模型深层原理链总导图](../01-ai-llm/00-ai-llm-index.md) (`ai-00-index`)
-- **立即进入阶段 2 核心专题**：[现代网络、基础设施与后端底层总导图](../02-network-infra/00-network-infra-index.md) (`net-00-index`)
-- **立即进入阶段 3 核心专题**：[网络安全与攻防底层认知总导图](../03-security-trust/00-security-trust-index.md) (`sec-00-index`)
-- **立即进入阶段 4 核心专题**：[现代计算机系统与算力硬件栈总导图](../04-systems-hardware/00-systems-hardware-index.md) (`sys-00-index`)
-- **立即进入阶段 5 核心专题**：[现代社会与金融/科技运转的隐性机制总导图](../05-society-finance/00-society-finance-index.md) (`soc-00-index`)
-- **立即进入阶段 6 扩展专题**：[现代 Web 数据采集工程、Bot 防护架构与合规 RAG 入库链总导图](../06-web-data-and-anti-abuse/00-web-data-index.md) (`web-00-index`)
-- **立即进入阶段 7 深层底座专题**：[现代文明三大极隐秘深层底座：编译器、能源电网与金融微观结构总导图](../07-deep-foundations/00-deep-foundations-index.md) (`found-00-index`)
-- **立即进入阶段 8 压缩与区块链专题**：[大模型极致压缩工程（量化/蒸馏/MoE）与现代区块链底层全栈总导图](../08-compression-and-web3/00-compression-and-web3-index.md) (`cw3-00-index`)
+- **立即进入领域 1（AI / 大模型与极致压缩）**：[领域一总导图](../01-ai-llm/00-ai-llm-index.md) (`ai-00-index`)
+- **立即进入领域 2（系统、硬件、编译与数据库内核）**：[领域二总导图](../02-systems-compilers/00-systems-compilers-index.md) (`sys-00-index`)
+- **立即进入领域 3（现代网络与 Web 数据工程）**：[领域三总导图](../03-network-data/00-network-data-index.md) (`net-00-index`)
+- **立即进入领域 4（安全、密码学与信任边界）**：[领域四总导图](../04-security-trust/00-security-trust-index.md) (`sec-00-index`)
+- **立即进入领域 5（分布式共识与 Web3 全栈）**：[领域五总导图](../05-distributed-web3/00-distributed-web3-index.md) (`cw3-00-index`)
+- **立即进入领域 6（现代金融与市场微观结构）**：[领域六总导图](../06-finance-markets/00-finance-markets-index.md) (`soc-00-index`)
+- **立即进入领域 7（能源电网与半导体产业）**：[领域七总导图](../07-energy-industry/00-energy-industry-index.md) (`found-00-index`)

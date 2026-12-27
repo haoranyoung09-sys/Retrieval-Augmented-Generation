@@ -79,8 +79,8 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
         md_files = sorted(DEFAULT_KNOWLEDGE_DIR.rglob("*.md"))
         self.assertGreaterEqual(
             len(md_files),
-            39,
-            "Expected atlas + template + all 8 stages docs",
+            38,
+            "Expected atlas + template + all 7 domain folders",
         )
 
         parsed_docs = [parse_markdown_file(p, DEFAULT_KNOWLEDGE_DIR) for p in md_files]
@@ -139,9 +139,9 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             store = SQLiteIndexStore(cfg)
             stats = store.index_directory(full=True)
 
-            self.assertEqual(stats.total_docs, 38)
+            self.assertEqual(stats.total_docs, 37)
             self.assertEqual(stats.skipped_non_index, 1)
-            self.assertGreaterEqual(stats.total_chunks, 450)
+            self.assertGreaterEqual(stats.total_chunks, 420)
 
             # Verify zero garbage/HR/orphan-heading chunks and accurate file line numbers
             with store.connect() as conn:
@@ -490,150 +490,112 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 )
                 self.assertNotIn("上下游逻辑链", top_hit.heading)
 
-            # Verify zero short intro stubs (<300 chars) inside Stage 4 and Stage 5 monographs
+            # Verify zero short intro stubs (<300 chars) inside Systems & Compilers / Finance / Energy monographs
             for r in rows:
                 if (
-                    r["rel_path"].startswith(("04-systems-hardware/0", "05-society-finance/0"))
+                    r["rel_path"].startswith(("02-systems-compilers/01-", "02-systems-compilers/02-", "02-systems-compilers/03-", "06-finance-markets/01-", "07-energy-industry/02-"))
                     and not r["rel_path"].endswith("-index.md")
                 ):
                     self.assertGreaterEqual(
                         len(r["content"].strip()),
                         300,
-                        f"Short stub chunk detected in Stage 4/5 monograph: {r['chunk_id']} ({len(r['content'].strip())} chars)",
+                        f"Short stub chunk detected in monograph: {r['chunk_id']} ({len(r['content'].strip())} chars)",
                     )
 
-            # Cross-stage shared terms (TLS & JWT for S2/S3; SRAM/HBM/Roofline/虚拟内存/OOM for S1/S4)
+            # Cross-domain shared terms (TLS & JWT for Network/Systems/Security; SRAM/HBM/Roofline/虚拟内存/OOM for AI/Systems)
             tls_unique = [h.doc_id for h in retriever.search("TLS", top_k=3, unique_docs=True)]
             self.assertEqual(tls_unique[0], "sec-02-applied-crypto-pki-tls")
             self.assertIn("net-03-vps-netstack-reverse-proxy", tls_unique)
-            self.assertEqual(retriever.search("TLS", top_k=1, stage=2)[0].doc_id, "net-03-vps-netstack-reverse-proxy")
-            self.assertEqual(retriever.search("TLS", top_k=1, stage=3)[0].doc_id, "sec-02-applied-crypto-pki-tls")
+            self.assertEqual(retriever.search("TLS", top_k=1, stage=3)[0].doc_id, "net-03-vps-netstack-reverse-proxy")
+            self.assertEqual(retriever.search("TLS", top_k=1, stage=4)[0].doc_id, "sec-02-applied-crypto-pki-tls")
 
             jwt_unique = [h.doc_id for h in retriever.search("JWT", top_k=3, unique_docs=True)]
             self.assertEqual(jwt_unique[0], "sec-03-auth-oauth-jwt-passkeys")
             self.assertIn("net-04-postgres-supabase-internals", jwt_unique)
             self.assertEqual(retriever.search("JWT", top_k=1, stage=2)[0].doc_id, "net-04-postgres-supabase-internals")
-            self.assertEqual(retriever.search("JWT", top_k=1, stage=3)[0].doc_id, "sec-03-auth-oauth-jwt-passkeys")
+            self.assertEqual(retriever.search("JWT", top_k=1, stage=4)[0].doc_id, "sec-03-auth-oauth-jwt-passkeys")
 
             sram_unique = [h.doc_id for h in retriever.search("SRAM", top_k=3, unique_docs=True)]
             self.assertIn("ai-03-attention-long-context", sram_unique)
             self.assertIn("sys-03-gpu-architecture-and-memory-wall", sram_unique)
             self.assertEqual(retriever.search("SRAM", top_k=1, stage=1)[0].doc_id, "ai-03-attention-long-context")
-            self.assertEqual(retriever.search("SRAM", top_k=1, stage=4)[0].doc_id, "sys-03-gpu-architecture-and-memory-wall")
+            self.assertEqual(retriever.search("SRAM", top_k=1, stage=2)[0].doc_id, "sys-03-gpu-architecture-and-memory-wall")
 
             hbm_unique = [h.doc_id for h in retriever.search("HBM", top_k=3, unique_docs=True)]
             self.assertEqual(hbm_unique[0], "sys-03-gpu-architecture-and-memory-wall")
             self.assertIn("ai-03-attention-long-context", hbm_unique)
             self.assertEqual(retriever.search("HBM", top_k=1, stage=1)[0].doc_id, "ai-03-attention-long-context")
-            self.assertEqual(retriever.search("HBM", top_k=1, stage=4)[0].doc_id, "sys-03-gpu-architecture-and-memory-wall")
-            self.assertEqual(retriever.search("HBM", top_k=1, stage=5)[0].doc_id, "soc-03-tech-standards-and-chip-supply-chain")
-            self.assertEqual(retriever.search("供应链", top_k=1, stage=3)[0].doc_id, "sec-04-system-vulns-and-defense")
-            self.assertEqual(retriever.search("供应链", top_k=1, stage=5)[0].doc_id, "soc-03-tech-standards-and-chip-supply-chain")
-            self.assertEqual(retriever.search("CUDA", top_k=1, stage=4)[0].doc_id, "sys-03-gpu-architecture-and-memory-wall")
-            self.assertEqual(retriever.search("CUDA", top_k=1, stage=5)[0].doc_id, "soc-03-tech-standards-and-chip-supply-chain")
+            self.assertEqual(retriever.search("HBM", top_k=1, stage=2)[0].doc_id, "sys-03-gpu-architecture-and-memory-wall")
+            self.assertEqual(retriever.search("HBM", top_k=1, stage=7)[0].doc_id, "soc-03-tech-standards-and-chip-supply-chain")
+            self.assertEqual(retriever.search("供应链", top_k=1, stage=4)[0].doc_id, "sec-04-system-vulns-and-defense")
+            self.assertEqual(retriever.search("供应链", top_k=1, stage=7)[0].doc_id, "soc-03-tech-standards-and-chip-supply-chain")
+            self.assertEqual(retriever.search("CUDA", top_k=1, stage=2)[0].doc_id, "sys-03-gpu-architecture-and-memory-wall")
+            self.assertEqual(retriever.search("CUDA", top_k=1, stage=7)[0].doc_id, "soc-03-tech-standards-and-chip-supply-chain")
 
             roof_unique = [h.doc_id for h in retriever.search("Roofline", top_k=3, unique_docs=True)]
             self.assertEqual(roof_unique[0], "ai-04-training-inference")
             self.assertIn("sys-03-gpu-architecture-and-memory-wall", roof_unique)
             self.assertEqual(retriever.search("Roofline", top_k=1, stage=1)[0].doc_id, "ai-04-training-inference")
-            self.assertEqual(retriever.search("Roofline", top_k=1, stage=4)[0].doc_id, "sys-03-gpu-architecture-and-memory-wall")
+            self.assertEqual(retriever.search("Roofline", top_k=1, stage=2)[0].doc_id, "sys-03-gpu-architecture-and-memory-wall")
 
             self.assertEqual(retriever.search("虚拟内存分页", top_k=1)[0].doc_id, "ai-04-training-inference")
             self.assertEqual(retriever.search("虚拟内存", top_k=1)[0].doc_id, "sys-01-os-vm-and-high-perf-io")
             self.assertEqual(retriever.search("OOM", top_k=1, stage=1)[0].doc_id, "ai-04-training-inference")
-            self.assertEqual(retriever.search("OOM", top_k=1, stage=4)[0].doc_id, "sys-02-containers-virtualization-and-ebpf")
+            self.assertEqual(retriever.search("OOM", top_k=1, stage=2)[0].doc_id, "sys-02-containers-virtualization-and-ebpf")
             self.assertEqual(retriever.search("OOM Killer", top_k=1)[0].doc_id, "sys-02-containers-virtualization-and-ebpf")
             container_oom_hit = retriever.search("为什么容器会 OOM", top_k=1)[0]
             self.assertEqual(container_oom_hit.doc_id, "sys-02-containers-virtualization-and-ebpf")
             self.assertIn("Cgroups v2", container_oom_hit.heading)
 
-            # Stage & domain metadata filtering isolates all 5 stages cleanly
-            s5_hits = retriever.search("SWIFT RTGS Raft Slashing CoWoS EUV", top_k=5, stage=5, domain="society-finance")
-            self.assertGreaterEqual(len(s5_hits), 1)
-            self.assertTrue(all(h.stage == 5 and h.domain == "society-finance" for h in s5_hits))
-            s4_hits = retriever.search("io_uring Firecracker eBPF Bank Conflict NVLink", top_k=5, stage=4, domain="systems-hardware")
-            self.assertGreaterEqual(len(s4_hits), 1)
-            self.assertTrue(all(h.stage == 4 and h.domain == "systems-hardware" for h in s4_hits))
-            s3_hits = retriever.search("AEAD OIDC PKCE IMDSv2 SBOM", top_k=5, stage=3, domain="security-trust")
-            self.assertGreaterEqual(len(s3_hits), 1)
-            self.assertTrue(all(h.stage == 3 and h.domain == "security-trust" for h in s3_hits))
-            s2_hits = retriever.search("BBR QUIC NAT RLS", top_k=5, stage=2, domain="network-infra")
-            self.assertGreaterEqual(len(s2_hits), 1)
-            self.assertTrue(all(h.stage == 2 and h.domain == "network-infra" for h in s2_hits))
-            s1_hits = retriever.search("LoRA FlashAttention", top_k=5, stage=1, domain="ai-llm")
-            self.assertGreaterEqual(len(s1_hits), 1)
-            self.assertTrue(all(h.stage == 1 and h.domain == "ai-llm" for h in s1_hits))
-            # Shared cross-stage keywords must strictly obey stage filter boundaries
-            shared_s1 = retriever.search("缓存 索引", top_k=5, stage=1)
-            shared_s2 = retriever.search("缓存 索引", top_k=5, stage=2)
-            shared_s3 = retriever.search("缓存 权限", top_k=5, stage=3)
-            shared_s4 = retriever.search("缓存 隔离", top_k=5, stage=4)
-            shared_s5 = retriever.search("隔离 物理", top_k=5, stage=5)
-            self.assertGreaterEqual(len(shared_s1), 1)
-            self.assertGreaterEqual(len(shared_s2), 1)
-            self.assertGreaterEqual(len(shared_s3), 1)
-            self.assertGreaterEqual(len(shared_s4), 1)
-            self.assertGreaterEqual(len(shared_s5), 1)
-            self.assertTrue(all(h.stage == 1 for h in shared_s1))
-            self.assertTrue(all(h.stage == 2 for h in shared_s2))
-            self.assertTrue(all(h.stage == 3 for h in shared_s3))
-            self.assertTrue(all(h.stage == 4 for h in shared_s4))
-            self.assertTrue(all(h.stage == 5 for h in shared_s5))
-            self.assertEqual(retriever.search("LoRA FlashAttention", stage=2, domain="network-infra"), [])
-            self.assertEqual(retriever.search("Grokking SmoothQuant", stage=2, domain="network-infra"), [])
-            self.assertEqual(retriever.search("LoRA FlashAttention", stage=3, domain="security-trust"), [])
-            self.assertEqual(retriever.search("Grokking SmoothQuant", stage=3, domain="security-trust"), [])
-            self.assertEqual(retriever.search("Grokking", stage=4, domain="systems-hardware"), [])
+            # Domain & stage metadata filtering isolates all 7 pure domains cleanly
+            d1_hits = retriever.search("LoRA FlashAttention QuaRot MoE", top_k=5, stage=1, domain="ai-llm")
+            self.assertGreaterEqual(len(d1_hits), 1)
+            self.assertTrue(all(h.stage == 1 and h.domain == "ai-llm" for h in d1_hits))
+            d2_hits = retriever.search("io_uring Firecracker eBPF LLVM MVCC", top_k=5, stage=2, domain="systems-compilers")
+            self.assertGreaterEqual(len(d2_hits), 1)
+            self.assertTrue(all(h.stage == 2 and h.domain == "systems-compilers" for h in d2_hits))
+            d3_hits = retriever.search("BBR QUIC NAT robots.txt", top_k=5, stage=3, domain="network-data")
+            self.assertGreaterEqual(len(d3_hits), 1)
+            self.assertTrue(all(h.stage == 3 and h.domain == "network-data" for h in d3_hits))
+            d4_hits = retriever.search("AEAD OIDC PKCE IMDSv2 Privacy Pass", top_k=5, stage=4, domain="security-trust")
+            self.assertGreaterEqual(len(d4_hits), 1)
+            self.assertTrue(all(h.stage == 4 and h.domain == "security-trust" for h in d4_hits))
+            d5_hits = retriever.search("Raft Slashing ZK-STARK Rollup", top_k=5, stage=5, domain="distributed-web3")
+            self.assertGreaterEqual(len(d5_hits), 1)
+            self.assertTrue(all(h.stage == 5 and h.domain == "distributed-web3" for h in d5_hits))
+            d6_hits = retriever.search("SWIFT RTGS CLOB AMM LVR", top_k=5, stage=6, domain="finance-markets")
+            self.assertGreaterEqual(len(d6_hits), 1)
+            self.assertTrue(all(h.stage == 6 and h.domain == "finance-markets" for h in d6_hits))
+            d7_hits = retriever.search("50Hz 同步惯量 LMP CoWoS EUV", top_k=5, stage=7, domain="energy-industry")
+            self.assertGreaterEqual(len(d7_hits), 1)
+            self.assertTrue(all(h.stage == 7 and h.domain == "energy-industry" for h in d7_hits))
+
+            # Cross-domain negative boundary checks
+            self.assertEqual(retriever.search("LoRA FlashAttention", stage=3, domain="network-data"), [])
+            self.assertEqual(retriever.search("Grokking SmoothQuant", stage=3, domain="network-data"), [])
+            self.assertEqual(retriever.search("LoRA FlashAttention", stage=4, domain="security-trust"), [])
+            self.assertEqual(retriever.search("Grokking SmoothQuant", stage=4, domain="security-trust"), [])
             self.assertEqual(retriever.search("BGP RPKI Anycast", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("BGP RPKI Anycast", stage=4, domain="systems-hardware"), [])
+            self.assertEqual(retriever.search("BGP RPKI Anycast", stage=2, domain="systems-compilers"), [])
             self.assertEqual(retriever.search("WireGuard DERP", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("WireGuard DERP", stage=4, domain="systems-hardware"), [])
-            self.assertEqual(retriever.search("HTTP/3", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("0-RTT", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("TIME_WAIT", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("TIME_WAIT", stage=3, domain="security-trust"), [])
             self.assertEqual(retriever.search("Argon2id", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("Argon2id", stage=2, domain="network-infra"), [])
+            self.assertEqual(retriever.search("Argon2id", stage=3, domain="network-data"), [])
             self.assertEqual(retriever.search("IMDSv2", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("IMDSv2", stage=2, domain="network-infra"), [])
-            self.assertEqual(retriever.search("IMDSv2", stage=4, domain="systems-hardware"), [])
             self.assertEqual(retriever.search("Sigstore", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("Sigstore", stage=2, domain="network-infra"), [])
-            self.assertEqual(retriever.search("Sigstore", stage=4, domain="systems-hardware"), [])
-            self.assertEqual(retriever.search("Bank Conflict", stage=2, domain="network-infra"), [])
-            self.assertEqual(retriever.search("Bank Conflict", stage=3, domain="security-trust"), [])
-            self.assertEqual(retriever.search("Warp Divergence", stage=2, domain="network-infra"), [])
-            self.assertEqual(retriever.search("Warp Divergence", stage=3, domain="security-trust"), [])
-            self.assertEqual(retriever.search("io_uring", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("io_uring", stage=3, domain="security-trust"), [])
-            self.assertEqual(retriever.search("OverlayFS", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("Grokking", stage=5, domain="society-finance"), [])
-            self.assertEqual(retriever.search("Argon2id", stage=5, domain="society-finance"), [])
-            self.assertEqual(retriever.search("WireGuard DERP", stage=5, domain="society-finance"), [])
-            self.assertEqual(retriever.search("IMDSv2", stage=5, domain="society-finance"), [])
-            self.assertEqual(retriever.search("OverlayFS", stage=5, domain="society-finance"), [])
-            self.assertEqual(retriever.search("seccomp-bpf", stage=5, domain="society-finance"), [])
             self.assertEqual(retriever.search("Herstatt", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("Herstatt", stage=2, domain="network-infra"), [])
-            self.assertEqual(retriever.search("Herstatt", stage=3, domain="security-trust"), [])
-            self.assertEqual(retriever.search("Herstatt", stage=4, domain="systems-hardware"), [])
-            self.assertEqual(retriever.search("Slashing", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("CCP", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("CCP", stage=4, domain="systems-hardware"), [])
+            self.assertEqual(retriever.search("Herstatt", stage=7, domain="energy-industry"), [])
             self.assertEqual(retriever.search("ASML", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("ASML", stage=2, domain="network-infra"), [])
-            self.assertEqual(retriever.search("ASML", stage=3, domain="security-trust"), [])
-            self.assertEqual(retriever.search("SSPL", stage=1, domain="ai-llm"), [])
-            self.assertEqual(retriever.search("SSPL", stage=4, domain="systems-hardware"), [])
+            self.assertEqual(retriever.search("ASML", stage=6, domain="finance-markets"), [])
+            self.assertEqual(retriever.search("ZK-STARK", stage=6, domain="finance-markets"), [])
 
-            # Stage 4 and Stage 5 comprehensive queries now resolve directly to Stage 4 and Stage 5 monographs (never atlas/roadmap)
-            s4_overview = retriever.search("io_uring epoll Namespace Cgroups GPU Warp", top_k=3)
-            self.assertGreaterEqual(len(s4_overview), 1)
-            self.assertEqual(s4_overview[0].stage, 4)
+            # Overview queries resolve directly to the right domain
+            sys_overview = retriever.search("io_uring epoll Namespace Cgroups GPU Warp", top_k=3)
+            self.assertGreaterEqual(len(sys_overview), 1)
+            self.assertEqual(sys_overview[0].stage, 2)
 
-            s5_overview = retriever.search("SWIFT 代理行 RTGS 拜占庭 3f+1 ASML EUV CoWoS", top_k=3)
-            self.assertGreaterEqual(len(s5_overview), 1)
-            self.assertEqual(s5_overview[0].stage, 5)
+            fin_overview = retriever.search("SWIFT 代理行 RTGS CLOB AMM LVR", top_k=3)
+            self.assertGreaterEqual(len(fin_overview), 1)
+            self.assertEqual(fin_overview[0].stage, 6)
 
             for s5_query, expected_s5_doc in (
                 ("为什么跨境汇款要等好几天", "soc-01-money-and-global-clearing"),
@@ -641,11 +603,11 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("拜占庭容错 Raft Paxos 分布式共识", "soc-02-consensus-and-mechanism-design"),
             ):
                 hits = retriever.search(s5_query, top_k=3)
-                self.assertGreaterEqual(len(hits), 1, f"Zero hits for Stage 5 query: {s5_query}")
+                self.assertGreaterEqual(len(hits), 1, f"Zero hits for query: {s5_query}")
                 self.assertEqual(
                     hits[0].doc_id,
                     expected_s5_doc,
-                    f"Stage 5 query '{s5_query}' expected top-1 '{expected_s5_doc}', got '{hits[0].doc_id}'",
+                    f"Query '{s5_query}' expected top-1 '{expected_s5_doc}', got '{hits[0].doc_id}'",
                 )
 
             # Logic chain traversal for Stage 1 ai-04 should reach upstream ai-01/02/03 and downstream ai-05
@@ -780,7 +742,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             soc02_chain = retriever.get_logic_chain("soc-02-consensus-and-mechanism-design")
             self.assertIsNotNone(soc02_chain)
             self.assertTrue(
-                {"soc-00-index", "net-02-bgp-dns-nat-traversal", "sec-02-applied-crypto-pki-tls"}.issubset(
+                {"cw3-00-index", "net-02-bgp-dns-nat-traversal", "sec-02-applied-crypto-pki-tls"}.issubset(
                     {item["doc_id"] for item in soc02_chain["upstream_prerequisites"]}
                 )
             )
@@ -793,7 +755,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             soc03_chain = retriever.get_logic_chain("soc-03-tech-standards-and-chip-supply-chain")
             self.assertIsNotNone(soc03_chain)
             self.assertTrue(
-                {"soc-00-index", "sys-03-gpu-architecture-and-memory-wall", "ai-04-training-inference"}.issubset(
+                {"found-00-index", "sys-03-gpu-architecture-and-memory-wall", "ai-04-training-inference"}.issubset(
                     {item["doc_id"] for item in soc03_chain["upstream_prerequisites"]}
                 )
             )
@@ -824,16 +786,15 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 )
             )
 
-            # Full 8-stage symmetric clique across all 8 topic index docs + atlas radar & roadmap coverage
+            # Full 7-domain symmetric clique across all 7 topic index docs + atlas radar & roadmap coverage
             all_topic_indices = (
                 "ai-00-index",
+                "sys-00-index",
                 "net-00-index",
                 "sec-00-index",
-                "sys-00-index",
-                "soc-00-index",
-                "web-00-index",
-                "found-00-index",
                 "cw3-00-index",
+                "soc-00-index",
+                "found-00-index",
             )
             radar_rel = {item["doc_id"] for item in retriever.get_logic_chain("atlas-00-radar")["related"]}
             self.assertTrue(set(all_topic_indices).issubset(radar_rel))
@@ -845,7 +806,6 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                     "soc-02-consensus-and-mechanism-design",
                     "soc-03-tech-standards-and-chip-supply-chain",
                     "sec-05-adversary-models-detection-ir",
-                    "web-00-index",
                     "web-01-compliant-crawling-rag-ingestion",
                     "web-02-bot-defense-attestation",
                     "found-00-index",

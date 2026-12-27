@@ -161,6 +161,6 @@ flowchart LR
 
 ## 8. 上下游逻辑链
 
-- **前置基础**：[01-higher-order-matrices-and-tensors.md](./01-higher-order-matrices-and-tensors.md)（理解低秩投影、双线性门控与谱范数）
-- **下一章（深入注意力机制、位置旋转与长上下文瓶颈）**：[03-attention-geometry-and-long-context.md](./03-attention-geometry-and-long-context.md) (`ai-03-attention-long-context`)
-- **延伸关联**：[04-training-alignment-and-inference-systems.md](./04-training-alignment-and-inference-systems.md)（看 Grokking 顿悟如何逼出通用内部回路、以及 Pre-LN/量化中的激活离群通道现象）
+- **前置基础**：[01-higher-order-matrices-and-tensors.md](01-higher-order-matrices-and-tensors.md)（理解低秩投影、双线性门控与谱范数）
+- **下一章（深入注意力机制、位置旋转与长上下文瓶颈）**：[03-attention-geometry-and-long-context.md](03-attention-geometry-and-long-context.md) (`ai-03-attention-long-context`)
+- **延伸关联**：[04-training-alignment-and-inference-systems.md](04-training-alignment-and-inference-systems.md)（看 Grokking 顿悟如何逼出通用内部回路、以及 Pre-LN/量化中的激活离群通道现象）

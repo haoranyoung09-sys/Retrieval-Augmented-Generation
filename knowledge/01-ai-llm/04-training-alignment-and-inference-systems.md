@@ -199,7 +199,7 @@ $$\text{KV Cache 显存} = \underbrace{2}_{\text{K 和 V}} \times L \times n_{kv
 
 ## 7. 上下游逻辑链
 
-- **前置基础**：[01-higher-order-matrices-and-tensors.md](./01-higher-order-matrices-and-tensors.md)（Hessian、低秩、谱范数）与 [03-attention-geometry-and-long-context.md](./03-attention-geometry-and-long-context.md)（KV Cache、GQA/MLA、FlashAttention）
-- **下一章（当参数记忆撞上时效、容量与幻觉上限 → 现代 RAG 工程体系）**：[05-modern-rag-retrieval-and-hallucination-control.md](./05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`)
-- **跨阶段连接（阶段 4 系统与硬件物理闭环）**：PagedAttention 所源自的 OS 虚拟内存多级页表与分页机制见 [操作系统内核、虚拟内存与高性能 IO](../04-systems-hardware/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)；Roofline 硬件拐点、SRAM/HBM 存储金字塔、Tensor Core 算子融合与 NVLink/RDMA 并行通信墙见 [GPU 硬件物理、SIMT 并行计算与算力互连墙](../04-systems-hardware/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)。
-- **跨阶段连接（阶段 5 算力供应链与生态闭环）**：理解大模型算力资本开支、CUDA 软件栈锁定与 CoWoS/HBM 产能瓶颈，见 [现代科技生态隐性权力结构与全球半导体算力供应链](../05-society-finance/03-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`)。
+- **前置基础**：[01-higher-order-matrices-and-tensors.md](01-higher-order-matrices-and-tensors.md)（Hessian、低秩、谱范数）与 [03-attention-geometry-and-long-context.md](03-attention-geometry-and-long-context.md)（KV Cache、GQA/MLA、FlashAttention）
+- **下一章（当参数记忆撞上时效、容量与幻觉上限 → 现代 RAG 工程体系）**：[05-modern-rag-retrieval-and-hallucination-control.md](05-modern-rag-retrieval-and-hallucination-control.md) (`ai-05-modern-rag`)
+- **跨阶段连接（阶段 4 系统与硬件物理闭环）**：PagedAttention 所源自的 OS 虚拟内存多级页表与分页机制见 [操作系统内核、虚拟内存与高性能 IO](../02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) (`sys-01-os-vm-and-high-perf-io`)；Roofline 硬件拐点、SRAM/HBM 存储金字塔、Tensor Core 算子融合与 NVLink/RDMA 并行通信墙见 [GPU 硬件物理、SIMT 并行计算与算力互连墙](../02-systems-compilers/03-gpu-architecture-and-memory-wall.md) (`sys-03-gpu-architecture-and-memory-wall`)。
+- **跨阶段连接（阶段 5 算力供应链与生态闭环）**：理解大模型算力资本开支、CUDA 软件栈锁定与 CoWoS/HBM 产能瓶颈，见 [现代科技生态隐性权力结构与全球半导体算力供应链](../07-energy-industry/02-tech-standards-and-chip-supply-chain.md) (`soc-03-tech-standards-and-chip-supply-chain`)。
