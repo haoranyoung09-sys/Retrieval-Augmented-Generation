@@ -7,8 +7,8 @@ status: complete
 difficulty: intermediate
 tags: [ai, llm, index, roadmap, transformer, rag, quantization, distillation, moe]
 prerequisites: [atlas-00-radar]
-related: [ai-00a-ml-math-optimization-foundations, ai-00b-neural-transformer-foundations, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, cw3-01-llm-quantization, cw3-02-distillation-moe-frontiers, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
-summary: 领域一（AI 与大模型）文档索引：涵盖机器学习数学与标准 Transformer 基础（00a–00b），以及高阶矩阵、表示几何、长上下文注意力、训练推理系统、RAG 与量化/蒸馏/MoE 压缩（01–07）。
+related: [ai-00a-ml-math-optimization-foundations, ai-00b-neural-transformer-foundations, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, cw3-01-llm-quantization, cw3-02-distillation-moe-frontiers, ai-08-refusal-geometry-steering, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
+summary: 领域一（AI 与大模型）文档索引：涵盖机器学习数学与标准 Transformer 基础（00a–00b），以及高阶矩阵、表示几何、长上下文注意力、训练推理系统、RAG、量化/蒸馏/MoE 压缩与对齐拒答几何（01–08）。
 ---
 
 # 领域一索引：AI 与大模型
@@ -28,6 +28,8 @@ flowchart LR
     M4 --> M5["05 现代 RAG 与幻觉控制<br/>BM25+RRF / HNSW / Rerank"]
     M4 --> M6["06 低比特量化与旋转消除<br/>AWQ / GPTQ / QuaRot / 1.58-bit"]
     M4 --> M7["07 蒸馏 / MoE / 压缩前沿<br/>R1 蒸馏 / 无辅助损失路由 / TIES"]
+    M2 --> M8["08 对齐拒答几何与表征干预<br/>过度拒答 / 正交消融 / 外部护栏"]
+    M4 --> M8
 ```
 
 ## 2. 文档清单
@@ -43,6 +45,7 @@ flowchart LR
 | 05 | 进阶 | [现代 RAG 深层架构、检索底层与幻觉控制链](05-modern-rag-retrieval-and-hallucination-control.md) | BM25+RRF 混合检索、HNSW/IVF-PQ、ColBERT/Rerank、父子分块、RAG Triad 与幻觉防线 |
 | 06 | 进阶 | [大模型低比特量化底层物理](06-llm-quantization-and-extreme-bit-compression.md) | NF4 双重量化、激活离群通道、SmoothQuant/GPTQ/AWQ、QuaRot Hadamard 旋转、BitNet 1.58-bit |
 | 07 | 进阶 | [模型蒸馏深层机理、MoE 稀疏专家架构与前沿模型压缩全景](07-model-distillation-moe-and-compression-frontiers.md) | 暗知识与正反向 KL、On-Policy/R1 蒸馏、细粒度共享专家 MoE、2:4 稀疏、TIES/DARE 合并 |
+| 08 | 进阶 | [开源大模型对齐机制、拒答几何、表征干预与安全边界](08-alignment-refusal-geometry-and-representation-steering.md) | 过度拒答、残差流拒答方向提取、激活干预与权重正交消融（Abliteration）、微调重校准与外部安全护栏 |
 
 ## 3. 关联领域
 
