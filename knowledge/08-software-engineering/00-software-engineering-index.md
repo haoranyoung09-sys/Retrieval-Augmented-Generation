@@ -5,10 +5,10 @@ stage: 8
 domain: software-engineering
 status: complete
 difficulty: intermediate
-tags: [software-engineering, frontend, backend, api, architecture, boundaries, permissions, privacy, compliance, production, docker, file-formats, observability, sre, git, cicd, index, mindmap]
+tags: [software-engineering, frontend, backend, api, architecture, boundaries, permissions, privacy, compliance, production, docker, file-formats, observability, sre, git, cicd, formal-verification, tla-plus, index, mindmap]
 prerequisites: [atlas-00-radar]
-related: [swe-00a-software-stack-foundations, swe-01-frontend-client-boundaries, swe-02-backend-api-reliability, swe-03-app-archetypes-boundaries, swe-04-privacy-compliance-production, swe-05-docker-deployment-engineering, swe-06-file-formats-and-serialization, swe-07-observability-sre-debugging, swe-08-git-architecture-cicd, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index]
-summary: 领域八（软件架构、前后端工程与上线边界）文档索引与思维导图：涵盖全栈基础（00a）、前端边界（01）、后端可靠性（02）、六类软件权限安全（03）、隐私合规与上线核查（04）、Docker 容器部署（05）、文件格式与序列化（06）、可观测性与 SRE 排障（07）及 Git 内核/模块化架构/CI-CD 治理（08）。
+related: [swe-00a-software-stack-foundations, swe-01-frontend-client-boundaries, swe-02-backend-api-reliability, swe-03-app-archetypes-boundaries, swe-04-privacy-compliance-production, swe-05-docker-deployment-engineering, swe-06-file-formats-and-serialization, swe-07-observability-sre-debugging, swe-08-git-architecture-cicd, swe-09-time-money-unicode-verification, ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, math-00-index]
+summary: 领域八（软件架构、前后端工程与上线边界）文档索引与思维导图：涵盖全栈基础（00a）、前端边界（01）、后端可靠性（02）、六类软件权限安全（03）、隐私合规与上线核查（04）、Docker 容器部署（05）、文件格式与序列化（06）、可观测性与 SRE 排障（07）、Git 内核/模块化架构/CI-CD 治理（08），及时间/货币/Unicode 陷阱与 PBT/混沌/TLA+ 高阶验证（09）。
 ---
 
 # 领域八索引：软件架构、前后端工程与上线边界
@@ -24,6 +24,7 @@ mindmap
       00a 全栈交付基础 — 前后端契约 · 环境隔离 · 密钥防泄露 · 测试金字塔
       08 Git 内核、架构与 CI-CD — Blob-Tree-Commit DAG · 原子提交与 bisect · 模块化单体与康威定律 · 不可变制品与 Feature Flags
       06 文件格式与序列化全景 — 魔数 · UTF-8 与 BOM · JSON-YAML-CSV 陷阱 · Protobuf 与 Parquet 与 Safetensors · ZIP 与 PDF
+      09 隐形数据陷阱与高阶验证 — 单调时钟与夏令时 · 货币定点与银行家舍入 · Unicode 字素簇 · PBT 与混沌工程与 TLA+
     前后端与全形态软件边界
       01 前端工程与客户端边界 — 渲染管线 · CSR-SSR-RSC 水合 · 状态隔离 · 客户端不可信与 XSS 净化
       02 后端 API 与生产可靠性 — Schema 校验 · 幂等与并发锁 · Webhook 验签 · 队列 DLQ · Presigned URL · 零停机迁移
@@ -46,6 +47,7 @@ flowchart LR
     ARCH["03 六类软件边界与权限<br/>SaaS / 移动 / Electron / 插件 / CLI-AI"]
     DOCK["05 Docker 容器与部署工程<br/>多阶段 / BuildKit / PID 1 / Compose"]
     SRE["07 可观测性、SRE 与排障<br/>OTel / 错误预算 / 熔断 / 火焰图"]
+    VER["09 隐形陷阱与高阶验证<br/>时钟-货币-Unicode / PBT / 混沌 / TLA+"]
     PRIV["04 数据隐私与上线核查<br/>PII 脱敏 / 加密粉碎 / 费用熔断 / 清单"]
 
     F0 -->|"规范版本历史、模块边界与自动化门禁"| GIT
@@ -61,6 +63,9 @@ flowchart LR
     BE -->|"限流、重试抖动与链路排障闭环"| SRE
     ARCH -->|"权限隔离之上叠加隐私合规与灾备"| PRIV
     SRE -->|"日志脱敏与恢复演练落地最终核查"| PRIV
+    FMT -->|"补齐时区、货币精度与字素簇边界陷阱"| VER
+    BE -->|"用契约测试、PBT、混沌工程与 TLA+ 提前拦截隐蔽并发缺陷"| VER
+    VER -->|"把反例回归与故障注入纳入稳定性体系"| SRE
 ```
 
 ## 3. 文档清单与实战推理路径
@@ -76,6 +81,7 @@ flowchart LR
 | 06 | 进阶 | [常见文件格式全景：字符编码、数据序列化、列式存储、压缩归档与多媒体容器](06-file-formats-encoding-and-serialization.md) | 文件魔数、UTF-8/BOM/CRLF、JSON/YAML/TOML/CSV 陷阱、Protobuf/Parquet/Safetensors/GGUF、tar/ZIP/zstd 压缩、JPEG EXIF/SVG/MP4/PDF |
 | 07 | 进阶 | [可观测性、SRE 稳定性工程、系统排障思维链与性能剖析实战](07-observability-sre-incident-debugging-and-performance.md) | OpenTelemetry 三大支柱关联、高基数标签防爆、SLI/SLO/错误预算、尾延迟放大、Full Jitter/熔断/舱壁、USE 排障、火焰图与无责复盘 |
 | 08 | 进阶 | [Git 对象模型内核、模块化软件架构与现代 CI/CD 工程治理](08-git-internals-code-architecture-and-ci-cd-engineering.md) | Git Blob/Tree/Commit DAG、原子化提交与 `reflog`/`bisect`、模块化单体 vs 微服务与康威定律、一次构建多环境晋级与 Feature Flags |
+| 09 | 进阶 | [软件工程高频隐形陷阱（时间、货币、Unicode）与高阶验证体系（PBT、混沌工程、TLA+）](09-time-money-unicode-pitfalls-and-formal-verification.md) | 单调时钟/IANA 时区/夏令时/闰秒、定点货币与银行家舍入分摊守恒、Unicode 字素簇与 NFC/NFD、契约测试/PBT/混沌工程与 TLA+ 模型检测 |
 
 ### 典型实战思维链（按问题直达）
 
@@ -94,3 +100,4 @@ flowchart LR
   - [领域五：分布式系统与 Web3](../05-distributed-web3/00-distributed-web3-index.md)
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
+  - [领域九：应用统计、排队论、控制论与决策科学](../09-math-stats-decisions/00-math-stats-decisions-index.md)
