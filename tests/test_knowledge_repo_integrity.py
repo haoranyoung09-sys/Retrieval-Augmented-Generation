@@ -79,8 +79,8 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
         md_files = sorted(DEFAULT_KNOWLEDGE_DIR.rglob("*.md"))
         self.assertGreaterEqual(
             len(md_files),
-            72,
-            "Expected 3 atlas docs + template + 8 domain indexes + 11 foundations + 49 deep monographs",
+            86,
+            "Expected 3 atlas docs + template + 9 domain indexes + 12 foundations + 61 deep monographs",
         )
 
         parsed_docs = [parse_markdown_file(p, DEFAULT_KNOWLEDGE_DIR) for p in md_files]
@@ -139,9 +139,9 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             store = SQLiteIndexStore(cfg)
             stats = store.index_directory(full=True)
 
-            self.assertEqual(stats.total_docs, 71)
+            self.assertEqual(stats.total_docs, 85)
             self.assertEqual(stats.skipped_non_index, 1)
-            self.assertGreaterEqual(stats.total_chunks, 740)
+            self.assertGreaterEqual(stats.total_chunks, 900)
 
             # Verify zero garbage/HR/orphan-heading chunks and accurate file line numbers
             with store.connect() as conn:
@@ -220,7 +220,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("TLS", "sec-02-applied-crypto-pki-tls"),
                 ("TLS1.3", "sec-02-applied-crypto-pki-tls"),
                 ("TLS1.2", "sec-02-applied-crypto-pki-tls"),
-                ("HNDL", "sec-02-applied-crypto-pki-tls"),
+                ("HNDL", "sec-08-memory-safety-pqc-migration"),
                 ("OCSP Stapling", "sec-02-applied-crypto-pki-tls"),
                 ("CAA", "sec-02-applied-crypto-pki-tls"),
                 ("CRLite", "sec-02-applied-crypto-pki-tls"),
@@ -369,7 +369,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("3f+1", "soc-02-consensus-and-mechanism-design"),
                 ("PBFT HotStuff", "soc-02-consensus-and-mechanism-design"),
                 ("女巫攻击 Sybil PoW PoS Slashing", "soc-02-consensus-and-mechanism-design"),
-                ("激励相容 机制设计 VCG 二价拍卖", "soc-02-consensus-and-mechanism-design"),
+                ("激励相容 机制设计 VCG 二价拍卖", "math-03-causal-inference-game-optimization"),
                 ("MEV 三明治攻击 PBS 高频交易 HFT", "soc-02-consensus-and-mechanism-design"),
                 ("flp cap pacelc raft fencing token bft 3f+1 sybil slashing mev pbs", "soc-02-consensus-and-mechanism-design"),
                 ("IETF IEEE W3C 3GPP 技术标准", "soc-03-tech-standards-and-chip-supply-chain"),
@@ -479,6 +479,20 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("数据中心 PUE WUE 120kW 机柜 冷板液冷 DLC 浸没式液冷 鸭子曲线 LFP 核电 SMR 硬件折旧 TCO MFU", "eng-03-datacenter-cooling-storage-economics"),
                 ("OpenTelemetry 高基数爆炸 Cardinality Explosion 尾延迟放大 SLI SLO 错误预算 Full Jitter 熔断器 舱壁 On-CPU Off-CPU 火焰图 无责复盘", "swe-07-observability-sre-debugging"),
                 ("Git Merkle DAG Blob Tree Commit reflog bisect 原子化提交 模块化单体 康威定律 绞杀者模式 Build Once Deploy Many Feature Flags", "swe-08-git-architecture-cicd"),
+                # 14 new monographs across Domains 01-08 & Brand-New Domain 09 (Math, Stats & Decisions)
+                ("FSDP Zero-Bubble Ring Attention Prefill-Decode 分离推理 静默错算 SDC", "ai-11-distributed-training-disaggregated-serving"),
+                ("为什么 GBDT XGBoost 表格数据强于深度学习 双塔召回 SRM 样本比例失衡", "ai-12-classical-ml-recsys-ab-testing"),
+                ("OLAP 向量化执行 SIMD 延迟物化 Late Materialization Apache Iceberg Lakehouse", "sys-10-olap-vectorized-lakehouse"),
+                ("云 VPC VXLAN MTU 黑洞 Maglev DSR 负载均衡 Ambient Mesh 5G RRC 耗电", "net-06-cloud-vpc-lb-mesh-wireless"),
+                ("Use-After-Free ASLR CFI ARM PAC MTE Fuzzing 后量子密码 ML-KEM ML-DSA", "sec-08-memory-safety-pqc-migration"),
+                ("Apache Flink Event Time Watermark 水位线 空闲分区 Chandy-Lamport 快照", "dist-05-stream-processing-watermarks-snapshots"),
+                ("Kubernetes Reconciliation Loop 调谐循环 Informer etcd Watch PDB QoS Terraform Drift GitOps", "dist-06-kubernetes-control-plane-scheduling"),
+                ("企业价值 DCF WACC 优先清算权 Liquidation Preference SaaS NDR Rule of 40 现金转换周期", "fin-04-corporate-finance-valuation-unit-econ"),
+                ("单调时钟 夏令时 闰秒 银行家舍入 字素簇 Grapheme Cluster Property-Based Testing TLA+ 形式化验证", "swe-09-time-money-unicode-verification"),
+                ("贝叶斯基率谬误 Base Rate Fallacy 辛普森悖论 p 值 多重检验 FDR", "math-00a-probability-stats-foundations"),
+                ("排队论 Little Law M/M/1 Kingman 公式 利用率拐点 LIFO CoDel 亚稳态故障 Load Shedding", "math-01-queuing-theory-capacity"),
+                ("控制论 PID 控制器 积分饱和 Integral Windup 时滞振荡 相位裕度 长鞭效应 Bullwhip Effect 迟滞死区", "math-02-control-theory-feedback-stability"),
+                ("因果推断 DAG 混杂因子 对撞偏倚 Collider Berkson 悖论 双重差分 DiD 纳什均衡 线性规划 影子价格", "math-03-causal-inference-game-optimization"),
             ]
             for query, expected_doc_id in cases:
                 hits = retriever.search(query, top_k=3)
@@ -553,6 +567,8 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                             "01-ai-llm/08-",
                             "01-ai-llm/09-",
                             "01-ai-llm/10-",
+                            "01-ai-llm/11-",
+                            "01-ai-llm/12-",
                             "02-systems-compilers/01-",
                             "02-systems-compilers/02-",
                             "02-systems-compilers/03-",
@@ -560,15 +576,22 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                             "02-systems-compilers/07-",
                             "02-systems-compilers/08-",
                             "02-systems-compilers/09-",
+                            "02-systems-compilers/10-",
                             "03-network-data/05-",
+                            "03-network-data/06-",
                             "04-security-trust/07-",
+                            "04-security-trust/08-",
                             "05-distributed-web3/03-",
                             "05-distributed-web3/04-",
+                            "05-distributed-web3/05-",
+                            "05-distributed-web3/06-",
                             "06-finance-markets/01-",
                             "06-finance-markets/03-",
+                            "06-finance-markets/04-",
                             "07-energy-industry/02-",
                             "07-energy-industry/03-",
                             "08-software-engineering/0",
+                            "09-math-stats-decisions/0",
                         )
                     )
                 ) and not r["rel_path"].endswith("-index.md"):
@@ -578,7 +601,15 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                         f"Short stub chunk detected in monograph: {r['chunk_id']} ({len(r['content'].strip())} chars)",
                     )
 
-            # Cross-domain shared terms (TLS & JWT for Network/Systems/Security; SRAM/HBM/Roofline/虚拟内存/OOM for AI/Systems)
+            # Cross-domain shared terms (TLS & JWT for Network/Systems/Security; HNDL for PQC/TLS; SRAM/HBM/Roofline/虚拟内存/OOM for AI/Systems)
+            hndl_unique = [h.doc_id for h in retriever.search("HNDL", top_k=3, unique_docs=True)]
+            self.assertEqual(hndl_unique[0], "sec-08-memory-safety-pqc-migration")
+            self.assertIn("sec-02-applied-crypto-pki-tls", hndl_unique)
+            mech_unique = [h.doc_id for h in retriever.search("机制设计 VCG 二价拍卖", top_k=3, unique_docs=True)]
+            self.assertIn("math-03-causal-inference-game-optimization", mech_unique)
+            self.assertIn("soc-02-consensus-and-mechanism-design", mech_unique)
+            self.assertEqual(retriever.search("机制设计 VCG", top_k=1, stage=5)[0].doc_id, "soc-02-consensus-and-mechanism-design")
+            self.assertEqual(retriever.search("机制设计 VCG", top_k=1, stage=9)[0].doc_id, "math-03-causal-inference-game-optimization")
             tls_unique = [h.doc_id for h in retriever.search("TLS", top_k=3, unique_docs=True)]
             self.assertEqual(tls_unique[0], "sec-02-applied-crypto-pki-tls")
             self.assertIn("net-03-vps-netstack-reverse-proxy", tls_unique)
@@ -648,6 +679,9 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             d8_hits = retriever.search("Hydration Presigned URL Electron IPC PII 日志脱敏", top_k=5, stage=8, domain="software-engineering")
             self.assertGreaterEqual(len(d8_hits), 1)
             self.assertTrue(all(h.stage == 8 and h.domain == "software-engineering" for h in d8_hits))
+            d9_hits = retriever.search("排队论 Little Law PID 积分饱和 因果 DAG 影子价格", top_k=5, stage=9, domain="math-stats-decisions")
+            self.assertGreaterEqual(len(d9_hits), 1)
+            self.assertTrue(all(h.stage == 9 and h.domain == "math-stats-decisions" for h in d9_hits))
             self.assertEqual(retriever.search("Crypto-Shredding", stage=1, domain="ai-llm"), [])
             self.assertEqual(retriever.search("Electron IPC", stage=6, domain="finance-markets"), [])
 
@@ -867,7 +901,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 )
             )
 
-            # Full 8-domain symmetric clique across all 8 topic index docs + atlas radar & roadmap coverage
+            # Full 9-domain symmetric clique across all 9 topic index docs + atlas radar & roadmap coverage
             all_topic_indices = (
                 "ai-00-index",
                 "sys-00-index",
@@ -877,6 +911,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 "soc-00-index",
                 "found-00-index",
                 "swe-00-index",
+                "math-00-index",
             )
             radar_rel = {item["doc_id"] for item in retriever.get_logic_chain("atlas-00-radar")["related"]}
             self.assertTrue(set(all_topic_indices).issubset(radar_rel))
@@ -918,19 +953,33 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                     "swe-06-file-formats-and-serialization",
                     "swe-07-observability-sre-debugging",
                     "swe-08-git-architecture-cicd",
+                    "swe-09-time-money-unicode-verification",
                     "ai-08-refusal-geometry-steering",
                     "ai-09-agents-context-evals",
                     "ai-10-multimodal-diffusion-flow",
+                    "ai-11-distributed-training-disaggregated-serving",
+                    "ai-12-classical-ml-recsys-ab-testing",
                     "sys-06-sqlite-embedded-databases",
                     "sys-07-programming-languages-landscape",
                     "sys-08-data-structures-cache-algorithms",
                     "sys-09-storage-ssd-fs-object",
+                    "sys-10-olap-vectorized-lakehouse",
                     "net-05-cdn-api-protocols-webrtc",
+                    "net-06-cloud-vpc-lb-mesh-wireless",
                     "sec-07-secrets-kms-tee-pets",
+                    "sec-08-memory-safety-pqc-migration",
                     "dist-03-caching-messaging-event-driven",
                     "dist-04-distributed-storage-sharding-crdt",
+                    "dist-05-stream-processing-watermarks-snapshots",
+                    "dist-06-kubernetes-control-plane-scheduling",
                     "fin-03-derivatives-risk-macro-cycles",
+                    "fin-04-corporate-finance-valuation-unit-econ",
                     "eng-03-datacenter-cooling-storage-economics",
+                    "math-00-index",
+                    "math-00a-probability-stats-foundations",
+                    "math-01-queuing-theory-capacity",
+                    "math-02-control-theory-feedback-stability",
+                    "math-03-causal-inference-game-optimization",
                     "atlas-02-mindmap-thinking-chains",
                 }.issubset(roadmap_rel)
             )
@@ -969,6 +1018,18 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("swe-06-file-formats-and-serialization", "sys-00a-computer-arch-os-foundations"),
                 ("swe-07-observability-sre-debugging", "swe-02-backend-api-reliability"),
                 ("swe-08-git-architecture-cicd", "swe-00a-software-stack-foundations"),
+                ("swe-09-time-money-unicode-verification", "swe-06-file-formats-and-serialization"),
+                ("ai-11-distributed-training-disaggregated-serving", "ai-04-training-inference"),
+                ("ai-12-classical-ml-recsys-ab-testing", "ai-00a-ml-math-optimization-foundations"),
+                ("sys-10-olap-vectorized-lakehouse", "sys-09-storage-ssd-fs-object"),
+                ("net-06-cloud-vpc-lb-mesh-wireless", "net-03-vps-netstack-reverse-proxy"),
+                ("sec-08-memory-safety-pqc-migration", "sec-02-applied-crypto-pki-tls"),
+                ("dist-05-stream-processing-watermarks-snapshots", "dist-03-caching-messaging-event-driven"),
+                ("dist-06-kubernetes-control-plane-scheduling", "soc-02-consensus-and-mechanism-design"),
+                ("fin-04-corporate-finance-valuation-unit-econ", "fin-00a-accounting-money-markets-foundations"),
+                ("math-01-queuing-theory-capacity", "math-00a-probability-stats-foundations"),
+                ("math-02-control-theory-feedback-stability", "math-01-queuing-theory-capacity"),
+                ("math-03-causal-inference-game-optimization", "math-00a-probability-stats-foundations"),
                 ("atlas-02-mindmap-thinking-chains", "atlas-00-radar"),
             ):
                 chain = retriever.get_logic_chain(deep_id)
@@ -986,6 +1047,7 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 "06-finance-markets/00-finance-markets-index.md",
                 "07-energy-industry/00-energy-industry-index.md",
                 "08-software-engineering/00-software-engineering-index.md",
+                "09-math-stats-decisions/00-math-stats-decisions-index.md",
             ):
                 mm_text = (DEFAULT_KNOWLEDGE_DIR / mm_rel).read_text(encoding="utf-8")
                 self.assertIn("```mermaid\nmindmap", mm_text, f"Missing Mermaid mindmap in {mm_rel}")

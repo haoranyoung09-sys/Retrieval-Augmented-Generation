@@ -1,0 +1,62 @@
+{"query": "为什么 LoRA 低秩微调只改很少参数就有效", "expected_doc_id": "ai-01-higher-matrices", "category": "ai-llm"}
+{"query": "superposition polysemanticity sparse autoencoder", "expected_doc_id": "ai-02-multilayer-geometry", "category": "ai-llm"}
+{"query": "FlashAttention 为什么更快 SRAM HBM 显存墙", "expected_doc_id": "ai-03-attention-long-context", "category": "ai-llm"}
+{"query": "Roofline Prefill Decode 显存带宽 PagedAttention 投机采样", "expected_doc_id": "ai-04-training-inference", "category": "ai-llm"}
+{"query": "BM25 RRF HNSW 朴素RAG 为什么翻车 幻觉控制", "expected_doc_id": "ai-05-modern-rag", "category": "ai-llm"}
+{"query": "QuaRot SpinQuant Hadamard BitNet 1.58-bit", "expected_doc_id": "cw3-01-llm-quantization", "category": "ai-llm"}
+{"query": "DeepSeek-R1 推理链蒸馏 MoE 共享专家 无辅助损失", "expected_doc_id": "cw3-02-distillation-moe-frontiers", "category": "ai-llm"}
+{"query": "开源模型过度拒答 残差流拒答方向 Abliteration", "expected_doc_id": "ai-08-refusal-geometry-steering", "category": "ai-llm"}
+{"query": "AI Agent 约束解码 FSM MCP Context Rot KV 前缀缓存 pass^k", "expected_doc_id": "ai-09-agents-context-evals", "category": "ai-llm"}
+{"query": "SigLIP NaViT Flow Matching Rectified Flow DiT CFG", "expected_doc_id": "ai-10-multimodal-diffusion-flow", "category": "ai-llm"}
+{"query": "FSDP Zero-Bubble Ring Attention Prefill-Decode 分离推理 静默错算 SDC", "expected_doc_id": "ai-11-distributed-training-disaggregated-serving", "category": "ai-llm"}
+{"query": "为什么 GBDT XGBoost 表格数据强于深度学习 双塔召回 SRM 样本比例失衡", "expected_doc_id": "ai-12-classical-ml-recsys-ab-testing", "category": "ai-llm"}
+{"query": "虚拟内存 多级页表 TLB HugePages io_uring sendfile", "expected_doc_id": "sys-01-os-vm-and-high-perf-io", "category": "systems-compilers"}
+{"query": "Cgroups v2 CFS 节流 Firecracker MicroVM eBPF XDP Cilium", "expected_doc_id": "sys-02-containers-virtualization-and-ebpf", "category": "systems-compilers"}
+{"query": "GPU SIMT Warp Divergence Shared Memory Bank Conflict NVLink", "expected_doc_id": "sys-03-gpu-architecture-and-memory-wall", "category": "systems-compilers"}
+{"query": "LLVM SSA 未定义行为 UB V8 去优化 Store Buffer 伪共享", "expected_doc_id": "found-01-compilers-llvm-memory-models", "category": "systems-compilers"}
+{"query": "PostgreSQL MVCC 写偏斜 Vacuum 表膨胀 Supabase RLS", "expected_doc_id": "net-04-postgres-supabase-internals", "category": "systems-compilers"}
+{"query": "SQLite WAL BEGIN IMMEDIATE 读升写死锁 Litestream", "expected_doc_id": "sys-06-sqlite-embedded-databases", "category": "systems-compilers"}
+{"query": "Rust 借用检查 Python GIL Go Goroutines 代数数据类型", "expected_doc_id": "sys-07-programming-languages-landscape", "category": "systems-compilers"}
+{"query": "SwissTable SIMD Bloom Filter HyperLogLog Ring Buffer 时间轮", "expected_doc_id": "sys-08-data-structures-cache-algorithms", "category": "systems-compilers"}
+{"query": "NVMe SSD FTL 写放大 WAF PLP 断电电容 ZFS Bit Rot 纠删码", "expected_doc_id": "sys-09-storage-ssd-fs-object", "category": "systems-compilers"}
+{"query": "OLAP 向量化执行 SIMD 延迟物化 Late Materialization Apache Iceberg Lakehouse", "expected_doc_id": "sys-10-olap-vectorized-lakehouse", "category": "systems-compilers"}
+{"query": "Bufferbloat CUBIC BBR 拥塞控制 QUIC HTTP/3 队头阻塞", "expected_doc_id": "net-01-tcp-udp-congestion-quic", "category": "network-data"}
+{"query": "BGP Anycast RPKI DNSSEC CGNAT STUN ICE WireGuard DERP", "expected_doc_id": "net-02-bgp-dns-nat-traversal", "category": "network-data"}
+{"query": "nf_conntrack table full Docker 绕过 UFW Nginx proxy_buffering SSE", "expected_doc_id": "net-03-vps-netstack-reverse-proxy", "category": "network-data"}
+{"query": "RFC 9309 robots.txt ETag 304 SimHash 近重复去重 DOM 去噪", "expected_doc_id": "web-01-compliant-crawling-rag-ingestion", "category": "network-data"}
+{"query": "CDN Origin Shield 回源合并 gRPC L4 粘连 WebRTC SFU DTLS-SRTP", "expected_doc_id": "net-05-cdn-api-protocols-webrtc", "category": "network-data"}
+{"query": "云 VPC VXLAN MTU 黑洞 Maglev DSR 负载均衡 Ambient Mesh 5G RRC 耗电", "expected_doc_id": "net-06-cloud-vpc-lb-mesh-wireless", "category": "network-data"}
+{"query": "STRIDE 威胁建模 零信任 PDP PEP Fail-Closed 爆炸半径", "expected_doc_id": "sec-01-trust-boundary-zero-trust", "category": "security-trust"}
+{"query": "AEAD AES-GCM Nonce 复用 TLS 1.3 X25519 PFS Argon2id 时序侧信道", "expected_doc_id": "sec-02-applied-crypto-pki-tls", "category": "security-trust"}
+{"query": "OAuth OIDC PKCE JWT alg none Passkeys WebAuthn ReBAC Zanzibar", "expected_doc_id": "sec-03-auth-oauth-jwt-passkeys", "category": "security-trust"}
+{"query": "间接提示词注入 SSRF IMDSv2 IDOR CORS CSP SBOM Sigstore", "expected_doc_id": "sec-04-system-vulns-and-defense", "category": "security-trust"}
+{"query": "MITRE ATT&CK EPSS CISA KEV 痛点金字塔 Sigma 易失取证", "expected_doc_id": "sec-05-adversary-models-detection-ir", "category": "security-trust"}
+{"query": "JA3 JA4 TLS 指纹 Privacy Pass 盲签名 Web Bot Auth Hashcash", "expected_doc_id": "web-02-bot-defense-attestation", "category": "security-trust"}
+{"query": "信封加密 KEK DEK KMS HSM OIDC Workload Identity TDX SEV 机密计算", "expected_doc_id": "sec-07-secrets-kms-tee-pets", "category": "security-trust"}
+{"query": "Use-After-Free ASLR CFI ARM PAC MTE Fuzzing 后量子密码 ML-KEM ML-DSA", "expected_doc_id": "sec-08-memory-safety-pqc-migration", "category": "security-trust"}
+{"query": "FLP CAP PACELC Raft Fencing Token BFT 3f+1 MEV PBS", "expected_doc_id": "soc-02-consensus-and-mechanism-design", "category": "distributed-web3"}
+{"query": "EVM Storage Slot 重入漏洞 ZK-SNARK ZK-STARK EIP-4844 Blobs", "expected_doc_id": "cw3-03-blockchain-zk-rollups", "category": "distributed-web3"}
+{"query": "Redis 缓存击穿 Singleflight Kafka 零拷贝 Transactional Outbox Saga", "expected_doc_id": "dist-03-caching-messaging-event-driven", "category": "distributed-web3"}
+{"query": "主从复制延迟 写后读 Multi-Raft Percolator Spanner TrueTime CRDT", "expected_doc_id": "dist-04-distributed-storage-sharding-crdt", "category": "distributed-web3"}
+{"query": "Apache Flink Event Time Watermark 水位线 空闲分区 Chandy-Lamport 快照", "expected_doc_id": "dist-05-stream-processing-watermarks-snapshots", "category": "distributed-web3"}
+{"query": "Kubernetes Reconciliation Loop 调谐循环 Informer etcd Watch PDB QoS Terraform Drift GitOps", "expected_doc_id": "dist-06-kubernetes-control-plane-scheduling", "category": "distributed-web3"}
+{"query": "贷款创造存款 Basel III SWIFT 代理行 RTGS CLS PvP CCP", "expected_doc_id": "soc-01-money-and-global-clearing", "category": "finance-markets"}
+{"query": "CLOB 限价订单簿 毒流 VPIN 平方根冲击定律 AMM LVR", "expected_doc_id": "found-03-market-microstructure-amm", "category": "finance-markets"}
+{"query": "Black-Scholes Greeks Gamma Squeeze CVaR 凯利公式 Margin Call 流动性螺旋", "expected_doc_id": "fin-03-derivatives-risk-macro-cycles", "category": "finance-markets"}
+{"query": "企业价值 DCF WACC 优先清算权 Liquidation Preference SaaS NDR Rule of 40 现金转换周期", "expected_doc_id": "fin-04-corporate-finance-valuation-unit-econ", "category": "finance-markets"}
+{"query": "交流电网 50Hz 旋转惯量 构网型逆变器 LMP 负电价 并网队列", "expected_doc_id": "found-02-power-grids-electricity-markets", "category": "energy-industry"}
+{"query": "SEP FRAND BSL SSPL Egress Fee CUDA 锁定 EUV CoWoS", "expected_doc_id": "soc-03-tech-standards-and-chip-supply-chain", "category": "energy-industry"}
+{"query": "数据中心 PUE WUE 120kW 冷板液冷 DLC 鸭子曲线 核电 SMR MFU TCO", "expected_doc_id": "eng-03-datacenter-cooling-storage-economics", "category": "energy-industry"}
+{"query": "CSR SSR RSC 水合不匹配 Hydration DOMPurify 前端不可信", "expected_doc_id": "swe-01-frontend-client-boundaries", "category": "software-engineering"}
+{"query": "TOCTOU 并发超卖 幂等键 Webhook HMAC 死信队列 Presigned URL Expand-Contract", "expected_doc_id": "swe-02-backend-api-reliability", "category": "software-engineering"}
+{"query": "多租户 SaaS Electron contextIsolation 浏览器扩展 CLI 路径穿越 Zip Slip", "expected_doc_id": "swe-03-app-archetypes-boundaries", "category": "software-engineering"}
+{"query": "PII 日志脱敏 GDPR Crypto-Shredding Zero Data Retention 费用熔断", "expected_doc_id": "swe-04-privacy-compliance-production", "category": "software-engineering"}
+{"query": "Dockerfile BuildKit 多阶段构建 musl glibc PID 1 SIGTERM 优雅停机", "expected_doc_id": "swe-05-docker-deployment-engineering", "category": "software-engineering"}
+{"query": "文件魔数 UTF-8 BOM Protobuf Parquet Safetensors GGUF EXIF", "expected_doc_id": "swe-06-file-formats-and-serialization", "category": "software-engineering"}
+{"query": "OpenTelemetry 高基数爆炸 SLI SLO 错误预算 Full Jitter 熔断器 火焰图", "expected_doc_id": "swe-07-observability-sre-debugging", "category": "software-engineering"}
+{"query": "Git Merkle DAG bisect 模块化单体 康威定律 Build Once Deploy Many Feature Flags", "expected_doc_id": "swe-08-git-architecture-cicd", "category": "software-engineering"}
+{"query": "单调时钟 夏令时 闰秒 银行家舍入 字素簇 Grapheme Cluster Property-Based Testing TLA+ 形式化验证", "expected_doc_id": "swe-09-time-money-unicode-verification", "category": "software-engineering"}
+{"query": "贝叶斯基率谬误 Base Rate Fallacy 辛普森悖论 p 值 多重检验 FDR", "expected_doc_id": "math-00a-probability-stats-foundations", "category": "math-stats-decisions"}
+{"query": "排队论 Little Law M/M/1 Kingman 公式 利用率拐点 LIFO CoDel 亚稳态故障 Load Shedding", "expected_doc_id": "math-01-queuing-theory-capacity", "category": "math-stats-decisions"}
+{"query": "控制论 PID 控制器 积分饱和 Integral Windup 时滞振荡 相位裕度 长鞭效应 Bullwhip Effect 迟滞死区", "expected_doc_id": "math-02-control-theory-feedback-stability", "category": "math-stats-decisions"}
+{"query": "因果推断 DAG 混杂因子 对撞偏倚 Collider Berkson 悖论 双重差分 DiD 纳什均衡 线性规划 影子价格", "expected_doc_id": "math-03-causal-inference-game-optimization", "category": "math-stats-decisions"}
