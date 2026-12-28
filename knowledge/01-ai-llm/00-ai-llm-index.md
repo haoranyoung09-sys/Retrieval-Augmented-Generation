@@ -5,10 +5,10 @@ stage: 1
 domain: ai-llm
 status: complete
 difficulty: intermediate
-tags: [ai, llm, index, roadmap, mindmap, transformer, rag, quantization, distillation, moe, ai-agent, multimodal, diffusion]
+tags: [ai, llm, index, roadmap, mindmap, transformer, rag, quantization, distillation, moe, ai-agent, multimodal, diffusion, distributed-training, classical-ml, recsys]
 prerequisites: [atlas-00-radar]
-related: [ai-00a-ml-math-optimization-foundations, ai-00b-neural-transformer-foundations, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, cw3-01-llm-quantization, cw3-02-distillation-moe-frontiers, ai-08-refusal-geometry-steering, ai-09-agents-context-evals, ai-10-multimodal-diffusion-flow, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
-summary: 领域一（AI 与大模型）文档索引与思维导图：涵盖数学与 Transformer 基础（00a–00b），以及表示几何、长上下文、训练推理系统、RAG、量化/蒸馏/MoE、对齐拒答几何、Agent 上下文工程与评测、多模态与流匹配生成（01–10）的完整知识树与推理链。
+related: [ai-00a-ml-math-optimization-foundations, ai-00b-neural-transformer-foundations, ai-01-higher-matrices, ai-02-multilayer-geometry, ai-03-attention-long-context, ai-04-training-inference, ai-05-modern-rag, cw3-01-llm-quantization, cw3-02-distillation-moe-frontiers, ai-08-refusal-geometry-steering, ai-09-agents-context-evals, ai-10-multimodal-diffusion-flow, ai-11-distributed-training-disaggregated-serving, ai-12-classical-ml-recsys-ab-testing, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index, math-00-index]
+summary: 领域一（AI 与大模型）文档索引与思维导图：涵盖数学与 Transformer 基础（00a–00b），以及表示几何、长上下文、训练推理系统、RAG、量化/蒸馏/MoE、对齐拒答几何、Agent 上下文工程与评测、多模态与流匹配生成、大规模分布式训练与分离推理，及经典机器学习/推荐排序/在线 A/B 实验（01–12）的完整知识树与推理链。
 ---
 
 # 领域一索引：AI 与大模型
@@ -31,11 +31,13 @@ mindmap
       04 训练对齐与推理系统 — Scaling Laws · BF16 与显存账本 · DPO 与 GRPO · Roofline 与 vLLM
       06 低比特量化物理 — 离群通道 · AWQ 与 GPTQ · QuaRot 旋转 · BitNet 1.58-bit
       07 蒸馏与 MoE 压缩 — 暗知识与 R1 蒸馏 · 细粒度共享专家 MoE · 模型合并
-    应用闭环与模态扩展
+      11 分布式训练与分离推理 — 5D 并行 FSDP-TP-PP-CP-EP · 通信掩盖 · PD 分离 RDMA · 静默错算 SDC
+    应用闭环、经典 ML 与模态扩展
       05 现代 RAG 与幻觉防线 — BM25 与 RRF · HNSW · Rerank · RAG Triad
       08 对齐拒答几何 — 过度拒答 · 残差流拒答方向 · Abliteration · 外部护栏
       09 Agent 上下文工程与评测 — Workflow vs ReAct · 约束解码 · MCP · KV 前缀缓存 · pass^k 评测
       10 多模态与生成底层 — ViT 与 NaViT · CLIP 与 SigLIP · RVQ 语音 · VAE 与 DiT · Flow Matching
+      12 经典 ML、推荐与 A/B — GBDT 表格优势 · 特征穿越 · 双塔召回精排 · 老虎机与 SRM 门禁
 ```
 
 ## 2. 因果思维演进链（为什么每一篇引出下一篇）
@@ -57,6 +59,9 @@ flowchart LR
     M8 -->|"智能体行动边界与护栏约束"| M9
     M3 -->|"将序列注意力推广到视觉时空与连续流形"| M10["10 多模态、扩散与流匹配<br/>NaViT / SigLIP / DiT / Flow Matching"]
     M4 -->|"Scaling Laws 与并行系统复用"| M10
+    M4 -->|"从单机优化走向万卡并行与 PD 分离编排"| M11["11 分布式训练与分离推理<br/>FSDP-TP-PP-CP-EP / PD 分离 / SDC"]
+    F1 -->|"结构化表格与推荐排序的务实基线"| M12["12 经典 ML、推荐排序与 A/B<br/>GBDT / 双塔漏斗 / Bandit / SRM"]
+    M5 -->|"共享召回-精排漏斗与评测思路"| M12
 ```
 
 ## 3. 文档清单与场景推理路径
@@ -75,6 +80,8 @@ flowchart LR
 | 08 | 进阶 | [开源大模型对齐机制、拒答几何、表征干预与安全边界](08-alignment-refusal-geometry-and-representation-steering.md) | 过度拒答、残差流拒答方向提取、激活干预与权重正交消融（Abliteration）、微调重校准与外部安全护栏 |
 | 09 | 进阶 | [AI Agent 架构、工具调用、上下文工程与评测闭环](09-ai-agents-tool-use-context-engineering-and-evals.md) | Workflow vs ReAct、复合错误率 $p^k$、约束解码 FSM、MCP、KV 前缀缓存、Context Rot 压缩与 `pass^k` Evals |
 | 10 | 进阶 | [多模态大模型、视觉编码、扩散模型与流匹配生成底层](10-multimodal-llms-vision-diffusion-and-flow-matching.md) | CLIP/SigLIP 对齐、ViT 与 NaViT/2D RoPE、VLM 三类融合、RVQ 原生语音、VAE+DiT、Flow Matching 与 CFG |
+| 11 | 进阶 | [大规模分布式训练并行架构、通信掩盖与 Prefill-Decode 分离推理](11-distributed-training-parallelism-and-disaggregated-serving.md) | 5D 并行（FSDP/TP/PP Zero-Bubble/CP Ring Attention/EP）、计算通信重叠、PD 分离与 RDMA KV 搬运、万卡容错与 SDC 防御 |
+| 12 | 进阶 | [经典机器学习、表格树模型、推荐排序漏斗与在线 A/B 实验体系](12-classical-ml-tabular-recsys-and-ab-experimentation.md) | GBDT（XGBoost/LightGBM）表格优势、特征穿越排查、四段式搜索推荐漏斗、多臂老虎机探索与 A/B SRM/Peeking 防坑 |
 
 ### 典型实战思维链（按问题直达）
 
@@ -94,3 +101,4 @@ flowchart LR
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
   - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)
+  - [领域九：应用统计、排队论、控制论与决策科学](../09-math-stats-decisions/00-math-stats-decisions-index.md)
