@@ -152,6 +152,18 @@
     ["borrow checker", "借用检查", "所有权", "algebraic data types", "代数数据类型", "gil", "全局解释器锁", "goroutines", "actor模型", "ffi", "wasm"],
     ["dockerfile", "buildkit", "multi-stage", "多阶段构建", "distroless", "musl", "glibc", "pid 1", "sigterm", "docker compose", "podman"],
     ["magic bytes", "文件魔数", "utf-8", "bom", "crlf", "乱码", "mojibake", "jsonl", "toml", "csv公式注入"],
-    ["protobuf", "msgpack", "flatbuffers", "parquet", "apache arrow", "safetensors", "gguf", "pickle", "zstd", "lz4", "exif"]
+    ["protobuf", "msgpack", "flatbuffers", "parquet", "apache arrow", "safetensors", "gguf", "pickle", "zstd", "lz4", "exif"],
+    ["constrained decoding", "约束解码", "语法约束解码", "function calling", "mcp", "context engineering", "上下文工程", "context rot", "上下文腐烂", "llm-as-a-judge", "pass^k"],
+    ["multimodal", "多模态", "siglip", "navit", "anyres", "diffusion", "扩散模型", "ddpm", "flow matching", "流匹配", "rectified flow", "dit"],
+    ["swisstable", "pointer chasing", "指针追逐", "bloom filter", "布隆过滤器", "cuckoo filter", "hyperloglog", "count-min sketch", "skiplist", "跳表", "ring buffer", "时间轮"],
+    ["nvme", "nand flash", "ftl", "闪存转换层", "ssd写放大", "fstrim", "plp电容", "bit rot", "静默腐烂", "raid 5", "erasure coding", "纠删码"],
+    ["origin shield", "回源盾", "request coalescing", "回源合并", "cache poisoning", "缓存投毒", "grpc", "graphql", "webrtc", "sfu", "dtls-srtp", "jitter buffer"],
+    ["envelope encryption", "信封加密", "kms", "hsm", "workload identity", "机密计算", "remote attestation", "远程证明", "differential privacy", "差分隐私", "fhe", "同态加密"],
+    ["cache stampede", "缓存击穿", "缓存穿透", "缓存雪崩", "singleflight", "w-tinylfu", "kafka", "transactional outbox", "发件箱模式", "双写问题", "saga补偿", "backpressure"],
+    ["read-your-writes", "写后读", "sloppy quorum", "分片再平衡", "percolator", "spanner", "truetime", "hlc", "混合逻辑时钟", "crdt", "无冲突复制数据类型", "yjs"],
+    ["black-scholes", "期权定价", "gamma squeeze", "伽马逼空", "funding rate", "资金费率", "cvar", "期望亏空", "kelly criterion", "凯利公式", "margin call", "流动性螺旋"],
+    ["pue", "wue", "liquid cooling", "液冷", "冷板液冷", "浸没式液冷", "duck curve", "鸭子曲线", "核电", "smr小堆", "mfu", "算力经济学"],
+    ["opentelemetry", "cardinality explosion", "高基数爆炸", "distributed tracing", "链路追踪", "error budget", "错误预算", "尾延迟放大", "circuit breaker", "熔断器", "flamegraph", "火焰图"],
+    ["merkle dag", "git bisect", "git reflog", "原子化提交", "atomic commits", "modular monolith", "模块化单体", "conway's law", "康威定律", "strangler fig", "绞杀者模式", "feature flags"]
   ]
 }
