@@ -5,10 +5,10 @@ stage: 5
 domain: distributed-web3
 status: complete
 difficulty: advanced
-tags: [distributed-systems, consensus, raft, bft, blockchain, evm, zk, rollups, redis, kafka, outbox, saga, spanner, crdt, index, mindmap]
+tags: [distributed-systems, consensus, raft, bft, blockchain, evm, zk, rollups, redis, kafka, outbox, saga, spanner, crdt, stream-processing, flink, kubernetes, gitops, index, mindmap]
 prerequisites: [atlas-00-radar]
-related: [dist-00a-distributed-blockchain-foundations, soc-02-consensus-and-mechanism-design, cw3-03-blockchain-zk-rollups, dist-03-caching-messaging-event-driven, dist-04-distributed-storage-sharding-crdt, ai-00-index, sys-00-index, net-00-index, sec-00-index, soc-00-index, found-00-index, swe-00-index]
-summary: 领域五（分布式系统与 Web3）文档索引与思维导图：涵盖部分故障/逻辑时钟与哈希账本基础（00a），以及分布式共识与 BFT（01）、区块链全栈与 ZK/Rollup（02）、分布式缓存/消息队列与事件驱动一致性（03）及分布式存储/分片/跨分片事务与 CRDT（04）。
+related: [dist-00a-distributed-blockchain-foundations, soc-02-consensus-and-mechanism-design, cw3-03-blockchain-zk-rollups, dist-03-caching-messaging-event-driven, dist-04-distributed-storage-sharding-crdt, dist-05-stream-processing-watermarks-snapshots, dist-06-kubernetes-control-plane-scheduling, ai-00-index, sys-00-index, net-00-index, sec-00-index, soc-00-index, found-00-index, swe-00-index, math-00-index]
+summary: 领域五（分布式系统与 Web3）文档索引与思维导图：涵盖部分故障/逻辑时钟与哈希账本基础（00a），以及分布式共识与 BFT（01）、区块链全栈与 ZK/Rollup（02）、分布式缓存/消息队列（03）、分布式存储/分片与 CRDT（04）、流计算水位线与分布式快照（05）及 Kubernetes 声明式控制面与集群调度（06）。
 ---
 
 # 领域五索引：分布式系统与 Web3 全栈
@@ -25,6 +25,8 @@ mindmap
     高并发分布式后端中间件
       03 缓存、消息队列与事件驱动 — Redis 单线程与四大风暴 · W-TinyLFU · Kafka 零拷贝与 ISR · Outbox 与 Saga
       04 分布式存储、分片与 CRDT — 复制延迟异常 · Dynamo 法定人数 · Multi-Raft 分片 · Percolator 与 TrueTime · CRDT 离线协同
+      05 流计算水位线与快照 — Event Time · Watermark 空闲分区 · RocksDB 状态 · Chandy-Lamport Barrier · Exactly-Once
+      06 K8s 控制面、调度与 GitOps — 水平触发调谐循环 · etcd Informer · 装箱与 PDB-QoS · Terraform Drift 与 GitOps
     分布式共识与拜占庭博弈
       01 共识算法与机制设计 — FLP 不可能性 · CAP 与 PACELC · Raft 与 Fencing Token · BFT 3f+1 · PoW 与 PoS 罚没 · MEV 与 PBS
     区块链全栈与零知识证明
@@ -39,6 +41,8 @@ flowchart LR
     F0 -->|"高并发读卸载、写削峰与消除跨库双写"| C3["03 分布式缓存、消息队列与事件驱动<br/>Redis / Kafka / Outbox+CDC / Saga"]
     C1 -->|"把多节点共识扩展到海量分片数据与跨洲时钟"| C4["04 分布式存储、分片、事务与 CRDT<br/>复制异常 / Dynamo / Percolator-TrueTime / Yjs"]
     C3 -->|"从异步事件最终一致对比跨分片强一致与无协调协同"| C4
+    C3 -->|"在无界乱序事件流上实现有状态精确计算"| C5["05 分布式流计算内核<br/>Event Time / Watermark / Chandy-Lamport"]
+    C1 -->|"用 Raft 与声明式控制循环编排海量容器集群"| C6["06 K8s 控制面、调度与 GitOps<br/>Reconciliation / Informer / PDB / Terraform"]
     C1 -->|"从许可集群崩溃容错跃迁到开放抗拜占庭账本"| C2["02 区块链全栈、ZK 与模块化 Rollup<br/>UTXO-Account / EVM / SNARK-STARK / DAS"]
 ```
 
@@ -51,6 +55,8 @@ flowchart LR
 | 02 | 进阶 | [现代区块链底层全栈：状态树、EVM 物理、零知识证明与模块化 Rollup 架构](02-blockchain-internals-zk-and-modular-rollups.md) | UTXO vs Account、MPT/Verkle、EVM Storage/重入、Optimistic vs ZK-SNARK/STARK、2D 纠删码 DAS/EIP-4844、ERC-4337 与跨链桥 |
 | 03 | 进阶 | [分布式缓存、消息队列与事件驱动一致性架构](03-distributed-caching-messaging-and-event-driven-systems.md) | Redis 事件循环与 W-TinyLFU、穿透/击穿 Singleflight/雪崩/热键、Kafka 分区零拷贝与 ISR、Outbox+CDC 与 Saga 补偿 |
 | 04 | 进阶 | [分布式数据系统底层：复制异常、分片再平衡、分布式事务与 CRDT 协同](04-distributed-storage-replication-sharding-and-crdts.md) | 写后读/单调读异常、Dynamo Quorum 陷阱、Hash vs Range 分片、Multi-Raft、Percolator/HLC/TrueTime 与 CRDT 离线协作 |
+| 05 | 进阶 | [分布式流计算底层内核：事件时间、水位线、状态后端与 Chandy-Lamport 快照](05-stream-processing-watermarks-and-distributed-snapshots.md) | Event Time vs Processing Time、Watermark 与空闲分区卡死、窗口与 RocksDB 增量状态、Chandy-Lamport 对齐/非对齐快照与 Exactly-Once |
+| 06 | 进阶 | [Kubernetes 控制面底层内核：声明式调谐循环、集群调度、IaC 与 GitOps 治理](06-kubernetes-control-plane-reconciliation-and-scheduling.md) | 水平触发 Reconciliation Loop、API Server/etcd Watch/Informer 缓存、调度装箱与 QoS/PDB 驱逐保护、Terraform State/Drift 与 GitOps |
 
 ### 典型实战思维链（按问题直达）
 
@@ -69,3 +75,4 @@ flowchart LR
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
   - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)
+  - [领域九：应用统计、排队论、控制论与决策科学](../09-math-stats-decisions/00-math-stats-decisions-index.md)
