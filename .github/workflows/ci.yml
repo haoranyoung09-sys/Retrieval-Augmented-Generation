@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run full unittest suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Build local SQLite index
+        run: python rag.py index --full
+
+      - name: Audit knowledge graph, links, and Mermaid safety
+        run: python rag.py doctor
+
+      - name: Run Golden retrieval benchmark gate
+        run: python rag.py eval --min-mrr 0.95 --min-hit1 0.92
