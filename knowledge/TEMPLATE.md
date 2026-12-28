@@ -7,6 +7,7 @@ status: template
 difficulty: intermediate
 index: false
 tags: [template, authoring-guide, rag-schema, mindmap, thinking-chain]
+aliases: []
 prerequisites: []
 related: [atlas-00-radar, atlas-01-roadmap, atlas-02-mindmap-thinking-chains]
 summary: 规定本知识库 Markdown 文档的 Frontmatter 元数据、带因果标注的思维导图/思维链规范与 RAG 分块结构，供新增专题文档复用。
@@ -14,7 +15,7 @@ summary: 规定本知识库 Markdown 文档的 Frontmatter 元数据、带因果
 
 # 知识文档编写模板
 
-> **使用说明**：知识库按 8 个领域目录（`01-ai-llm` 至 `08-software-engineering`）组织。新增文档时复制本模板至对应目录，移除 `index: false` 并填写唯一 `id`、`stage`（与领域编号一致）、`domain`、`prerequisites` 与 `related`，同步更新领域索引中的 `mindmap` 与演进链，运行 `python rag.py index` 即可完成增量索引。
+> **使用说明**：知识库按 9 个领域目录（`01-ai-llm` 至 `09-math-stats-decisions`）组织。新增文档可直接运行 `python rag.py new <domain> <slug> --title "<标题>"` 生成脚手架，或复制本模板至对应目录，移除 `index: false` 并填写唯一 `id`、可选 `aliases`、`stage`（与领域编号一致）、`domain`、`prerequisites` 与 `related`，同步更新领域索引中的 `mindmap` 与演进链，运行 `python rag.py index` 与 `python rag.py doctor` 完成增量索引与健康体检。
 
 ## 0. 范围与前置依赖
 

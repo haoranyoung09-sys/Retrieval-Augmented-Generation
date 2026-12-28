@@ -7,15 +7,15 @@ status: complete
 difficulty: foundational-meta
 tags: [mindmap, thinking-chain, mental-models, architecture-decisions, debugging-tree, end-to-end-flow, learning-path, cross-domain]
 prerequisites: [atlas-00-radar, atlas-01-roadmap]
-related: [ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index, ai-09-agents-context-evals, sys-09-storage-ssd-fs-object, dist-03-caching-messaging-event-driven, swe-07-observability-sre-debugging]
-summary: 提供整座知识库的全景分层思维导图，以及四条跨八大领域的端到端因果思维链条（AI Agent 请求全栈物理链、高并发交易与全球清算一致性链、生产故障第一性原理逆向排障决策树、架构从单机到分布式演进决策链）和按工程角色定制的系统化学习路径。
+related: [ai-00-index, sys-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index, math-00-index, ai-09-agents-context-evals, sys-09-storage-ssd-fs-object, dist-03-caching-messaging-event-driven, dist-06-kubernetes-control-plane-scheduling, swe-07-observability-sre-debugging, math-01-queuing-theory-capacity, math-02-control-theory-feedback-stability]
+summary: 提供整座知识库九大领域的全景分层思维导图，以及四条跨领域的端到端因果思维链条（AI Agent 请求全栈物理链、高并发交易与全球清算一致性链、生产故障第一性原理逆向排障决策树、架构演进与队列/控制/因果决策链）和按工程角色定制的系统化学习路径。
 ---
 
 # 全局知识思维导图与跨领域端到端思维链条
 
 ## 0. 为什么需要独立的“导图 + 思维链”中枢？
 
-单篇文档解决的是**单个机制的纵深原理**，但真实世界的系统设计、故障排查与技术选型几乎全部跨越多个学科层。本篇承担知识库的**中枢导航与推理引擎**角色：先用一棵全局思维导图建立完整空间坐标，再用四条带因果箭头的端到端思维链把 8 大领域、71 篇文档串成“遇到具体场景时每一步怎么往下推导”的可复用认知骨架。
+单篇文档解决的是**单个机制的纵深原理**，但真实世界的系统设计、故障排查与技术选型几乎全部跨越多个学科层。本篇承担知识库的**中枢导航与推理引擎**角色：先用一棵全局思维导图建立完整空间坐标，再用四条带因果箭头的端到端思维链把 9 大领域、85 篇文档串成“遇到具体场景时每一步怎么往下推导”的可复用认知骨架。
 
 | 认知工具 | 解决什么盲区 | 推荐使用时机 |
 | :--- | :--- | :--- |
@@ -25,41 +25,45 @@ summary: 提供整座知识库的全景分层思维导图，以及四条跨八�
 
 ---
 
-## 1. 全库八大领域全景思维导图
+## 1. 全库九大领域全景思维导图
 
 ```mermaid
 mindmap
   root((计算机与现代技术体系知识图谱))
     01 AI 与大模型
       数学与 Transformer — 线代优化 · BPE · 自注意力 · RoPE 与 MLA
-      几何与训练推理 — 残差流与 SAE · Scaling Laws · DPO-GRPO · Roofline 与 vLLM
+      几何与训练推理 — 残差流与 SAE · Scaling Laws · DPO-GRPO · Roofline 与 5D 并行 PD 分离
       压缩与安全对齐 — AWQ-QuaRot 量化 · 蒸馏与 MoE · 拒答几何与护栏
-      应用闭环与多模态 — 现代 RAG · Agent 约束解码与上下文评测 · 视觉扩散与 Flow Matching
+      应用闭环、经典 ML 与多模态 — 现代 RAG · Agent 上下文评测 · 多模态 Flow Matching · GBDT 推荐与 A/B
     02 系统、编译与存储数据库
       硬件与内核 IO — 组成原理 · 页表 TLB 与 io_uring · 容器与 Firecracker-eBPF · GPU SIMT 与 NVLink
       编译、语言与算法 — LLVM-MLIR 与内存模型 · 编程语言选型 · 缓存感知 SoA 与概率结构
-      存储引擎与物理介质 — NVMe FTL 写放大与 PLP · ZFS 与纠删码 · PostgreSQL MVCC · SQLite WAL
+      存储引擎与 OLAP 湖仓 — NVMe FTL 写放大与 PLP · ZFS 与纠删码 · PostgreSQL · SQLite · SIMD OLAP 与 Iceberg
     03 网络协议与 Web 数据
       传输与公网路由 — TCP-BBR 与 QUIC · BGP Anycast · DNSSEC · NAT 打洞与 WireGuard
-      边缘接入与实时通信 — VPS Netfilter 与反代 · CDN 回源盾与缓存安全 · REST-gRPC-GraphQL · WebRTC SFU
+      边缘、云网络与无线 — VPS 反代 · CDN 回源盾 · WebRTC SFU · 云 VPC-VXLAN 与 Maglev-Ambient Mesh · 5G RRC
       合规语料工程 — robots.txt · ETag 304 · SimHash 去重与 DOM 去噪
     04 信息安全与密码学
-      边界、密码与密钥 — 零信任 STRIDE · AEAD 与 TLS 1.3 · KMS 信封加密与动态凭证 · TEE 机密计算与 PETs
-      身份、漏洞与防爬 — OAuth-OIDC 与 Passkeys · 提示词注入与 SSRF-CSP · Bot 指纹与 Privacy Pass
+      边界、密码与 PQC — 零信任 STRIDE · AEAD 与 TLS 1.3 · KMS 信封加密与 TEE · 后量子 ML-KEM 与 ML-DSA
+      身份、漏洞与内存安全 — OAuth-Passkeys · 提示词注入与 SSRF-CSP · Bot 证明 · UAF 与 ASLR-CFI-PAC 模糊测试
       检测与应急闭环 — MITRE ATT&CK · EPSS-KEV · Sigma 规则与易失取证
     05 分布式系统与 Web3
-      高并发中间件与存储 — Redis 四大风暴 · Kafka 零拷贝 · Outbox-Saga · 复制异常 · Multi-Raft 与 CRDT
+      中间件、流计算与编排 — Redis 与 Kafka-Outbox · Multi-Raft 与 CRDT · Flink 水位线与快照 · K8s 调谐循环与 GitOps
       共识与区块链全栈 — FLP-CAP · Raft 围栏令牌 · BFT 3f+1 与 MEV · EVM 与 ZK-Rollup 数据可用性
     06 金融清算与市场微观
       货币账本与清算网 — 复式记账与久期 · 贷款创造存款 · Basel III · SWIFT 代理行 · RTGS-CLS-CCP
-      撮合、衍生品与危机 — CLOB 毒流与 AMM LVR · Black-Scholes 与 Gamma Squeeze · CVaR 凯利与 Margin Call 螺旋
+      撮合、衍生品与公司金融 — CLOB 与 AMM LVR · Black-Scholes 与 Gamma Squeeze · CVaR 凯利 · DCF 与 SaaS 单位经济
     07 能源电力与硬件产业
       电网与芯片供给链 — 三相交流与 50Hz 惯量 · LMP 负电价与并网墙 · SEP-FRAND 与 CUDA · EUV 与 CoWoS-HBM
       机房热力学与算力经济 — PUE-WUE · 120kW 冷板液冷 DLC · 风光储能与核电 SMR · 硬件折旧 TCO 与 MFU
     08 软件架构与生产交付
-      研发交付与格式 — 全栈基础 · Git Merkle DAG 与模块化单体 · CI-CD 不可变晋级 · 文件格式与编码全景
+      研发交付与隐形陷阱 — Git Merkle DAG 与模块化单体 · CI-CD 晋级 · 文件格式全景 · 时区-货币-Unicode 与 PBT-TLA+
       前后端与软件形态 — 前端渲染水合 · 后端幂等锁与迁移 · 六类软件权限沙箱 · Docker 容器加固
       可观测、SRE 与合规 — OTel 三大支柱与高基数防爆 · 错误预算与火焰图排障 · PII 脱敏与上线核查
+    09 统计、排队论、控制论与决策
+      概率与假设检验 — 贝叶斯基率谬误 · 肥尾幂律 · 辛普森悖论 · p 值功效与多重检验 FDR
+      排队与控制稳定性 — Little Law 与 Kingman 利用率拐点 · 主动卸荷与亚稳态 · PID 积分饱和 · 时滞振荡与长鞭效应
+      因果、博弈与运筹优化 — 因果 DAG 混杂与对撞偏倚 · DiD-IV-合成控制 · 纳什均衡 · 线性规划与影子价格
 ```
 
 ---
@@ -167,16 +171,18 @@ flowchart LR
 | **AI 系统与 Agent 工程师** | `ai-00a` → `ai-00b` → `ai-03` → `ai-04` → `sys-03` → `ai-05` → `cw3-01` → `ai-08` → `ai-09` → `ai-10` → `sec-04` | 从 Transformer 几何与 GPU Roofline 物理出发，独立设计高命中 RAG、低成本量化部署、可控沙箱 Agent 与评测闭环 |
 | **后端与分布式架构师** | `sys-00a` → `sys-00b` → `sys-01` → `sys-08` → `sys-09` → `net-04` / `sys-06` → `swe-02` → `dist-03` → `dist-04` → `soc-02` → `swe-07` → `swe-08` | 贯通缓存行算法、NVMe 落盘、单机 DB 内核、Redis/Kafka 一致性、Multi-Raft 分布式事务与 SRE 排障 |
 | **基础设施与安全架构师** | `net-00a` → `net-01` → `net-02` → `net-03` → `net-05` → `sys-02` → `sec-01` → `sec-02` → `sec-03` → `sec-07` → `sec-04` → `sec-05` → `web-02` | 掌控从公网 BGP/QUIC/CDN、Linux 内核隔离与 eBPF，到零信任、TLS/KMS/TEE 机密计算与纵深应急防御 |
-| **金融科技、Web3 与产业研究者** | `fin-00a` → `soc-01` → `found-03` → `fin-03` → `dist-00a` → `soc-02` → `cw3-03` → `eng-00a` → `eng-00b` → `found-02` → `soc-03` → `eng-03` | 看透货币创造与全球清算、市场微观冲击与衍生品去杠杆螺旋、链上 ZK 扩容，以及电网惯量、芯片供应链与 AI 算力经济 |
+| **金融科技、Web3 与产业研究者** | `fin-00a` → `soc-01` → `found-03` → `fin-03` → `fin-04` → `dist-00a` → `soc-02` → `cw3-03` → `eng-00a` → `eng-00b` → `found-02` → `soc-03` → `eng-03` | 看透货币创造与全球清算、市场微观冲击、公司估值与单位经济学、链上 ZK 扩容，以及电网惯量、芯片供应链与 AI 算力经济 |
+| **系统容量、数据科学与决策架构师** | `math-00a` → `math-01` → `math-02` → `math-03` → `ai-12` → `sys-10` → `dist-05` → `dist-06` → `swe-07` → `swe-09` | 贯通概率统计与因果推断、排队论容量雪崩、控制论扩缩稳定性、OLAP/Flink/K8s 大规模编排与 TLA+ 高阶验证 |
 
 ---
 
 ## 6. 上下游逻辑链
 
 - **上级总览**：[跨领域知识总览与常见故障根因对照](00-unknown-unknowns-radar.md) (`atlas-00-radar`) · [知识库目录结构与全量文档索引](01-five-stage-roadmap.md) (`atlas-01-roadmap`)
-- **八大领域专属思维导图与演进链**：
+- **九大领域专属思维导图与演进链**：
   - [01 AI 与大模型](../01-ai-llm/00-ai-llm-index.md) (`ai-00-index`) · [02 计算机系统、编译与数据库](../02-systems-compilers/00-systems-compilers-index.md) (`sys-00-index`)
   - [03 网络协议与 Web 数据工程](../03-network-data/00-network-data-index.md) (`net-00-index`) · [04 信息安全与密码学](../04-security-trust/00-security-trust-index.md) (`sec-00-index`)
   - [05 分布式系统与 Web3](../05-distributed-web3/00-distributed-web3-index.md) (`cw3-00-index`) · [06 金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md) (`soc-00-index`)
   - [07 能源电力与算力硬件产业](../07-energy-industry/00-energy-industry-index.md) (`found-00-index`) · [08 软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md) (`swe-00-index`)
-- **命令行动态追溯**：随时运行 `python rag.py chain <doc_id> --format markdown` 自动生成任意文档的实时上游依赖与下游延伸 Mermaid 导图。
+  - [09 应用统计、排队论、控制论与决策科学](../09-math-stats-decisions/00-math-stats-decisions-index.md) (`math-00-index`)
+- **命令行动态追溯与交互式图谱**：运行 `python rag.py chain <doc_id> --format markdown` 生成单点依赖导图，或运行 `python rag.py graph --format html -o knowledge_graph.html` 导出全库零依赖离线交互图谱。
