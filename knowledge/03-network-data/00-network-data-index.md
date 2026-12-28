@@ -5,10 +5,10 @@ stage: 3
 domain: network-data
 status: complete
 difficulty: intermediate
-tags: [network, tcp, quic, bgp, dns, nat, wireguard, vps, reverse-proxy, crawling, rag-ingestion, cdn, grpc, graphql, webrtc, index, mindmap]
+tags: [network, tcp, quic, bgp, dns, nat, wireguard, vps, reverse-proxy, crawling, rag-ingestion, cdn, grpc, graphql, webrtc, vpc, load-balancing, service-mesh, wireless, index, mindmap]
 prerequisites: [atlas-00-radar]
-related: [net-00a-networking-tcpip-http-foundations, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, web-01-compliant-crawling-rag-ingestion, net-05-cdn-api-protocols-webrtc, ai-00-index, sys-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
-summary: 领域三（网络协议与 Web 数据工程）文档索引与思维导图：涵盖 TCP/IP 与 HTTP 基础（00a），以及拥塞控制与 QUIC、BGP/DNS/NAT、VPS 网络栈与反代、合规 Web 采集、CDN 边缘/API 协议与 WebRTC 实时通信（01–05）。
+related: [net-00a-networking-tcpip-http-foundations, net-01-tcp-udp-congestion-quic, net-02-bgp-dns-nat-traversal, net-03-vps-netstack-reverse-proxy, web-01-compliant-crawling-rag-ingestion, net-05-cdn-api-protocols-webrtc, net-06-cloud-vpc-lb-mesh-wireless, ai-00-index, sys-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index, math-00-index]
+summary: 领域三（网络协议与 Web 数据工程）文档索引与思维导图：涵盖 TCP/IP 与 HTTP 基础（00a），以及拥塞控制与 QUIC、BGP/DNS/NAT、VPS 网络栈与反代、合规 Web 采集、CDN 边缘/API 协议与 WebRTC、以及云 VPC/负载均衡/Service Mesh 与无线网络物理（01–06）。
 ---
 
 # 领域三索引：网络协议与 Web 数据工程
@@ -28,6 +28,7 @@ mindmap
     服务端接入与边缘应用
       03 VPS 网络栈与反向代理 — Netfilter 与 Docker 绕过 UFW · nf_conntrack · SYN 与 Accept 队列 · SNI 与 ECH · SSE 缓冲
       05 CDN 边缘、API 协议与 WebRTC — Edge PoP 与回源盾 · 缓存投毒 · REST vs gRPC vs GraphQL · SFU 与 DTLS-SRTP
+      06 云 VPC、负载均衡、Mesh 与无线 — VXLAN 与 MTU 黑洞 · Maglev 与 DSR · Ambient Mesh · Wi-Fi CSMA 与 5G RRC 耗电
     Web 数据采集工程
       04 合规 Web 采集与 RAG 入库 — RFC 9309 robots.txt · URL Frontier 限速 · ETag 304 · SimHash 去重 · DOM 去噪
 ```
@@ -41,6 +42,8 @@ flowchart LR
     N2 -->|"流量抵达宿主机后的内核与代理瓶颈"| N3["03 VPS 网络栈与反向代理<br/>Netfilter / conntrack / SNI / SSE"]
     N2 -->|"全球就近接入与 UDP 打洞进入应用层"| N5["05 CDN 边缘、API 与 WebRTC<br/>Origin Shield / gRPC-GraphQL / SFU"]
     N3 -->|"边缘反代缓存与 L7 协议治理协同"| N5
+    N3 -->|"从单机反代迈向云内 VPC 与东西向治理"| N6["06 云 VPC、LB、Mesh 与无线<br/>VXLAN-MTU / Maglev-DSR / Ambient / 5G RRC"]
+    N1 -->|"无线空口损耗与切换催生 QUIC 迁移"| N6
     N3 -->|"规范化消费外部公网内容入库"| N4["04 合规 Web 采集与 RAG 入库<br/>robots.txt / ETag 304 / SimHash"]
 ```
 
@@ -54,6 +57,7 @@ flowchart LR
 | 03 | 进阶 | [VPS 生产网络栈、Netfilter/Conntrack 与反向代理流量治理](03-vps-netstack-and-reverse-proxy.md) | Netfilter 与 Docker 绕过 UFW、`nf_conntrack`、SYN/Accept 队列、`TIME_WAIT`、SNI/ALPN/ECH、SSE 流式缓冲 |
 | 04 | 进阶 | [合规网络采集工程、增量调度与 RAG 语料清洗入库链](04-compliant-web-crawling-and-rag-ingestion.md) | API/RSS/Sitemap 优先、RFC 9309 `robots.txt`、URL Frontier 限速、`ETag`/304、SimHash/MinHash 与 DOM 去噪 |
 | 05 | 进阶 | [现代应用传输与边缘网络：CDN 边缘加速、API 协议选型与 WebRTC 实时通信](05-cdn-edge-networking-api-protocols-and-realtime-media.md) | Edge PoP 与 Origin Shield、回源合并与缓存投毒、REST/gRPC/GraphQL 权衡与 L4 粘连陷阱、WebRTC SDP/ICE/SFU/GCC |
+| 06 | 进阶 | [云上东西向网络、L4/L7 负载均衡、Service Mesh 与移动无线网络物理](06-cloud-vpc-load-balancing-service-mesh-and-wireless.md) | VPC VXLAN/Geneve 与 MTU 黑洞、ECMP/Maglev/DSR 与 Envoy LB、Sidecar vs Ambient Mesh、Wi-Fi CSMA/CA 与 4G/5G RRC 状态机耗电 |
 
 - **配套脚本模板**：[scripts/polite_crawler_template.py](../../scripts/polite_crawler_template.py)
 
@@ -74,3 +78,4 @@ flowchart LR
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
   - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)
+  - [领域九：应用统计、排队论、控制论与决策科学](../09-math-stats-decisions/00-math-stats-decisions-index.md)
