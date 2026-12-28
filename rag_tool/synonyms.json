@@ -27,7 +27,7 @@
     ["roofline", "算术强度", "arithmetic intensity", "prefill", "decode", "decoding", "显存带宽", "吐字慢", "memory-bandwidth-bound", "compute-bound"],
     ["pagedattention", "paged attention", "vllm", "虚拟内存分页", "continuous batching", "连续批处理", "prefix caching"],
     ["speculative decoding", "投机采样", "draft model", "草稿模型", "无损加速"],
-    ["quantization", "量化", "int4", "int8", "fp8", "smoothquant", "awq", "gptq", "离群通道", "outlier"],
+    ["quantization", "量化", "int4", "int8", "fp8", "smoothquant", "awq", "gptq", "离群通道", "outlier channel"],
     ["bm25", "bm25+", "稀疏检索", "词法检索", "倒排索引"],
     ["rrf", "reciprocal rank fusion", "倒数排名融合", "混合检索", "hybrid search"],
     ["colbert", "延迟交互", "late interaction", "maxsim", "rerank", "重排", "cross-encoder", "交叉编码器", "bi-encoder", "双塔"],
@@ -164,6 +164,19 @@
     ["black-scholes", "期权定价", "gamma squeeze", "伽马逼空", "funding rate", "资金费率", "cvar", "期望亏空", "kelly criterion", "凯利公式", "margin call", "流动性螺旋"],
     ["pue", "wue", "liquid cooling", "液冷", "冷板液冷", "浸没式液冷", "duck curve", "鸭子曲线", "核电", "smr小堆", "mfu", "算力经济学"],
     ["opentelemetry", "cardinality explosion", "高基数爆炸", "distributed tracing", "链路追踪", "error budget", "错误预算", "尾延迟放大", "circuit breaker", "熔断器", "flamegraph", "火焰图"],
-    ["merkle dag", "git bisect", "git reflog", "原子化提交", "atomic commits", "modular monolith", "模块化单体", "conway's law", "康威定律", "strangler fig", "绞杀者模式", "feature flags"]
+    ["merkle dag", "git bisect", "git reflog", "原子化提交", "atomic commits", "modular monolith", "模块化单体", "conway's law", "康威定律", "strangler fig", "绞杀者模式", "feature flags"],
+    ["disaggregated serving", "pd分离", "分离推理", "zero-bubble", "1f1b", "ring attention", "context parallelism", "上下文并行", "silent data corruption", "静默错算", "kv传输"],
+    ["gbdt", "xgboost", "lightgbm", "catboost", "表格数据", "label leakage", "特征穿越", "two-tower", "双塔召回", "multi-armed bandit", "多臂老虎机", "srm"],
+    ["vectorized execution", "向量化执行", "late materialization", "延迟物化", "zone maps", "clickhouse", "apache iceberg", "delta lake", "lakehouse", "湖仓一体", "compaction"],
+    ["vxlan", "geneve", "mtu黑洞", "pmtud", "ecmp", "maglev", "dsr", "ambient mesh", "sidecar", "csma/ca", "rrc状态机"],
+    ["use-after-free", "uaf", "aslr", "cfi", "arm pac", "mte", "fuzzing", "模糊测试", "post-quantum", "后量子密码", "ml-kem", "ml-dsa"],
+    ["apache flink", "event time", "事件时间", "watermark", "水位线", "空闲分区", "chandy-lamport", "分布式快照", "aligned checkpoint", "exactly-once"],
+    ["reconciliation loop", "调谐循环", "etcd watch", "sharedinformer", "kube-scheduler", "poddisruptionbudget", "pdb", "qos class", "terraform", "configuration drift", "gitops", "argocd"],
+    ["corporate finance", "公司金融", "dcf", "自由现金流折现", "wacc", "liquidation preference", "优先清算权", "option pool", "ltv/cac", "ndr", "rule of 40", "现金转换周期"],
+    ["monotonic clock", "单调时钟", "夏令时", "leap second", "闰秒", "银行家舍入", "grapheme cluster", "字素簇", "property-based testing", "混沌工程", "tla+", "形式化验证"],
+    ["base rate fallacy", "基率谬误", "simpson's paradox", "辛普森悖论", "power-law", "幂律分布", "statistical power", "统计功效", "p-hacking", "多重检验", "bonferroni", "fdr"],
+    ["queuing theory", "排队论", "little's law", "利特尔法则", "kingman", "pollaczek-khinchine", "利用率拐点", "codel", "load shedding", "主动卸荷", "metastable failure", "亚稳态故障"],
+    ["control theory", "控制论", "pid控制器", "integral windup", "积分饱和", "phase margin", "相位裕度", "时滞振荡", "bullwhip effect", "长鞭效应", "hysteresis", "迟滞死区"],
+    ["causal inference", "因果推断", "causal dag", "confounder", "混杂因子", "collider", "对撞偏倚", "双重差分", "工具变量", "纳什均衡", "linear programming", "影子价格"]
   ]
 }
