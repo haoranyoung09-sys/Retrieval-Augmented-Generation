@@ -5,10 +5,10 @@ stage: 4
 domain: security-trust
 status: complete
 difficulty: intermediate
-tags: [security, zero-trust, crypto, pki, tls, oauth, jwt, passkeys, defense, ir, bot-defense, kms, hsm, tee, privacy, index, mindmap]
+tags: [security, zero-trust, crypto, pki, tls, oauth, jwt, passkeys, defense, ir, bot-defense, kms, hsm, tee, privacy, memory-safety, pqc, index, mindmap]
 prerequisites: [atlas-00-radar]
-related: [sec-00a-security-crypto-web-foundations, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, web-02-bot-defense-attestation, sec-07-secrets-kms-tee-pets, ai-00-index, sys-00-index, net-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
-summary: 领域四（信息安全与密码学）文档索引与思维导图：从防御与机理视角涵盖 CIA/密码学原语基础（00a），以及零信任、AEAD 与 TLS、身份认证授权、系统漏洞纵深防护、检测应急响应、Web Bot 防护及密钥管理/KMS-HSM/机密计算 TEE 与隐私增强计算（01–07）。
+related: [sec-00a-security-crypto-web-foundations, sec-01-trust-boundary-zero-trust, sec-02-applied-crypto-pki-tls, sec-03-auth-oauth-jwt-passkeys, sec-04-system-vulns-and-defense, sec-05-adversary-models-detection-ir, web-02-bot-defense-attestation, sec-07-secrets-kms-tee-pets, sec-08-memory-safety-pqc-migration, ai-00-index, sys-00-index, net-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index, math-00-index]
+summary: 领域四（信息安全与密码学）文档索引与思维导图：从防御与机理视角涵盖 CIA/密码学原语基础（00a），以及零信任、AEAD 与 TLS、身份认证授权、系统漏洞纵深防护、检测应急响应、Web Bot 防护、密钥管理/KMS-HSM/TEE 与内存安全缓解/后量子密码 PQC 迁移（01–08）。
 ---
 
 # 领域四索引：信息安全、密码学与信任边界
@@ -30,6 +30,7 @@ mindmap
       03 身份认证与授权链 — OAuth 与 OIDC · PKCE · JWT 密钥混淆 · WebAuthn Passkeys · ReBAC 与 Zookie
       04 系统漏洞机理与纵深防护 — 间接提示词注入 · 云 SSRF 与 IMDSv2 · IDOR · CORS-CSRF-CSP · 供应链 SBOM-Sigstore
       06 Web Bot 防护与身份证明 — JA3-JA4 指纹 · 应用层 PoW 阻尼 · Privacy Pass 盲签名 · Web Bot Auth
+      08 内存安全、二进制缓解与 PQC — UAF 与越界 · ASLR 与 CFI 与 PAC-MTE · 模糊测试 · ML-KEM 与 ML-DSA 混合迁移
     检测工程与应急闭环
       05 安全评估、检测与应急响应 — MITRE ATT&CK · EPSS 与 KEV 优先级 · 痛点金字塔与 Sigma · 易失取证
 ```
@@ -47,6 +48,8 @@ flowchart LR
     S3 -->|"数据与指令边界混淆引发应用级越权"| S4["04 系统漏洞与纵深防护<br/>提示词注入 / SSRF / CSP / SBOM"]
     S4 -->|"假设防线被突破后的检测与止损"| S5["05 检测工程与应急响应<br/>ATT&CK / EPSS / Sigma / 易失取证"]
     S2 -->|"传输层握手指纹与密码学盲签名证明"| S6["06 Web Bot 防护与证明<br/>JA3-JA4 / PoW / Privacy Pass"]
+    S2 -->|"面向 HNDL 威胁的后量子混合密钥迁移"| S8["08 内存安全缓解与 PQC 迁移<br/>UAF / ASLR-CFI-PAC / Fuzzing / ML-KEM"]
+    S4 -->|"下潜至二进制内存底层与自动化模糊测试"| S8
 ```
 
 ## 3. 文档清单与排障推理路径
@@ -61,6 +64,7 @@ flowchart LR
 | 05 | 进阶 | [安全评估框架、检测工程与应急响应底层体系](05-adversary-models-detection-and-ir.md) | Cyber Kill Chain/MITRE ATT&CK、CVSS vs EPSS/KEV、痛点金字塔与 Sigma/金丝雀诱饵、易失取证 |
 | 06 | 进阶 | [现代 Web Bot 防护、验证挑战与密码学身份证明架构](06-web-bot-defense-and-attestation-architecture.md) | IP/ASN、TLS JA3/JA4 与 HTTP/2 指纹、应用层 PoW 阻尼、Privacy Pass 盲签名与 FCrDNS/Web Bot Auth |
 | 07 | 进阶 | [密钥全生命周期管理、KMS/HSM、机密计算（TEE）与隐私增强密码学](07-secrets-kms-hardware-trust-and-privacy-engineering.md) | 信封加密 KEK/DEK、KMS 与 FIPS 140-3 HSM、OIDC 动态短期凭证与无停机轮换、TPM/TDX/SEV 远程证明、差分隐私/MPC/FHE |
+| 08 | 进阶 | [内存安全漏洞机理、现代二进制缓解、模糊测试与后量子密码（PQC）迁移工程](08-memory-safety-binary-mitigations-and-post-quantum-crypto.md) | 空间/时间内存安全（UAF/越界）、DEP/ASLR/CFI/ARM PAC-MTE 硬件缓解、覆盖引导 Fuzzing 与 Sanitizers、ML-KEM/ML-DSA 混合迁移与密码敏捷性 |
 
 ### 典型实战思维链（按问题直达）
 
@@ -79,3 +83,4 @@ flowchart LR
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
   - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)
+  - [领域九：应用统计、排队论、控制论与决策科学](../09-math-stats-decisions/00-math-stats-decisions-index.md)
