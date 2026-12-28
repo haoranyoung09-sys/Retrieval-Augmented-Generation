@@ -79,8 +79,8 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
         md_files = sorted(DEFAULT_KNOWLEDGE_DIR.rglob("*.md"))
         self.assertGreaterEqual(
             len(md_files),
-            59,
-            "Expected atlas + template + 8 domain indexes + 11 foundations + 37 deep monographs",
+            72,
+            "Expected 3 atlas docs + template + 8 domain indexes + 11 foundations + 49 deep monographs",
         )
 
         parsed_docs = [parse_markdown_file(p, DEFAULT_KNOWLEDGE_DIR) for p in md_files]
@@ -139,9 +139,9 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
             store = SQLiteIndexStore(cfg)
             stats = store.index_directory(full=True)
 
-            self.assertEqual(stats.total_docs, 58)
+            self.assertEqual(stats.total_docs, 71)
             self.assertEqual(stats.skipped_non_index, 1)
-            self.assertGreaterEqual(stats.total_chunks, 610)
+            self.assertGreaterEqual(stats.total_chunks, 740)
 
             # Verify zero garbage/HR/orphan-heading chunks and accurate file line numbers
             with store.connect() as conn:
@@ -465,6 +465,20 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("Docker Compose healthcheck service_healthy Named Volume UID 权限 Podman Kubernetes 选型", "swe-05-docker-deployment-engineering"),
                 ("文件魔数 Magic Bytes UTF-8 BOM CRLF 乱码 JSON 64位整数精度 YAML safe_load CSV 公式注入", "swe-06-file-formats-and-serialization"),
                 ("Protobuf Parquet Arrow Pickle 执行风险 Safetensors GGUF tar ZIP zstd JPEG EXIF SVG PDF", "swe-06-file-formats-and-serialization"),
+                # 13 new completeness monographs + global mindmap & thinking chains
+                ("全局知识思维导图 跨领域端到端思维链条 逆向排障决策树 架构演进决策链", "atlas-02-mindmap-thinking-chains"),
+                ("AI Agent 约束解码 Constrained Decoding FSM MCP Context Rot KV 前缀缓存 pass^k LLM-as-a-Judge", "ai-09-agents-context-evals"),
+                ("多模态 SigLIP NaViT 2D RoPE RVQ 语音 Flow Matching Rectified Flow DiT CFG", "ai-10-multimodal-diffusion-flow"),
+                ("指针追逐 AoS SoA SwissTable SIMD Bloom Filter Cuckoo HyperLogLog Count-Min Sketch SkipList Ring Buffer 时间轮", "sys-08-data-structures-cache-algorithms"),
+                ("NAND Flash FTL 垃圾回收 TRIM 写放大 NVMe PLP 断电电容 ZFS Bit Rot RAID 5 URE 纠删码", "sys-09-storage-ssd-fs-object"),
+                ("CDN Origin Shield 回源合并 缓存投毒 Cache Deception gRPC L4 粘连 GraphQL N+1 WebRTC SFU DTLS-SRTP Jitter Buffer", "net-05-cdn-api-protocols-webrtc"),
+                ("信封加密 Envelope Encryption KEK DEK KMS HSM FIPS 140-3 OIDC Workload Identity Intel TDX AMD SEV-SNP 远程证明 差分隐私 MPC FHE", "sec-07-secrets-kms-tee-pets"),
+                ("Redis 缓存穿透 缓存击穿 Singleflight 缓存雪崩 W-TinyLFU Kafka 零拷贝 ISR Transactional Outbox Saga 补偿", "dist-03-caching-messaging-event-driven"),
+                ("主从复制延迟 写后读 Read-Your-Writes Sloppy Quorum Multi-Raft Percolator Spanner TrueTime HLC CRDT Yjs", "dist-04-distributed-storage-sharding-crdt"),
+                ("无套利复制 永续合约资金费率 Black-Scholes Greeks Gamma Squeeze CVaR 凯利公式 Margin Call 流动性螺旋 不可能三角", "fin-03-derivatives-risk-macro-cycles"),
+                ("数据中心 PUE WUE 120kW 机柜 冷板液冷 DLC 浸没式液冷 鸭子曲线 LFP 核电 SMR 硬件折旧 TCO MFU", "eng-03-datacenter-cooling-storage-economics"),
+                ("OpenTelemetry 高基数爆炸 Cardinality Explosion 尾延迟放大 SLI SLO 错误预算 Full Jitter 熔断器 舱壁 On-CPU Off-CPU 火焰图 无责复盘", "swe-07-observability-sre-debugging"),
+                ("Git Merkle DAG Blob Tree Commit reflog bisect 原子化提交 模块化单体 康威定律 绞杀者模式 Build Once Deploy Many Feature Flags", "swe-08-git-architecture-cicd"),
             ]
             for query, expected_doc_id in cases:
                 hits = retriever.search(query, top_k=3)
@@ -533,7 +547,30 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 if (
                     "/00a-" in r["rel_path"]
                     or "/00b-" in r["rel_path"]
-                    or r["rel_path"].startswith(("01-ai-llm/08-", "02-systems-compilers/01-", "02-systems-compilers/02-", "02-systems-compilers/03-", "02-systems-compilers/06-", "02-systems-compilers/07-", "06-finance-markets/01-", "07-energy-industry/02-", "08-software-engineering/0"))
+                    or r["rel_path"].startswith(
+                        (
+                            "00-atlas/02-",
+                            "01-ai-llm/08-",
+                            "01-ai-llm/09-",
+                            "01-ai-llm/10-",
+                            "02-systems-compilers/01-",
+                            "02-systems-compilers/02-",
+                            "02-systems-compilers/03-",
+                            "02-systems-compilers/06-",
+                            "02-systems-compilers/07-",
+                            "02-systems-compilers/08-",
+                            "02-systems-compilers/09-",
+                            "03-network-data/05-",
+                            "04-security-trust/07-",
+                            "05-distributed-web3/03-",
+                            "05-distributed-web3/04-",
+                            "06-finance-markets/01-",
+                            "06-finance-markets/03-",
+                            "07-energy-industry/02-",
+                            "07-energy-industry/03-",
+                            "08-software-engineering/0",
+                        )
+                    )
                 ) and not r["rel_path"].endswith("-index.md"):
                     self.assertGreaterEqual(
                         len(r["content"].strip()),
@@ -879,9 +916,22 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                     "swe-04-privacy-compliance-production",
                     "swe-05-docker-deployment-engineering",
                     "swe-06-file-formats-and-serialization",
+                    "swe-07-observability-sre-debugging",
+                    "swe-08-git-architecture-cicd",
                     "ai-08-refusal-geometry-steering",
+                    "ai-09-agents-context-evals",
+                    "ai-10-multimodal-diffusion-flow",
                     "sys-06-sqlite-embedded-databases",
                     "sys-07-programming-languages-landscape",
+                    "sys-08-data-structures-cache-algorithms",
+                    "sys-09-storage-ssd-fs-object",
+                    "net-05-cdn-api-protocols-webrtc",
+                    "sec-07-secrets-kms-tee-pets",
+                    "dist-03-caching-messaging-event-driven",
+                    "dist-04-distributed-storage-sharding-crdt",
+                    "fin-03-derivatives-risk-macro-cycles",
+                    "eng-03-datacenter-cooling-storage-economics",
+                    "atlas-02-mindmap-thinking-chains",
                 }.issubset(roadmap_rel)
             )
             # Verify Foundation -> Deep Dive DAG prerequisites across all 8 domains
@@ -889,29 +939,56 @@ class TestRealKnowledgeRepoIntegrity(unittest.TestCase):
                 ("ai-01-higher-matrices", "ai-00a-ml-math-optimization-foundations"),
                 ("ai-02-multilayer-geometry", "ai-00b-neural-transformer-foundations"),
                 ("ai-08-refusal-geometry-steering", "ai-02-multilayer-geometry"),
+                ("ai-09-agents-context-evals", "ai-05-modern-rag"),
+                ("ai-10-multimodal-diffusion-flow", "ai-00b-neural-transformer-foundations"),
                 ("sys-01-os-vm-and-high-perf-io", "sys-00a-computer-arch-os-foundations"),
                 ("found-01-compilers-llvm-memory-models", "sys-00b-compilers-db-foundations"),
                 ("net-04-postgres-supabase-internals", "sys-00b-compilers-db-foundations"),
                 ("sys-06-sqlite-embedded-databases", "sys-00b-compilers-db-foundations"),
                 ("sys-07-programming-languages-landscape", "sys-00b-compilers-db-foundations"),
+                ("sys-08-data-structures-cache-algorithms", "sys-00a-computer-arch-os-foundations"),
+                ("sys-09-storage-ssd-fs-object", "sys-01-os-vm-and-high-perf-io"),
                 ("net-01-tcp-udp-congestion-quic", "net-00a-networking-tcpip-http-foundations"),
+                ("net-05-cdn-api-protocols-webrtc", "net-02-bgp-dns-nat-traversal"),
                 ("sec-01-trust-boundary-zero-trust", "sec-00a-security-crypto-web-foundations"),
+                ("sec-07-secrets-kms-tee-pets", "sec-02-applied-crypto-pki-tls"),
                 ("soc-02-consensus-and-mechanism-design", "dist-00a-distributed-blockchain-foundations"),
+                ("dist-03-caching-messaging-event-driven", "dist-00a-distributed-blockchain-foundations"),
+                ("dist-04-distributed-storage-sharding-crdt", "soc-02-consensus-and-mechanism-design"),
                 ("soc-01-money-and-global-clearing", "fin-00a-accounting-money-markets-foundations"),
                 ("found-03-market-microstructure-amm", "fin-00a-accounting-money-markets-foundations"),
+                ("fin-03-derivatives-risk-macro-cycles", "found-03-market-microstructure-amm"),
                 ("found-02-power-grids-electricity-markets", "eng-00a-electricity-power-foundations"),
                 ("soc-03-tech-standards-and-chip-supply-chain", "eng-00b-semiconductor-tech-econ-foundations"),
+                ("eng-03-datacenter-cooling-storage-economics", "found-02-power-grids-electricity-markets"),
                 ("swe-01-frontend-client-boundaries", "swe-00a-software-stack-foundations"),
                 ("swe-02-backend-api-reliability", "swe-00a-software-stack-foundations"),
                 ("swe-03-app-archetypes-boundaries", "swe-01-frontend-client-boundaries"),
                 ("swe-04-privacy-compliance-production", "swe-03-app-archetypes-boundaries"),
                 ("swe-05-docker-deployment-engineering", "sys-02-containers-virtualization-and-ebpf"),
                 ("swe-06-file-formats-and-serialization", "sys-00a-computer-arch-os-foundations"),
+                ("swe-07-observability-sre-debugging", "swe-02-backend-api-reliability"),
+                ("swe-08-git-architecture-cicd", "swe-00a-software-stack-foundations"),
+                ("atlas-02-mindmap-thinking-chains", "atlas-00-radar"),
             ):
                 chain = retriever.get_logic_chain(deep_id)
                 self.assertIsNotNone(chain)
                 up = {item["doc_id"] for item in chain["upstream_prerequisites"]}
                 self.assertIn(expected_found_id, up, f"{deep_id} missing foundational prerequisite {expected_found_id}")
+            # Verify all 8 domain indexes and the global atlas mindmap monograph embed Mermaid mindmaps
+            for mm_rel in (
+                "00-atlas/02-global-mindmap-and-thinking-chains.md",
+                "01-ai-llm/00-ai-llm-index.md",
+                "02-systems-compilers/00-systems-compilers-index.md",
+                "03-network-data/00-network-data-index.md",
+                "04-security-trust/00-security-trust-index.md",
+                "05-distributed-web3/00-distributed-web3-index.md",
+                "06-finance-markets/00-finance-markets-index.md",
+                "07-energy-industry/00-energy-industry-index.md",
+                "08-software-engineering/00-software-engineering-index.md",
+            ):
+                mm_text = (DEFAULT_KNOWLEDGE_DIR / mm_rel).read_text(encoding="utf-8")
+                self.assertIn("```mermaid\nmindmap", mm_text, f"Missing Mermaid mindmap in {mm_rel}")
             for idx_id in all_topic_indices:
                 idx_rel = {item["doc_id"] for item in retriever.get_logic_chain(idx_id)["related"]}
                 expected_peers = set(all_topic_indices) - {idx_id}
