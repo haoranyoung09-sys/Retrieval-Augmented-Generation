@@ -5,10 +5,10 @@ stage: 2
 domain: systems-compilers
 status: complete
 difficulty: intermediate
-tags: [systems, hardware, os, containers, ebpf, gpu, compilers, llvm, mlir, postgres, sqlite, data-structures, storage, nvme, index, mindmap]
+tags: [systems, hardware, os, containers, ebpf, gpu, compilers, llvm, mlir, postgres, sqlite, data-structures, storage, nvme, olap, lakehouse, iceberg, index, mindmap]
 prerequisites: [atlas-00-radar]
-related: [sys-00a-computer-arch-os-foundations, sys-00b-compilers-db-foundations, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, net-04-postgres-supabase-internals, sys-06-sqlite-embedded-databases, sys-07-programming-languages-landscape, sys-08-data-structures-cache-algorithms, sys-09-storage-ssd-fs-object, ai-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index]
-summary: 领域二（计算机系统、硬件、编译、算法与存储数据库）文档索引与思维导图：涵盖组成原理/OS/编译/SQL 基础（00a–00b），以及虚拟内存与 IO、容器与 eBPF、GPU、LLVM/MLIR、PostgreSQL、SQLite、编程语言谱系、缓存感知数据结构与现代存储全栈（01–09）。
+related: [sys-00a-computer-arch-os-foundations, sys-00b-compilers-db-foundations, sys-01-os-vm-and-high-perf-io, sys-02-containers-virtualization-and-ebpf, sys-03-gpu-architecture-and-memory-wall, found-01-compilers-llvm-memory-models, net-04-postgres-supabase-internals, sys-06-sqlite-embedded-databases, sys-07-programming-languages-landscape, sys-08-data-structures-cache-algorithms, sys-09-storage-ssd-fs-object, sys-10-olap-vectorized-lakehouse, ai-00-index, net-00-index, sec-00-index, cw3-00-index, soc-00-index, found-00-index, swe-00-index, math-00-index]
+summary: 领域二（计算机系统、硬件、编译、算法与存储数据库）文档索引与思维导图：涵盖组成原理/OS/编译/SQL 基础（00a–00b），以及虚拟内存与 IO、容器与 eBPF、GPU、LLVM/MLIR、PostgreSQL、SQLite、编程语言谱系、缓存感知数据结构、现代存储全栈与 OLAP 向量化分析引擎/湖仓一体（01–10）。
 ---
 
 # 领域二索引：计算机系统、硬件架构、编译与数据库
@@ -35,6 +35,7 @@ mindmap
     数据库内核引擎
       05 PostgreSQL 与 Supabase — 堆表 HOT · MVCC 与 Vacuum · WAL 与 CDC · RLS 与连接池
       06 SQLite 与嵌入式家族 — 单文件页 · WAL 与 BEGIN IMMEDIATE · STRICT 表 · DuckDB 与 RocksDB
+      10 OLAP 向量化与湖仓一体 — 火山模型瓶颈 · SIMD 批执行 · 列编码与延迟物化 · Iceberg 快照与 Compaction
 ```
 
 ## 2. 因果思维演进链（从硬件约束到上层抽象）
@@ -52,6 +53,7 @@ flowchart TB
     LANG["07 编程语言谱系与选型<br/>类型 / 内存与并发模型 / FFI-WASM"]
     DSA["08 工程数据结构与缓存算法<br/>SoA / SwissTable / Bloom-HLL / Ring Buffer"]
     STOR["09 存储全栈：SSD、FS 与对象存储<br/>NAND FTL-WAF / PLP / ZFS / RAID / 纠删码"]
+    OLAP["10 OLAP 向量化与湖仓一体<br/>SIMD 批执行 / 延迟物化 / Iceberg 快照"]
 
     F1 -->|"理解硬件后衔接代码翻译与持久化"| F2
     F1 -->|"虚拟地址与高并发 IO 深水区"| OS
@@ -69,6 +71,8 @@ flowchart TB
     COMP -->|"并发内存序与零成本抽象基础"| LANG
     DSA -->|"内存索引与概率结构支撑数据库引擎"| DB
     DSA -->|"缓存行填充与无锁队列依赖内存模型"| COMP
+    STOR -->|"对象存储强一致支撑开放湖仓元数据树"| OLAP
+    DSA -->|"SIMD 与列式缓存布局加速亿级扫描"| OLAP
 ```
 
 ## 3. 文档清单与排障推理路径
@@ -86,6 +90,7 @@ flowchart TB
 | 07 | 进阶 | [编程语言谱系：类型系统、内存与并发模型及工程选型指南](07-programming-languages-paradigms-and-selection.md) | 代数数据类型、手动/所有权/GC/引用计数、GIL/事件循环/Goroutines/Actor、主流语言对比与 FFI/WASM 多语言协同 |
 | 08 | 进阶 | [工程数据结构与缓存感知算法：内存布局、概率结构与高并发索引](08-engineering-data-structures-and-cache-aware-algorithms.md) | 指针追逐与 SoA、SwissTable SIMD 哈希、B-Tree/跳表/ART、Bloom/Cuckoo/HyperLogLog/CMS、无锁 Ring Buffer 与时间轮 |
 | 09 | 进阶 | [现代存储全栈底层：NVMe SSD、文件系统日志、RAID 与对象存储架构](09-storage-hardware-ssd-filesystems-and-object-storage.md) | NAND 物理与 FTL/GC/TRIM/写放大、NVMe 队列与断电电容 PLP、ext4 日志 vs ZFS 防 Bit Rot、RAID 5 URE 陷阱、S3 纠删码与强一致性 |
+| 10 | 进阶 | [OLAP 向量化分析引擎、列式压缩执行与开放湖仓一体架构（Iceberg / DuckDB / ClickHouse）](10-olap-vectorized-engines-and-lakehouse-architecture.md) | 火山模型瓶颈与向量化 SIMD 批执行、Dictionary/RLE/Bit-Packing 压缩、延迟物化与 Zone Maps、Apache Iceberg 快照树 ACID 与 Compaction |
 
 ### 典型实战思维链（按问题直达）
 
@@ -104,3 +109,4 @@ flowchart TB
   - [领域六：金融清算与市场微观结构](../06-finance-markets/00-finance-markets-index.md)
   - [领域七：能源电力与半导体产业](../07-energy-industry/00-energy-industry-index.md)
   - [领域八：软件架构、前后端工程与上线边界](../08-software-engineering/00-software-engineering-index.md)
+  - [领域九：应用统计、排队论、控制论与决策科学](../09-math-stats-decisions/00-math-stats-decisions-index.md)
