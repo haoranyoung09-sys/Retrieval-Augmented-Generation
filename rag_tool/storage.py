@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterator
+from typing import Callable, Iterator
 
 from .chunker import Chunk, chunk_document
 from .config import RAGConfig, SCHEMA_VERSION
@@ -88,6 +88,7 @@ class SQLiteIndexStore:
                 difficulty TEXT NOT NULL DEFAULT 'intermediate',
                 summary TEXT NOT NULL DEFAULT '',
                 tags_json TEXT NOT NULL DEFAULT '[]',
+                aliases_json TEXT NOT NULL DEFAULT '[]',
                 prerequisites_json TEXT NOT NULL DEFAULT '[]',
                 related_json TEXT NOT NULL DEFAULT '[]',
                 sha256 TEXT NOT NULL,
@@ -159,6 +160,14 @@ class SQLiteIndexStore:
             CREATE INDEX IF NOT EXISTS idx_emb_provider_model ON chunk_embeddings(provider, model);
             """
         )
+        # Backward-compatible migration for existing v4 SQLite indexes opened before reindex
+        doc_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(documents);").fetchall()
+        }
+        if "aliases_json" not in doc_cols:
+            conn.execute(
+                "ALTER TABLE documents ADD COLUMN aliases_json TEXT NOT NULL DEFAULT '[]';"
+            )
 
     def _clear_all(self, conn: sqlite3.Connection) -> None:
         # Use individual execute() statements rather than executescript() so deletions stay
@@ -208,9 +217,9 @@ class SQLiteIndexStore:
             """
             INSERT INTO documents (
                 doc_id, rel_path, title, stage, domain, status, difficulty,
-                summary, tags_json, prerequisites_json, related_json,
+                summary, tags_json, aliases_json, prerequisites_json, related_json,
                 sha256, line_count, chunk_count
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 meta.doc_id,
@@ -222,6 +231,7 @@ class SQLiteIndexStore:
                 meta.difficulty,
                 meta.summary,
                 json.dumps(meta.tags, ensure_ascii=False),
+                json.dumps(meta.aliases, ensure_ascii=False),
                 json.dumps(meta.prerequisites, ensure_ascii=False),
                 json.dumps(meta.related, ensure_ascii=False),
                 meta.sha256,
@@ -511,6 +521,7 @@ class SQLiteIndexStore:
         self,
         embedder: EmbeddingClient,
         force: bool = False,
+        progress_cb: Callable[[int, int], None] | None = None,
     ) -> EmbedStats:
         """Incrementally compute and store dense vector embeddings for indexed chunks."""
         t0 = time.perf_counter()
@@ -563,7 +574,11 @@ class SQLiteIndexStore:
 
             embedded = 0
             if pending:
-                vectors = embedder.embed_texts([item[1] for item in pending], is_query=False)
+                vectors = embedder.embed_texts(
+                    [item[1] for item in pending],
+                    is_query=False,
+                    progress_cb=progress_cb,
+                )
                 if len(vectors) != len(pending):
                     raise EmbeddingError(
                         f"Embedding 返回数量异常：期望 {len(pending)}，实际 {len(vectors)}"
@@ -712,6 +727,7 @@ class SQLiteIndexStore:
                 "difficulty": r["difficulty"],
                 "summary": r["summary"],
                 "tags": json.loads(r["tags_json"]),
+                "aliases": json.loads(r["aliases_json"]) if "aliases_json" in r.keys() else [],
                 "prerequisites": json.loads(r["prerequisites_json"]),
                 "related": json.loads(r["related_json"]),
                 "chunk_count": int(r["chunk_count"]),

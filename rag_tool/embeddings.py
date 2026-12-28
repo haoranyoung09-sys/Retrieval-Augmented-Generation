@@ -13,6 +13,7 @@ import json
 import math
 import os
 import sys
+import time
 from typing import Callable, Sequence
 from urllib import error as urllib_error
 from urllib import request as urllib_request
@@ -22,8 +23,10 @@ SUPPORTED_PROVIDERS = ("ollama", "openai", "gemini")
 DEFAULT_MODELS: dict[str, str] = {
     "ollama": "bge-m3",
     "openai": "text-embedding-3-small",
-    "gemini": "text-embedding-004",
+    "gemini": "gemini-embedding-001",
 }
+
+_RETRYABLE_HTTP_CODES = frozenset({408, 429, 500, 502, 503, 504})
 
 DEFAULT_BASE_URLS: dict[str, str] = {
     "ollama": "http://127.0.0.1:11434",
@@ -44,6 +47,8 @@ class EmbeddingConfig:
     api_key: str = ""
     batch_size: int = 16
     timeout_sec: float = 30.0
+    max_retries: int = 2
+    retry_backoff_sec: float = 0.5
 
     def resolved(self) -> "EmbeddingConfig":
         prov = (self.provider or "ollama").strip().lower()
@@ -70,6 +75,8 @@ class EmbeddingConfig:
             api_key=api_key,
             batch_size=max(1, int(self.batch_size)),
             timeout_sec=max(1.0, float(self.timeout_sec)),
+            max_retries=max(0, int(self.max_retries)),
+            retry_backoff_sec=max(0.0, float(self.retry_backoff_sec)),
         )
 
     @classmethod
@@ -81,6 +88,8 @@ class EmbeddingConfig:
         api_key: str | None = None,
         batch_size: int = 16,
         timeout_sec: float = 30.0,
+        max_retries: int = 2,
+        retry_backoff_sec: float = 0.5,
     ) -> "EmbeddingConfig":
         env_provider = provider or os.environ.get("RAG_EMBED_PROVIDER") or "ollama"
         env_model = model or os.environ.get("RAG_EMBED_MODEL") or ""
@@ -93,6 +102,8 @@ class EmbeddingConfig:
             api_key=env_api_key,
             batch_size=batch_size,
             timeout_sec=timeout_sec,
+            max_retries=max_retries,
+            retry_backoff_sec=retry_backoff_sec,
         ).resolved()
 
 
@@ -137,30 +148,46 @@ class EmbeddingClient:
         self,
         config: EmbeddingConfig,
         urlopen_fn: Callable[..., object] = urllib_request.urlopen,
+        sleep_fn: Callable[[float], None] = time.sleep,
     ) -> None:
         self.config = config.resolved()
         self._urlopen = urlopen_fn
+        self._sleep = sleep_fn
 
     def _post_json(self, url: str, payload: dict, headers: dict[str, str]) -> dict:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         req_headers = {"Content-Type": "application/json", **headers}
-        req = urllib_request.Request(url, data=body, headers=req_headers, method="POST")
-        try:
-            with self._urlopen(req, timeout=self.config.timeout_sec) as resp:
-                raw = resp.read().decode("utf-8", errors="replace")
-        except urllib_error.HTTPError as exc:
-            detail = ""
+        attempts = self.config.max_retries + 1
+        raw = ""
+        for attempt in range(attempts):
+            req = urllib_request.Request(url, data=body, headers=req_headers, method="POST")
             try:
-                detail = exc.read(512).decode("utf-8", errors="replace").strip()
-            except OSError:
+                with self._urlopen(req, timeout=self.config.timeout_sec) as resp:
+                    raw = resp.read().decode("utf-8", errors="replace")
+                break
+            except urllib_error.HTTPError as exc:
                 detail = ""
-            raise EmbeddingError(
-                f"Embedding HTTP {exc.code} ({self.config.provider} @ {url}): {detail or exc.reason}"
-            ) from exc
-        except (urllib_error.URLError, TimeoutError, OSError) as exc:
-            raise EmbeddingError(
-                f"无法连接 Embedding 服务 ({self.config.provider} @ {url})：{exc}"
-            ) from exc
+                try:
+                    detail = exc.read(512).decode("utf-8", errors="replace").strip()
+                except OSError:
+                    detail = ""
+                if exc.code in _RETRYABLE_HTTP_CODES and attempt + 1 < attempts:
+                    delay = self.config.retry_backoff_sec * (2**attempt)
+                    if delay > 0.0:
+                        self._sleep(delay)
+                    continue
+                raise EmbeddingError(
+                    f"Embedding HTTP {exc.code} ({self.config.provider} @ {url}): {detail or exc.reason}"
+                ) from exc
+            except (urllib_error.URLError, TimeoutError, OSError) as exc:
+                if attempt + 1 < attempts:
+                    delay = self.config.retry_backoff_sec * (2**attempt)
+                    if delay > 0.0:
+                        self._sleep(delay)
+                    continue
+                raise EmbeddingError(
+                    f"无法连接 Embedding 服务 ({self.config.provider} @ {url})：{exc}"
+                ) from exc
 
         try:
             data = json.loads(raw)
@@ -251,7 +278,13 @@ class EmbeddingClient:
             vectors.append(normalize_vector(vals))
         return vectors
 
-    def embed_texts(self, texts: Sequence[str], *, is_query: bool = False) -> list[list[float]]:
+    def embed_texts(
+        self,
+        texts: Sequence[str],
+        *,
+        is_query: bool = False,
+        progress_cb: Callable[[int, int], None] | None = None,
+    ) -> list[list[float]]:
         """Embed a sequence of texts in batches, returning L2-normalized vectors."""
         cleaned = [t if t and t.strip() else " " for t in texts]
         if not cleaned:
@@ -259,7 +292,8 @@ class EmbeddingClient:
 
         all_vectors: list[list[float]] = []
         step = self.config.batch_size
-        for start in range(0, len(cleaned), step):
+        total = len(cleaned)
+        for start in range(0, total, step):
             batch = cleaned[start : start + step]
             if self.config.provider == "ollama":
                 all_vectors.extend(self._embed_ollama_batch(batch))
@@ -270,6 +304,8 @@ class EmbeddingClient:
                 all_vectors.extend(self._embed_gemini_batch(batch, task_type=task))
             else:
                 raise EmbeddingError(f"未知 Embedding 提供方：{self.config.provider}")
+            if progress_cb is not None:
+                progress_cb(min(total, start + len(batch)), total)
         return all_vectors
 
     def embed_query(self, query: str) -> list[float]:

@@ -8,10 +8,12 @@ import re
 import sqlite3
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Iterable
 
 from .config import RAGConfig, ZH_PHRASE_STOPWORDS
 from .embeddings import EmbeddingClient, EmbeddingError, dot_product, unpack_vector
+from .reranker import RerankClient
 from .storage import SQLiteIndexStore
 from .tokenizer import (
     expand_query_ngrams,
@@ -65,6 +67,7 @@ class SearchResult:
     cosine_score: float
     phrase_bonus: float
     dense_score: float = 0.0
+    rerank_score: float = 0.0
     matched_terms: list[str] = field(default_factory=list)
     expanded_anchors: list[str] = field(default_factory=list)
     prev_snippet: str | None = None
@@ -111,6 +114,7 @@ class HybridRetriever:
         for row in conn.execute("SELECT * FROM documents;"):
             prereqs = json.loads(row["prerequisites_json"])
             related = json.loads(row["related_json"])
+            aliases = json.loads(row["aliases_json"]) if "aliases_json" in row.keys() else []
             docs[row["doc_id"]] = {
                 "doc_id": row["doc_id"],
                 "title": row["title"],
@@ -121,6 +125,7 @@ class HybridRetriever:
                 "difficulty": row["difficulty"],
                 "summary": row["summary"],
                 "tags": json.loads(row["tags_json"]),
+                "aliases": aliases,
                 "prerequisites": prereqs,
                 "related": related,
                 "chunk_count": int(row["chunk_count"]),
@@ -185,9 +190,11 @@ class HybridRetriever:
         tag: str | None = None,
         expand_chain: bool = True,
         include_neighbors: bool = False,
+        expand_section: bool = False,
         unique_docs: bool = False,
         min_score: float = 0.0,
         embedder: EmbeddingClient | None = None,
+        reranker: RerankClient | None = None,
     ) -> list[SearchResult]:
         """Run hybrid BM25+ & N-gram TF-IDF (plus optional dense vector) retrieval fused with RRF."""
         if not query or not query.strip() or top_k <= 0 or not self.store.exists():
@@ -520,9 +527,97 @@ class HybridRetriever:
                 )
             )
 
+            # Optional Stage-2 Cross-Encoder Reranking fused with Stage-1 RRF
+            rerank_scores: dict[str, float] = {}
+            if reranker is not None and scored_final:
+                rerank_n = min(len(scored_final), max(top_k * 3, cfg.rerank_top_n))
+                rerank_slice = scored_final[:rerank_n]
+                candidate_texts = [
+                    chunk_rows[cid]["contextual_text"] for cid, _, _ in rerank_slice
+                ]
+                reranked = reranker.rerank(query, candidate_texts, top_n=rerank_n)
+                rerank_rank_map: dict[str, int] = {}
+                for rank_pos, (orig_idx, r_val) in enumerate(reranked, start=1):
+                    r_cid = rerank_slice[orig_idx][0]
+                    rerank_scores[r_cid] = r_val
+                    rerank_rank_map[r_cid] = rank_pos
+
+                boosted: list[tuple[str, float, float]] = []
+                for cid, base_score, p_bonus in scored_final:
+                    if cid in rerank_rank_map:
+                        fused = base_score + cfg.rerank_rrf_weight / (
+                            cfg.rrf_k + rerank_rank_map[cid]
+                        )
+                    else:
+                        fused = base_score
+                    boosted.append((cid, fused, p_bonus))
+                boosted.sort(
+                    key=lambda item: (
+                        -item[1],
+                        -rerank_scores.get(item[0], 0.0),
+                        -bm25_scores.get(item[0], 0.0),
+                        item[0],
+                    )
+                )
+                scored_final = boosted
+
             docs_map, dependents_map = (
                 self._load_doc_graph(conn) if expand_chain else ({}, {})
             )
+
+            # Optional full-section expansion helper (Parent/Section Retrieval without overlap duplication)
+            knowledge_root = Path(meta.get("knowledge_root") or self.config.knowledge_dir)
+
+            def _expand_section_span(row: sqlite3.Row) -> tuple[str, int, int]:
+                sec_rows = conn.execute(
+                    """
+                    SELECT start_line, end_line, content
+                    FROM chunks
+                    WHERE doc_id = ? AND heading = ?
+                    ORDER BY chunk_index ASC;
+                    """,
+                    (row["doc_id"], row["heading"]),
+                ).fetchall()
+                if not sec_rows:
+                    return str(row["content"]), int(row["start_line"]), int(row["end_line"])
+                # Also include sibling subsections under the same H2 parent when total fits budget
+                parent_h = str(row["parent_heading"] or "")
+                doc_title = str(row["doc_title"] or "")
+                if parent_h and parent_h != doc_title:
+                    parent_rows = conn.execute(
+                        """
+                        SELECT start_line, end_line, content
+                        FROM chunks
+                        WHERE doc_id = ? AND (parent_heading = ? OR heading = ?)
+                        ORDER BY chunk_index ASC;
+                        """,
+                        (row["doc_id"], parent_h, parent_h),
+                    ).fetchall()
+                    if parent_rows:
+                        est_len = sum(len(r["content"]) for r in parent_rows)
+                        if est_len <= cfg.section_expand_max_chars:
+                            sec_rows = parent_rows
+
+                s_line = min(int(r["start_line"]) for r in sec_rows)
+                e_line = max(int(r["end_line"]) for r in sec_rows)
+                src_file = knowledge_root / str(row["rel_path"])
+                if src_file.is_file():
+                    try:
+                        all_lines = (
+                            src_file.read_text(encoding="utf-8")
+                            .lstrip("\ufeff")
+                            .replace("\r\n", "\n")
+                            .split("\n")
+                        )
+                        sliced = "\n".join(all_lines[max(0, s_line - 1) : e_line]).strip()
+                        if sliced and len(sliced) <= cfg.section_expand_max_chars:
+                            return sliced, s_line, e_line
+                    except OSError:
+                        pass
+                stitched = "\n\n".join(str(r["content"]).strip() for r in sec_rows).strip()
+                if len(stitched) <= cfg.section_expand_max_chars:
+                    return stitched, s_line, e_line
+                return str(row["content"]), int(row["start_line"]), int(row["end_line"])
 
             # Optional neighbor lookup helper
             def _fetch_snippet(neighbor_id: str | None) -> str | None:
@@ -562,6 +657,12 @@ class HybridRetriever:
                         related=[self._to_doc_ref(r, docs_map) for r in d_info["related"]],
                     )
 
+                res_content = str(row["content"])
+                res_start = int(row["start_line"])
+                res_end = int(row["end_line"])
+                if expand_section:
+                    res_content, res_start, res_end = _expand_section_span(row)
+
                 results.append(
                     SearchResult(
                         chunk_id=cid,
@@ -574,14 +675,15 @@ class HybridRetriever:
                         heading=row["heading"],
                         parent_heading=row["parent_heading"],
                         breadcrumb=row["breadcrumb"],
-                        start_line=int(row["start_line"]),
-                        end_line=int(row["end_line"]),
-                        content=row["content"],
+                        start_line=res_start,
+                        end_line=res_end,
+                        content=res_content,
                         rrf_score=round(final_rrf, 6),
                         bm25_score=round(bm25_scores.get(cid, 0.0), 4),
                         cosine_score=round(cosine_scores.get(cid, 0.0), 4),
                         phrase_bonus=round(p_bonus, 6),
                         dense_score=round(dense_scores.get(cid, 0.0), 4),
+                        rerank_score=round(rerank_scores.get(cid, 0.0), 4),
                         matched_terms=matched_terms_map.get(cid, []),
                         expanded_anchors=list(expanded_anchors),
                         prev_snippet=_fetch_snippet(row["prev_chunk_id"]) if include_neighbors else None,
@@ -594,50 +696,119 @@ class HybridRetriever:
 
             return results
 
-    def get_logic_chain(self, doc_ref: str, max_depth: int = 5) -> dict[str, object] | None:
-        """Resolve a document by id/path/title and trace full upstream & downstream logic chains."""
-        if not doc_ref or not doc_ref.strip() or not self.store.exists():
-            return None
-
+    def _resolve_doc_id(self, doc_ref: str, docs_map: dict[str, dict]) -> str | None:
         target_raw = doc_ref.strip()
+        if not target_raw or not docs_map:
+            return None
         target_norm = normalize_text(target_raw)
-        # Normalize Windows backslashes and optional leading "./" or "knowledge/" prefixes
         target_path = target_norm.replace("\\", "/")
         if target_path.startswith("./"):
             target_path = target_path[2:]
         if target_path.startswith("knowledge/"):
             target_path = target_path[len("knowledge/") :]
 
+        if target_raw in docs_map:
+            return target_raw
+
+        sorted_docs = sorted(docs_map.items(), key=lambda kv: kv[0])
+        for did, info in sorted_docs:
+            aliases = [normalize_text(a) for a in info.get("aliases", [])]
+            if (
+                normalize_text(did) == target_norm
+                or target_norm in aliases
+                or normalize_text(info["rel_path"]) == target_path
+            ):
+                return did
+        for did, info in sorted_docs:
+            aliases = [normalize_text(a) for a in info.get("aliases", [])]
+            if (
+                target_norm in normalize_text(did)
+                or any(target_norm in a for a in aliases)
+                or target_norm in normalize_text(info["title"])
+                or target_path in normalize_text(info["rel_path"])
+            ):
+                return did
+        return None
+
+    def read_document(
+        self,
+        doc_ref: str,
+        *,
+        start_line: int | None = None,
+        end_line: int | None = None,
+        section: str | None = None,
+    ) -> dict[str, object] | None:
+        """Read a document (or a specific line range / section heading) with line numbers."""
+        if not doc_ref or not doc_ref.strip() or not self.store.exists():
+            return None
+
+        with self.store.connect() as conn:
+            self.store.init_schema(conn)
+            docs_map, _ = self._load_doc_graph(conn)
+            meta = {
+                row["key"]: row["value"]
+                for row in conn.execute("SELECT key, value FROM meta_info;")
+            }
+            resolved_id = self._resolve_doc_id(doc_ref, docs_map)
+            if resolved_id is None:
+                return None
+            doc_info = docs_map[resolved_id]
+
+            if section and section.strip():
+                sec_norm = normalize_text(section.strip())
+                c_rows = conn.execute(
+                    """
+                    SELECT heading, breadcrumb, start_line, end_line
+                    FROM chunks
+                    WHERE doc_id = ?
+                    ORDER BY chunk_index ASC;
+                    """,
+                    (resolved_id,),
+                ).fetchall()
+                matched = [
+                    r
+                    for r in c_rows
+                    if sec_norm in normalize_text(r["heading"])
+                    or sec_norm in normalize_text(r["breadcrumb"])
+                ]
+                if matched:
+                    start_line = min(int(r["start_line"]) for r in matched)
+                    end_line = max(int(r["end_line"]) for r in matched)
+
+        knowledge_root = Path(meta.get("knowledge_root") or self.config.knowledge_dir)
+        src_path = knowledge_root / str(doc_info["rel_path"])
+        if not src_path.is_file():
+            return None
+        lines = (
+            src_path.read_text(encoding="utf-8")
+            .lstrip("\ufeff")
+            .replace("\r\n", "\n")
+            .split("\n")
+        )
+        total_lines = len(lines)
+        eff_start = max(1, int(start_line) if start_line is not None else 1)
+        eff_end = min(total_lines, int(end_line) if end_line is not None else total_lines)
+        if eff_start > eff_end:
+            eff_start = eff_end
+        selected = lines[eff_start - 1 : eff_end]
+        return {
+            "document": doc_info,
+            "start_line": eff_start,
+            "end_line": eff_end,
+            "total_lines": total_lines,
+            "content": "\n".join(selected),
+        }
+
+    def get_logic_chain(self, doc_ref: str, max_depth: int = 5) -> dict[str, object] | None:
+        """Resolve a document by id/alias/path/title and trace full upstream & downstream logic chains."""
+        if not doc_ref or not doc_ref.strip() or not self.store.exists():
+            return None
+
         with self.store.connect() as conn:
             self.store.init_schema(conn)
             docs_map, dependents_map = self._load_doc_graph(conn)
 
-        if not docs_map:
-            return None
-
-        # Resolve target document deterministically: exact ID -> exact path -> substring match
-        resolved_id: str | None = None
-        if target_raw in docs_map:
-            resolved_id = target_raw
-        else:
-            sorted_docs = sorted(docs_map.items(), key=lambda kv: kv[0])
-            for did, info in sorted_docs:
-                if (
-                    normalize_text(did) == target_norm
-                    or normalize_text(info["rel_path"]) == target_path
-                ):
-                    resolved_id = did
-                    break
-            if resolved_id is None:
-                for did, info in sorted_docs:
-                    if (
-                        target_norm in normalize_text(did)
-                        or target_norm in normalize_text(info["title"])
-                        or target_path in normalize_text(info["rel_path"])
-                    ):
-                        resolved_id = did
-                        break
-
+        resolved_id = self._resolve_doc_id(doc_ref, docs_map)
         if resolved_id is None:
             return None
 
@@ -791,9 +962,14 @@ def export_llm_context(query: str, results: list[SearchResult]) -> str:
         return "\n".join(lines)
 
     for idx, res in enumerate(results, start=1):
+        extra_scores = ""
+        if res.dense_score > 0.0:
+            extra_scores += f", Dense={res.dense_score:.3f}"
+        if res.rerank_score > 0.0:
+            extra_scores += f", Rerank={res.rerank_score:.3f}"
         lines.append(
             f"### 片段 {idx}｜`{res.rel_path}:L{res.start_line}-L{res.end_line}` "
-            f"(RRF={res.rrf_score:.4f}, BM25={res.bm25_score:.2f}, Cos={res.cosine_score:.3f})"
+            f"(RRF={res.rrf_score:.4f}, BM25={res.bm25_score:.2f}, Cos={res.cosine_score:.3f}{extra_scores})"
         )
         lines.append(f"- **知识路径**：{res.breadcrumb}")
         if res.tags:
@@ -810,3 +986,16 @@ def export_llm_context(query: str, results: list[SearchResult]) -> str:
         lines.append("")
 
     return "\n".join(lines)
+
+
+def build_grounded_qa_prompts(query: str, results: list[SearchResult]) -> tuple[str, str]:
+    """Build strict citation-enforcing (system_prompt, user_prompt) for `rag.py ask`."""
+    system_prompt = (
+        "你是一位严谨的计算机与系统工程专家助手。请严格依据提供的本地知识库检索证据回答用户问题：\n"
+        "1. 每个关键技术结论后必须附带精确出处标注：`[来源: 文件路径:L起始-L结束]`。\n"
+        "2. 禁止编造检索片段中未出现的数字、公式或结论；若证据不足以完整回答，明确说明“当前知识库片段未覆盖该细节”。\n"
+        "3. 优先按「核心结论 -> 底层因果机理 -> 工程落地建议」结构简洁作答。"
+    )
+    context = export_llm_context(query, results)
+    user_prompt = f"{context}\n\n---\n请基于上述检索片段，严格带出处标注地回答问题：{query}"
+    return system_prompt, user_prompt

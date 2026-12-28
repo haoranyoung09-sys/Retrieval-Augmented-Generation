@@ -11,7 +11,7 @@ DEFAULT_KNOWLEDGE_DIR = REPO_ROOT / "knowledge"
 DEFAULT_DB_PATH = REPO_ROOT / ".rag_index" / "index.db"
 DEFAULT_SYNONYMS_PATH = PACKAGE_DIR / "synonyms.json"
 
-SCHEMA_VERSION = "4"
+SCHEMA_VERSION = "5"
 
 EN_STOPWORDS: frozenset[str] = frozenset(
     {
@@ -311,11 +311,14 @@ class RAGConfig:
     summary_weight: float = 1.3
     content_weight: float = 1.0
 
-    # RRF fusion parameters
+    # RRF fusion & optional reranking parameters
     rrf_k: int = 60
     bm25_rrf_weight: float = 1.0
     cosine_rrf_weight: float = 0.75
     dense_rrf_weight: float = 1.15
+    rerank_rrf_weight: float = 1.4
+    rerank_top_n: int = 20
+    section_expand_max_chars: int = 6000
     min_cosine_score: float = 0.06
     min_cosine_only_score: float = 0.14
     min_dense_score: float = 0.25

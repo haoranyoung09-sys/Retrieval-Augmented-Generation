@@ -26,6 +26,7 @@ class DocumentMeta:
     difficulty: str = "intermediate"
     index_enabled: bool = True
     tags: list[str] = field(default_factory=list)
+    aliases: list[str] = field(default_factory=list)
     prerequisites: list[str] = field(default_factory=list)
     related: list[str] = field(default_factory=list)
     summary: str = ""
@@ -395,6 +396,7 @@ def parse_markdown_text(text: str, rel_path: str) -> ParsedDocument:
         difficulty=str(fm.get("difficulty") or "intermediate").strip(),
         index_enabled=_to_bool(fm.get("index"), default=True),
         tags=_to_str_list(fm.get("tags")),
+        aliases=_to_str_list(fm.get("aliases")),
         prerequisites=_to_str_list(fm.get("prerequisites")),
         related=_to_str_list(fm.get("related")),
         summary=str(fm.get("summary") or "").strip(),
