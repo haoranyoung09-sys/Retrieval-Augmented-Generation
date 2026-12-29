@@ -1,13 +1,5 @@
-# 计算机与现代技术体系知识库（带本地混合 RAG 引擎与零依赖 MCP Server）
-
-结构化 Markdown 知识库与纯 Python 3 标准库本地检索引擎（零外部依赖，兼容 GitHub / Obsidian / VS Code 阅读、离线混合检索与 MCP Agent 原生接入）。
-
-## 1. 仓库特性
-
-- **9 个独立领域分区 + 全局思维导图/思维链中枢**：共包含 **85 篇可检索文档**（12 篇基础篇 + 61 篇进阶篇 + 9 篇带全景 `mindmap` 与因果演进链的领域索引 + 3 篇全局总览与思维链索引），每篇文档带 YAML Frontmatter（`id` / `aliases` / `domain` / `tags` / `prerequisites` / `related`）与带因果标注的 Mermaid 逻辑图，构成严格无环的前置依赖与跨层排障图谱。
-- **纯标准库本地混合检索 + 父子整节扩展**：内置 BM25+、字符 N-gram TF-IDF 与 RRF 融合检索，支持 SHA-256 增量 SQLite 索引、中英双语同义词桥接、行号溯源、`--expand-section` 完整小节拉回及 LLM 上下文导出。
-- **可选三路向量融合、Cross-Encoder 精排与一键问答**：通过 `rag_tool/embeddings.py`、`rag_tool/reranker.py` 与 `rag_tool/llm_client.py`（纯 `urllib` 零依赖 + 429/5xx 指数退避重试）可选接入 Ollama / OpenAI 兼容 / Gemini / Jina / Cohere 实现端到端 `rag.py ask` 溯源问答。
-- **零依赖 MCP Server、图谱体检与检索评测闭环**：内置 `rag.py mcp`（标准 JSON-RPC 2.0 stdio MCP 服务，供 Claude / Cursor / Antigravity 直接调用）、`rag.py doctor`（断链/DAG 环路/Mermaid/分块/同义词审计）、`rag.py eval`（Golden JSONL 计算 Hit@1/Recall/MRR/NDCG）、`rag.py graph`（零依赖交互式离线 HTML 知识图谱）与 `rag.py new`（文档脚手架）。
+# 计算机与现代技术体系知识库
+- （带本地混合 RAG 引擎与 MCP Server）
 
 ```mermaid
 flowchart LR
@@ -19,26 +11,12 @@ flowchart LR
 
 ---
 
-## 2. 知识库目录
+## 知识库目录
 
 - **全局索引与思维导图**
   - [跨领域知识总览与常见故障根因对照](knowledge/00-atlas/00-unknown-unknowns-radar.md)
   - [知识库目录结构与全量文档索引](knowledge/00-atlas/01-five-stage-roadmap.md)
   - [全局知识思维导图与跨领域端到端思维链条](knowledge/00-atlas/02-global-mindmap-and-thinking-chains.md)
-
-| 编号 | 目录 | `domain` | 篇数（基础+进阶） | 覆盖范围 |
-| :---: | :--- | :--- | :---: | :--- |
-| **01** | `knowledge/01-ai-llm/` | `ai-llm` | 2 + 12 = 14 | 数学优化、标准 Transformer、高阶矩阵与 LoRA、残差流几何、注意力与长上下文、训练推理系统、RAG、量化、蒸馏/MoE、对齐拒答几何、AI Agent 上下文工程与评测、多模态与流匹配、5D 分布式训练与 PD 分离、经典 ML/推荐排序与 A/B 实验 |
-| **02** | `knowledge/02-systems-compilers/` | `systems-compilers` | 2 + 10 = 12 | 组成原理、OS 并发、编译与关系数据库基础、虚拟内存与高性能 IO、容器与 eBPF、GPU、LLVM/MLIR、PostgreSQL、SQLite、编程语言谱系、缓存感知数据结构与算法、NVMe SSD/文件系统/RAID/对象存储、OLAP 向量化分析引擎与开放湖仓一体 |
-| **03** | `knowledge/03-network-data/` | `network-data` | 1 + 6 = 7 | TCP/IP 与 HTTP 基础、拥塞控制与 QUIC、BGP/DNS/NAT 穿透、VPS 网络栈与反向代理、合规 Web 采集、CDN 边缘加速/REST-gRPC-GraphQL/WebRTC、云 VPC/L4-L7 负载均衡/Service Mesh 与移动无线网络物理 |
-| **04** | `knowledge/04-security-trust/` | `security-trust` | 1 + 8 = 9 | CIA 与密码学原语、零信任与威胁建模、AEAD 与 PKI/TLS、OAuth/OIDC/JWT/Passkeys、系统漏洞与纵深防护、检测与应急响应、Web Bot 防护与证明、密钥管理/KMS-HSM/机密计算 TEE 与隐私计算、内存安全二进制缓解/Fuzzing 与后量子密码 PQC 迁移 |
-| **05** | `knowledge/05-distributed-web3/` | `distributed-web3` | 1 + 6 = 7 | 分布式故障/时钟/复制分片与哈希账本基础、共识算法/BFT/机制设计、区块链状态树/EVM/ZK/Rollup、分布式缓存 Redis/Kafka/Outbox-Saga、分布式存储/Spanner-HLC/CRDT、流计算水位线与 Chandy-Lamport 快照、Kubernetes 控制面调谐循环与 IaC/GitOps |
-| **06** | `knowledge/06-finance-markets/` | `finance-markets` | 1 + 4 = 5 | 复式记账/货币分层/利率债券与订单基础、现代货币创造与全球清算、金融市场微观结构（CLOB/做市商/冲击成本/AMM LVR）、衍生品定价/Greeks/CVaR 凯利与流动性螺旋、公司金融/DCF-WACC/VC 资本结构与科技单位经济学 |
-| **07** | `knowledge/07-energy-industry/` | `energy-industry` | 2 + 3 = 5 | 电路与三相交流基础、半导体器件与平台经济基础、交流电网惯量/电力市场/AI 电力约束、技术标准/开源协议与半导体供应链、数据中心热力学液冷/储能核电基荷与 AI 算力 TCO 经济学 |
-| **08** | `knowledge/08-software-engineering/` | `software-engineering` | 1 + 9 = 10 | 全栈交付基础、前端边界、后端 API 与并发可靠性、六类软件权限与安全、隐私合规与上线核查、Docker 容器工程、文件格式全景、可观测性/SRE/火焰图排障、Git 内核/模块化架构与 CI/CD、时间/货币/Unicode 陷阱与 PBT/混沌工程/TLA+ 形式化验证 |
-| **09** | `knowledge/09-math-stats-decisions/` | `math-stats-decisions` | 1 + 3 = 4 | 贝叶斯定理、肥尾分布、辛普森悖论与假设检验基础、排队论（Little Law/Kingman/Load Shedding 与亚稳态故障）、控制论（PID/时滞振荡与长鞭效应）、因果推断（DAG/DiD/IV/合成控制）与博弈论/线性规划影子价格 |
-
-### 文档直达
 
 - **01｜AI 与大模型**：[索引与导图](knowledge/01-ai-llm/00-ai-llm-index.md) · [00a 数学与优化基础](knowledge/01-ai-llm/00a-ml-math-and-optimization-foundations.md) · [00b 神经网络与 Transformer](knowledge/01-ai-llm/00b-neural-networks-and-transformer-foundations.md) · [01 高阶矩阵与低秩](knowledge/01-ai-llm/01-higher-order-matrices-and-tensors.md) · [02 残差流与表示几何](knowledge/01-ai-llm/02-multilayer-matrices-and-representation-geometry.md) · [03 注意力与长上下文](knowledge/01-ai-llm/03-attention-geometry-and-long-context.md) · [04 训练对齐与推理系统](knowledge/01-ai-llm/04-training-alignment-and-inference-systems.md) · [05 现代 RAG](knowledge/01-ai-llm/05-modern-rag-retrieval-and-hallucination-control.md) · [06 低比特量化](knowledge/01-ai-llm/06-llm-quantization-and-extreme-bit-compression.md) · [07 蒸馏/MoE/压缩](knowledge/01-ai-llm/07-model-distillation-moe-and-compression-frontiers.md) · [08 对齐拒答几何与护栏](knowledge/01-ai-llm/08-alignment-refusal-geometry-and-representation-steering.md) · [09 Agent 上下文工程与评测](knowledge/01-ai-llm/09-ai-agents-tool-use-context-engineering-and-evals.md) · [10 多模态、扩散与流匹配](knowledge/01-ai-llm/10-multimodal-llms-vision-diffusion-and-flow-matching.md) · [11 5D 分布式训练与 PD 分离](knowledge/01-ai-llm/11-distributed-training-parallelism-and-disaggregated-serving.md) · [12 经典 ML、推荐与 A/B 实验](knowledge/01-ai-llm/12-classical-ml-tabular-recsys-and-ab-experimentation.md)
 - **02｜计算机系统、编译与存储数据库**：[索引与导图](knowledge/02-systems-compilers/00-systems-compilers-index.md) · [00a 组成原理与 OS 基础](knowledge/02-systems-compilers/00a-computer-arch-and-os-foundations.md) · [00b 编译与关系数据库基础](knowledge/02-systems-compilers/00b-compilers-and-relational-db-foundations.md) · [01 OS 虚拟内存与 IO](knowledge/02-systems-compilers/01-os-virtual-memory-and-high-perf-io.md) · [02 容器/虚拟化/eBPF](knowledge/02-systems-compilers/02-containers-virtualization-and-ebpf.md) · [03 GPU 硬件架构](knowledge/02-systems-compilers/03-gpu-architecture-and-memory-wall.md) · [04 LLVM/MLIR 与内存模型](knowledge/02-systems-compilers/04-compilers-llvm-jit-and-memory-models.md) · [05 PostgreSQL 与 Supabase](knowledge/02-systems-compilers/05-postgres-and-supabase-internals.md) · [06 SQLite 与嵌入式数据库](knowledge/02-systems-compilers/06-sqlite-internals-and-embedded-databases.md) · [07 编程语言谱系与选型](knowledge/02-systems-compilers/07-programming-languages-paradigms-and-selection.md) · [08 工程数据结构与缓存算法](knowledge/02-systems-compilers/08-engineering-data-structures-and-cache-aware-algorithms.md) · [09 NVMe SSD、文件系统与对象存储](knowledge/02-systems-compilers/09-storage-hardware-ssd-filesystems-and-object-storage.md) · [10 OLAP 向量化引擎与湖仓一体](knowledge/02-systems-compilers/10-olap-vectorized-engines-and-lakehouse-architecture.md)
@@ -52,7 +30,7 @@ flowchart LR
 
 ---
 
-## 3. 本地检索、MCP Server 与治理工具（Python 3.10+ 零依赖）
+##  本地检索、MCP Server 与治理工具（Python 3.10+ 零依赖）
 
 ```powershell
 # 1. 构建或增量更新本地 SQLite 索引
